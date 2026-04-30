@@ -2,8 +2,15 @@ import type { DevStack } from "../types/types";
 
 import { detectVue } from "./detect/detectVue";
 import { detectNuxt } from "./detect/detectNuxt";
+import { getDomain } from "@/utils/storage";
 
-const main = () => {
+/**
+ * Main Content Script (MAIN world)
+ * Detects Vue/Nuxt frameworks and sends detection results to bridge script
+ * Bridge handles chrome.runtime communication
+ */
+
+const main = async () => {
   const devStack: DevStack = {};
   devStack.vue = detectVue();
 
@@ -22,35 +29,25 @@ const main = () => {
     devStack,
   );
 
-  // chrome.storage.local.set({ devStack });
-
-  // Listen for messages from the popup
-  // chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  //   if (request.action === "getPageData") {
-  //     console.log("Received request for page data from popup");
-  //     // Scrape whatever you need from the DOM
-  //     const data = {
-  //       title: document.title,
-  //       firstH1: document.querySelector("h1")?.innerText || "No H1 found",
-  //     };
-
-  //     // Send the data back to the popup
-  //     sendResponse(data);
-  //   }
-  // });
-  // content.js
-  if (chrome && chrome.runtime && chrome.runtime.onMessage) {
-    console.log("Content script loaded in the correct context!");
-    chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-      if (request.action === "getPageData") {
-        sendResponse({ data: document.body.innerText.substring(0, 50) });
-      }
-    });
-  } else {
-    console.error(
-      "Wrong context! This script is not running as a proper content script.",
-    );
+  // Get domain and send devStack to bridge script via postMessage
+  try {
+    const domain = getDomain(window.location.href);
+    if (domain) {
+      // Send to bridge script (ISOLATED world) which has access to chrome.runtime
+      window.postMessage(
+        {
+          type: "DEVSNIFF_DEVSTACK",
+          domain,
+          devStack,
+        },
+        "*"
+      );
+      console.log(`Sent devStack for domain: ${domain}`);
+    }
+  } catch (err) {
+    console.error("Failed to send devStack:", err);
   }
 };
 
+// Run detection after DOM is ready
 setTimeout(main, 1000);
