@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { detectPage } from "@/content/detectPage";
+import { readWordPressVersion } from "@/content/readWordPressVersion";
 import { getCachedReactVersion, type ReactVersionLookup } from "@/reactVersionCache";
 import type { DevStack } from "@/types/types";
 
@@ -10,6 +11,7 @@ const technologyGroups = [
     items: [["vue", "Vue"], ["nuxt", "Nuxt"], ["react", "React"], ["next", "Next.js"], ["angular", "Angular"], ["astro", "Astro"]],
   },
   { label: "Libraries", items: [["jquery", "jQuery"]] },
+  { label: "CMS", items: [["wordpress", "WordPress"]] },
 ] as const;
 
 const scanTimeoutMs = 1200;
@@ -18,6 +20,8 @@ const devStack = ref<DevStack | null>(null);
 const loading = ref(true);
 const checkingReactVersion = ref(false);
 const reactFallbackVersion = ref<string | null>(null);
+const checkingWordPressVersion = ref(false);
+const wordPressFallbackVersion = ref<string | null>(null);
 const error = ref<string | null>(null);
 const currentUrl = ref("");
 const currentDomain = ref("");
@@ -32,11 +36,16 @@ const detectedGroups = computed(() => {
       items: items.flatMap(([id, name]) => {
         const item = stack[id];
         if (!item) return [];
+        const fallback = id === "react"
+          ? { version: reactFallbackVersion.value, checking: checkingReactVersion.value }
+          : id === "wordpress"
+            ? { version: wordPressFallbackVersion.value, checking: checkingWordPressVersion.value }
+            : undefined;
         return [{
           id,
           name,
-          version: typeof item === "object" ? item.version : id === "react" ? reactFallbackVersion.value : undefined,
-          checkingVersion: id === "react" && item === true && checkingReactVersion.value,
+          version: typeof item === "object" ? item.version : fallback?.version,
+          checkingVersion: item === true && fallback?.checking,
         }];
       }),
     }))
@@ -89,6 +98,7 @@ onMounted(async () => {
     const deadline = performance.now() + scanTimeoutMs;
     let documentId: string | undefined;
     let requestedReactVersion = false;
+    let requestedWordPressVersion = false;
 
     while (!pageChanged) {
       const [injection] = await chrome.scripting.executeScript({
@@ -111,6 +121,21 @@ onMounted(async () => {
       }
 
       documentId = injection.documentId;
+      if (stack.wordpress === true && !requestedWordPressVersion && documentId) {
+        requestedWordPressVersion = true;
+        checkingWordPressVersion.value = true;
+        void chrome.scripting.executeScript({
+          target: { tabId, documentIds: [documentId] },
+          injectImmediately: true,
+          func: readWordPressVersion,
+          args: [url],
+        }).then(([lookup]) => {
+          if (!pageChanged) wordPressFallbackVersion.value = lookup?.result ?? null;
+        }).catch(() => {}).finally(() => {
+          checkingWordPressVersion.value = false;
+        });
+      }
+
       if (stack.react === true && !requestedReactVersion && documentId) {
         requestedReactVersion = true;
         const request: ReactVersionLookup = {

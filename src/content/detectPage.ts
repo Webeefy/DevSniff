@@ -43,7 +43,10 @@ export interface PageDetection {
 export function detectPage(toolbarOnly = false): PageDetection {
   const url = window.location.href;
   const page = window as PageWindow;
-  const stack: DevStack = { vue: false, nuxt: false, react: false, next: false, angular: false, astro: false, jquery: false };
+  const stack: DevStack = {
+    vue: false, nuxt: false, react: false, next: false, angular: false, astro: false,
+    jquery: false, wordpress: false,
+  };
 
   function versioned(version: unknown): StackItem {
     if (
@@ -104,16 +107,6 @@ export function detectPage(toolbarOnly = false): PageDetection {
       stack.angular = version === "0.0.0-PLACEHOLDER" ? true : versioned(version);
       if (typeof stack.angular === "object") break;
     }
-
-    const generators = document.querySelectorAll<HTMLMetaElement>('meta[name="generator" i]');
-    for (const generator of Array.from(generators)) {
-      const astro = /^Astro(?:\s+v?(\d\S*))?$/i.exec(generator.content.trim());
-      if (!astro) continue;
-
-      stack.astro = versioned(astro[1]);
-      if (typeof stack.astro === "object") break;
-    }
-    stack.astro ||= !!document.querySelector("astro-island[component-url]");
 
     for (const global of ["jQuery", "$"] as const) {
       try {
@@ -194,6 +187,65 @@ export function detectPage(toolbarOnly = false): PageDetection {
       // Keep React detection without a version.
     }
   }
+
+  if (!toolbarOnly || !(stack.angular || stack.vue || stack.react)) {
+    const generators = document.querySelectorAll<HTMLMetaElement>('meta[name="generator" i]');
+    for (const generator of Array.from(generators)) {
+      const content = generator.content.trim();
+      if (!toolbarOnly && typeof stack.astro !== "object") {
+        const astro = /^Astro(?:\s+v?(\d\S*))?$/i.exec(content);
+        if (astro) stack.astro = versioned(astro[1]);
+      }
+
+      if (typeof stack.wordpress !== "object") {
+        const wordpress = /^WordPress(?:\s+(\d\S*))?$/i.exec(content);
+        if (wordpress) {
+          const version = wordpress[1];
+          // WordPress also publishes versions with two components, such as 6.9.
+          stack.wordpress = version && version.length <= 64 &&
+            /^\d+\.\d+(?:\.\d+)?(?:-[\w.-]+)?$/.test(version)
+            ? { version }
+            : true;
+        }
+      }
+    }
+
+    if (!stack.wordpress) {
+      const hasRestLink = !!document.querySelector('head link[rel="https://api.w.org/"][href]');
+      const resources = document.querySelectorAll(
+        'script:is([src*="wp-content/"], [src*="wp-includes/"]), ' +
+        'link[rel~="stylesheet"]:is([href*="wp-content/"], [href*="wp-includes/"])',
+      );
+      let hasThemeAsset = false;
+      let hasCoreAsset = false;
+      for (const resource of Array.from(resources)) {
+        const source = resource.getAttribute("src") ?? resource.getAttribute("href") ?? "";
+        try {
+          const asset = new URL(source, document.baseURI);
+          if (!/^https?:$/.test(asset.protocol)) continue;
+          if (hasRestLink && /\/wp-(?:content|includes)\//.test(asset.pathname)) {
+            stack.wordpress = true;
+            break;
+          }
+          if (asset.origin === window.location.origin) {
+            hasThemeAsset ||= asset.pathname.includes("/wp-content/themes/");
+            hasCoreAsset ||= asset.pathname.includes("/wp-includes/");
+          }
+        } catch {
+          // Ignore invalid URLs and continue with the other resources.
+        }
+      }
+
+      if (!stack.wordpress && hasThemeAsset) {
+        // WordPress can inline a core stylesheet and annotate it with its original path.
+        stack.wordpress = hasCoreAsset || Array.from(document.querySelectorAll("style")).some(
+          (style) => /\/\*#\s*sourceURL=\/(?:[^/\s]+\/)*wp-includes\/css\/[^\s]+\.css\s*\*\//.test(style.textContent ?? ""),
+        );
+      }
+    }
+  }
+
+  if (!toolbarOnly) stack.astro ||= !!document.querySelector("astro-island[component-url]");
 
   return { url, stack };
 }

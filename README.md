@@ -9,14 +9,17 @@ A Chrome extension that detects web technologies on the active page and reports 
 - **Angular**, from the `ng-version` host attribute or Angular Ivy runtime data
 - **Astro**, from generator metadata or interactive island markup
 - **jQuery** alongside any framework, or on its own, when the page exposes `jQuery` or `$` globally
+- **WordPress**, from generator metadata, a WordPress REST API link paired with a WordPress asset, or theme files paired with core assets or inline core CSS
 
 ## How It Works
 
 DevSniff checks the top-level document for framework instances, page metadata, and exposed browser globals. The popup shows technologies as it finds them and briefly retries against the same document to catch frameworks and libraries that initialize later.
 
-The toolbar icon updates automatically after a page loads. When several supported frameworks are present, the icon priority is Angular, Vue, then React. Pages without any of these frameworks use the default DevSniff icon. Automatic detection requires site access for HTTP and HTTPS pages.
+The toolbar icon updates automatically after a page loads. The icon priority is Angular, Vue, React, then WordPress. Pages without any of these technologies use the default DevSniff icon. Automatic detection requires site access for HTTP and HTTPS pages.
 
 The popup lists each detected technology and shows **Version unknown** when the page provides a detection signal without an exact version. For Astro, a generator tag can expose the version, while interactive island markup can identify Astro on its own. When the React version is unavailable at runtime, DevSniff can read it from a same-origin Next.js webpack framework chunk or a preloaded React module already referenced by the page. The lookup continues if the popup closes. Its result, including an unknown version, is reused until the tab reloads or navigates.
+
+If a page shows WordPress without a version, the popup checks the generator in its same-origin RSS feed. It uses the advertised feed or derives the standard feed path from a same-origin theme asset.
 
 ## Installation
 
@@ -64,16 +67,19 @@ After rebuilding, reload DevSniff on your browser's extensions page. Open a page
 | Astro page exposing generator metadata | Astro with an exact version from its generator tag. |
 | Astro page with a preloaded React module | React with a version read from a preloaded module, alongside Astro with **Version unknown**. |
 | Next.js application | React and Next.js with their versions. Astro should be absent. |
+| WordPress page exposing core assets | WordPress, with a version if the page exposes it. |
+| WordPress page with theme files, core CSS, and an RSS feed | WordPress from theme and core CSS signals, with a version from its RSS feed. |
 
-To check the toolbar icon, open an Angular page, a Vue page, a React page, and a page with none of these frameworks. Verify each icon before opening the popup. On a page that uses the React version fallback, reopen the popup after the lookup finishes and confirm it displays the result immediately. Reload or navigate to trigger a new lookup.
+To check the toolbar icon, open an Angular page, a Vue page, a React page, a WordPress page, and a page with none of these technologies. Verify each icon before opening the popup. On a WordPress page with Angular, Vue, or React, the toolbar should show the framework icon and the popup should list both technologies. On a page that uses the React version fallback, reopen the popup after the lookup finishes and confirm it displays the result immediately. Reload or navigate to trigger a new lookup.
 
 ## Project Structure
 
 - `public/` - Toolbar icon sources and PNGs used by the extension
 - `src/popup/` - Extension popup UI (displays detection results)
 - `src/background.ts` - Automatic toolbar detection and React version lookup
-- `src/content/detectPage.ts` - Framework detector injected into the active page
+- `src/content/detectPage.ts` - Technology detector injected into the active page
 - `src/content/readReactVersion.ts` - React version fallback for referenced bundles
+- `src/content/readWordPressVersion.ts` - WordPress version fallback using a same-origin RSS feed
 - `src/types/` - Detection result types
 
 ## Technology Stack

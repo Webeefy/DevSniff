@@ -14,7 +14,9 @@ const toolbarIcons = {
   vue: { 16: "logo-vue-16.png", 32: "logo-vue-32.png" },
   react: { 16: "logo-react-16.png", 32: "logo-react-32.png" },
   angular: { 16: "logo-angular-16.png", 32: "logo-angular-32.png" },
+  wordpress: { 16: "logo-wordpress-16.png", 32: "logo-wordpress-32.png" },
 };
+const toolbarIconPriority = ["angular", "vue", "react", "wordpress", "default"] as const;
 const toolbarScans = new Map<number, PageIdentity>();
 const reactLookups = new Map<number, {
   page: PageIdentity;
@@ -30,7 +32,7 @@ function setToolbarIcon(tabId: number, icon: keyof typeof toolbarIcons) {
 async function scanToolbar(page: PageIdentity) {
   const { tabId, documentId, url } = page;
   const deadline = performance.now() + retryWindowMs;
-  let shownIcon: "default" | "react" | "vue" = "default";
+  let shownIcon: keyof typeof toolbarIcons = "default";
   toolbarScans.set(tabId, page);
 
   try {
@@ -45,17 +47,12 @@ async function scanToolbar(page: PageIdentity) {
       if (toolbarScans.get(tabId) !== page || injection?.result?.url !== url) return;
 
       const { stack } = injection.result;
-      if (stack.angular) {
-        await setToolbarIcon(tabId, "angular");
-        return;
-      }
-      if (stack.vue && shownIcon !== "vue") {
-        shownIcon = "vue";
-        await setToolbarIcon(tabId, shownIcon);
-      } else if (stack.react && shownIcon === "default") {
-        shownIcon = "react";
+      const icon = toolbarIconPriority.find((item) => item === "default" || stack[item]) ?? "default";
+      if (toolbarIconPriority.indexOf(icon) < toolbarIconPriority.indexOf(shownIcon)) {
+        shownIcon = icon;
         await setToolbarIcon(tabId, shownIcon);
       }
+      if (shownIcon === "angular") return;
 
       const remaining = deadline - performance.now();
       if (remaining <= 0) return;

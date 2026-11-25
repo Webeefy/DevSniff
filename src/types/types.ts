@@ -8,6 +8,7 @@ interface DevStack {
   angular: StackItem;
   astro: StackItem;
   jquery: StackItem;
+  wordpress: StackItem;
 }
 
 export type { StackItem, DevStack };
