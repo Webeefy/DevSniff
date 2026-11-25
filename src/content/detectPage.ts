@@ -40,7 +40,7 @@ export interface PageDetection {
 }
 
 // Chrome serializes the function for injection, so its runtime helpers must be local.
-export function detectPage(): PageDetection {
+export function detectPage(toolbarOnly = false): PageDetection {
   const url = window.location.href;
   const page = window as PageWindow;
   const stack: DevStack = { vue: false, nuxt: false, react: false, next: false, astro: false, jquery: false };
@@ -84,49 +84,53 @@ export function detectPage(): PageDetection {
   } catch {
     // Keep the HTML signal if the runtime global is inaccessible.
   }
-  try {
-    const next = page.next;
-    const nextVersion = versioned(next?.version);
-    if (stack.next || (next?.appDir === true && typeof nextVersion === "object")) {
-      stack.next = nextVersion;
-    }
-  } catch {
-    // Keep Next.js detection without a version.
-  }
-
-  const generators = document.querySelectorAll<HTMLMetaElement>('meta[name="generator" i]');
-  for (const generator of Array.from(generators)) {
-    const astro = /^Astro(?:\s+v?(\d\S*))?$/i.exec(generator.content.trim());
-    if (!astro) continue;
-
-    stack.astro = versioned(astro[1]);
-    if (typeof stack.astro === "object") break;
-  }
-  stack.astro ||= !!document.querySelector("astro-island[component-url]");
-
-  for (const global of ["jQuery", "$"] as const) {
+  if (!toolbarOnly || !stack.next) {
     try {
-      const jquery = page[global];
-      if (typeof jquery !== "function") continue;
-
-      const version = versioned((jquery as { fn?: { jquery?: unknown } }).fn?.jquery);
-      if (typeof version === "object") {
-        stack.jquery = version;
-        break;
+      const next = page.next;
+      const nextVersion = versioned(next?.version);
+      if (stack.next || (next?.appDir === true && typeof nextVersion === "object")) {
+        stack.next = nextVersion;
       }
     } catch {
-      // Try the other alias if this one is inaccessible.
+      // Keep Next.js detection without a version.
     }
   }
 
-  let mountedReact = hasReactFiber(document);
+  if (!toolbarOnly) {
+    const generators = document.querySelectorAll<HTMLMetaElement>('meta[name="generator" i]');
+    for (const generator of Array.from(generators)) {
+      const astro = /^Astro(?:\s+v?(\d\S*))?$/i.exec(generator.content.trim());
+      if (!astro) continue;
+
+      stack.astro = versioned(astro[1]);
+      if (typeof stack.astro === "object") break;
+    }
+    stack.astro ||= !!document.querySelector("astro-island[component-url]");
+
+    for (const global of ["jQuery", "$"] as const) {
+      try {
+        const jquery = page[global];
+        if (typeof jquery !== "function") continue;
+
+        const version = versioned((jquery as { fn?: { jquery?: unknown } }).fn?.jquery);
+        if (typeof version === "object") {
+          stack.jquery = version;
+          break;
+        }
+      } catch {
+        // Try the other alias if this one is inaccessible.
+      }
+    }
+  }
+
+  let mountedReact = !(toolbarOnly && stack.next) && hasReactFiber(document);
   const elements = document.getElementsByTagName("*");
   for (let index = 0; index < elements.length; index++) {
     const element = elements[index] as AppElement;
     let vueApp: VueApp | undefined;
     let vue2: Vue2Instance | undefined;
 
-    mountedReact ||= hasReactFiber(element);
+    if (!(toolbarOnly && stack.next)) mountedReact ||= hasReactFiber(element);
 
     try {
       vueApp = element.__vue_app__;
@@ -135,10 +139,10 @@ export function detectPage(): PageDetection {
       if (typeof stack.vue !== "object") {
         if (vueApp?._container === element) {
           stack.vue = true;
-          stack.vue = versioned(vueApp.version);
+          if (!toolbarOnly) stack.vue = versioned(vueApp.version);
         } else if (vue2?.$el === element && vue2.$options) {
           stack.vue = true;
-          stack.vue = versioned(vue2.$options._base?.version ?? vue2.constructor?.version);
+          if (!toolbarOnly) stack.vue = versioned(vue2.$options._base?.version ?? vue2.constructor?.version);
         }
       }
     } catch {
@@ -151,7 +155,7 @@ export function detectPage(): PageDetection {
         if (nuxtApp && nuxtApp.vueApp === vueApp) {
           stack.nuxt = true;
           stack.vue ||= true;
-          stack.nuxt = versioned(nuxtApp.versions?.nuxt);
+          if (!toolbarOnly) stack.nuxt = versioned(nuxtApp.versions?.nuxt);
         } else if (vue2?.$el === element && vue2.$options?.nuxt) {
           stack.nuxt = true;
         }
@@ -160,15 +164,16 @@ export function detectPage(): PageDetection {
       // Keep the Vue result and any Nuxt signal found before the version lookup.
     }
 
+    if (toolbarOnly && stack.vue) break;
     if (mountedReact && typeof stack.vue === "object" && typeof stack.nuxt === "object") break;
   }
 
-  if (!stack.nuxt && document.querySelector("script[data-nuxt-data], script#__NUXT_DATA__")) {
+  if (!toolbarOnly && !stack.nuxt && document.querySelector("script[data-nuxt-data], script#__NUXT_DATA__")) {
     stack.nuxt = true;
   }
 
   if (mountedReact || stack.next) stack.react = true;
-  if (mountedReact) {
+  if (!toolbarOnly && mountedReact) {
     try {
       stack.react = versioned(page.React?.version);
     } catch {

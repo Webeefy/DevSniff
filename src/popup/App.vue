@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { detectPage } from "@/content/detectPage";
-import { readReactVersion } from "@/content/readReactVersion";
+import { getCachedReactVersion, type ReactVersionLookup } from "@/reactVersionCache";
 import type { DevStack } from "@/types/types";
 
 const technologyGroups = [
@@ -14,23 +14,10 @@ const technologyGroups = [
 
 const scanTimeoutMs = 1200;
 const retryDelayMs = 200;
-const toolbarIcons = {
-  default: {
-    16: chrome.runtime.getURL("logo-16.png"),
-    32: chrome.runtime.getURL("logo-32.png"),
-  },
-  vue: {
-    16: chrome.runtime.getURL("logo-vue-16.png"),
-    32: chrome.runtime.getURL("logo-vue-32.png"),
-  },
-  react: {
-    16: chrome.runtime.getURL("logo-react-16.png"),
-    32: chrome.runtime.getURL("logo-react-32.png"),
-  },
-};
 const devStack = ref<DevStack | null>(null);
 const loading = ref(true);
-const checkingReactVersion = ref(true);
+const checkingReactVersion = ref(false);
+const reactFallbackVersion = ref<string | null>(null);
 const error = ref<string | null>(null);
 const currentUrl = ref("");
 const currentDomain = ref("");
@@ -48,7 +35,7 @@ const detectedGroups = computed(() => {
         return [{
           id,
           name,
-          version: typeof item === "object" ? item.version : undefined,
+          version: typeof item === "object" ? item.version : id === "react" ? reactFallbackVersion.value : undefined,
           checkingVersion: id === "react" && item === true && checkingReactVersion.value,
         }];
       }),
@@ -101,7 +88,7 @@ onMounted(async () => {
 
     const deadline = performance.now() + scanTimeoutMs;
     let documentId: string | undefined;
-    let toolbarTechnology: "vue" | "react" | undefined;
+    let requestedReactVersion = false;
 
     while (!pageChanged) {
       const [injection] = await chrome.scripting.executeScript({
@@ -123,43 +110,45 @@ onMounted(async () => {
         return;
       }
 
-      devStack.value = stack;
-      if (detectedGroups.value.length > 0) loading.value = false;
-
-      const detectedTechnology = stack.vue ? "vue" : stack.react ? "react" : undefined;
-      if (detectedTechnology && detectedTechnology !== toolbarTechnology && toolbarTechnology !== "vue") {
-        const iconWasSet = await chrome.action.setIcon({ tabId, path: toolbarIcons[detectedTechnology] })
-          .then(() => true, () => false);
-        if (iconWasSet) toolbarTechnology = detectedTechnology;
+      documentId = injection.documentId;
+      if (stack.react === true && !requestedReactVersion && documentId) {
+        requestedReactVersion = true;
+        const request: ReactVersionLookup = {
+          type: "lookupReactVersion",
+          tabId,
+          documentId,
+          url,
+          delayMs: Math.max(0, deadline - performance.now()),
+        };
+        const cached = await getCachedReactVersion(request).catch(() => undefined);
+        if (pageChanged) return;
+        if (cached) {
+          reactFallbackVersion.value = cached.version;
+        } else {
+          checkingReactVersion.value = true;
+          void chrome.runtime.sendMessage<ReactVersionLookup, string | null>(request)
+            .then((version) => {
+              reactFallbackVersion.value = version;
+            })
+            .catch(() => {})
+            .finally(() => {
+              checkingReactVersion.value = false;
+            });
+        }
       }
 
+      devStack.value = stack;
+      if (detectedGroups.value.length > 0) loading.value = false;
       const remaining = deadline - performance.now();
-      documentId = injection.documentId;
       if (remaining <= 0) break;
 
       await new Promise((resolve) => setTimeout(resolve, Math.min(retryDelayMs, remaining)));
     }
 
-    if (!pageChanged && !toolbarTechnology) {
-      void chrome.action.setIcon({ tabId, path: toolbarIcons.default }).catch(() => {});
-    }
-
-    const stack = devStack.value;
-    if (pageChanged || !documentId || stack?.react !== true) return;
-
-    // This optional lookup may outlive the main scan. Keep its failures out of the popup status.
-    const [injection] = await chrome.scripting.executeScript({
-      target: { tabId, documentIds: [documentId] },
-      injectImmediately: true,
-      func: readReactVersion,
-      args: [pageUrl.href],
-    }).catch(() => []);
-    if (!pageChanged && injection?.result) stack.react = { version: injection.result };
   } catch {
     if (!pageChanged) error.value = "Could not inspect this page.";
   } finally {
     loading.value = false;
-    checkingReactVersion.value = false;
   }
 });
 

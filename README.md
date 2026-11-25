@@ -11,11 +11,11 @@ A Chrome extension that detects web technologies on the active page and reports 
 
 ## How It Works
 
-DevSniff checks the top-level document for framework instances, page metadata, and exposed browser globals. It shows technologies as it finds them and briefly retries against the same document to catch frameworks and libraries that initialize later. Results stay in the popup for that inspection.
+DevSniff checks the top-level document for framework instances, page metadata, and exposed browser globals. The popup shows technologies as it finds them and briefly retries against the same document to catch frameworks and libraries that initialize later.
 
-The toolbar icon shows the Vue or React logo after DevSniff detects it in the inspected tab. Vue takes priority when both are present. Pages with neither use the default DevSniff icon.
+The toolbar icon updates automatically after a page loads. Vue takes priority when both Vue and React are present. Pages with neither use the default DevSniff icon. Automatic detection requires site access for HTTP and HTTPS pages.
 
-The popup lists each detected technology and shows **Version unknown** when the page provides a detection signal without an exact version. For Astro, a generator tag can expose the version, while interactive island markup can identify Astro on its own. When the React version is unavailable at runtime, DevSniff can read it from a same-origin Next.js webpack framework chunk or a preloaded React module already referenced by the page.
+The popup lists each detected technology and shows **Version unknown** when the page provides a detection signal without an exact version. For Astro, a generator tag can expose the version, while interactive island markup can identify Astro on its own. When the React version is unavailable at runtime, DevSniff can read it from a same-origin Next.js webpack framework chunk or a preloaded React module already referenced by the page. The lookup continues if the popup closes. Its result, including an unknown version, is reused until the tab reloads or navigates.
 
 ## Installation
 
@@ -60,12 +60,13 @@ After rebuilding, reload DevSniff on your browser's extensions page. Open a page
 | Astro page with a preloaded React module | React with a version read from a preloaded module, alongside Astro with **Version unknown**. |
 | Next.js application | React and Next.js with their versions. Astro should be absent. |
 
-To check the toolbar icon, inspect a Vue page, a React page, and a page with neither. The icon should match the detection for each tab.
+To check the toolbar icon, open a Vue page, a React page, and a page with neither. Verify each icon before opening the popup. On a page that uses the React version fallback, reopen the popup after the lookup finishes and confirm it displays the result immediately. Reload or navigate to trigger a new lookup.
 
 ## Project Structure
 
 - `public/` - Toolbar icon sources and PNGs used by the extension
 - `src/popup/` - Extension popup UI (displays detection results)
+- `src/background.ts` - Automatic toolbar detection and React version lookup
 - `src/content/detectPage.ts` - Framework detector injected into the active page
 - `src/content/readReactVersion.ts` - React version fallback for referenced bundles
 - `src/types/` - Detection result types
@@ -76,4 +77,4 @@ To check the toolbar icon, inspect a Vue page, a React page, and a page with nei
 - **TypeScript** - Type safety and strict mode
 - **Vite** - Build tool
 - **CRXJS** - Chrome extension bundler (Manifest v3)
-- **Chrome Scripting API** - On-demand inspection of the active tab
+- **Chrome Scripting API** - Top-level page inspection

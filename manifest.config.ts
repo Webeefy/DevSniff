@@ -15,6 +15,11 @@ export default defineManifest({
     },
     default_popup: "src/popup/index.html",
   },
+  background: {
+    service_worker: "src/background.ts",
+    type: "module",
+  },
   minimum_chrome_version: "106",
-  permissions: ["activeTab", "scripting"],
+  permissions: ["activeTab", "scripting", "storage", "webNavigation"],
+  host_permissions: ["http://*/*", "https://*/*"],
 });

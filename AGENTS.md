@@ -11,6 +11,7 @@
 - **Popup UI:** `src/popup/main.ts` → `src/popup/App.vue`
 - **Page detector:** `src/content/detectPage.ts` (executes in the active tab's MAIN world)
 - **React version fallback:** `src/content/readReactVersion.ts` (executes in the active tab's isolated world)
+- **Service worker:** `src/background.ts` (toolbar detection and React version lookups)
 - **Manifest config:** `manifest.config.ts` (CRXJS generates the final manifest)
 - **Result types:** `src/types/types.ts`
 
@@ -22,12 +23,12 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 - Chrome returns the page URL and detection result directly to the popup. Results are kept in popup memory.
 - The popup displays results as they appear and retries for up to 1200ms to catch late initialization. Retries and the React version fallback target the document ID returned by the first injection. Tab navigation invalidates the result.
 - `DevStack` stores each technology independently. `false` means no match, `true` means a match without an exact version, and `{ version }` means an exact version is available. Add a popup entry in `src/popup/App.vue` when adding a technology.
-- `src/popup/App.vue` sets the toolbar icon for the inspected tab with `chrome.action.setIcon()`. Vue takes priority over React, including when Vue appears during a later retry. An inspection that finds neither uses the default icon.
-- The React fallback reads one same-origin framework chunk or preloaded React module already referenced by the page. It treats the JavaScript as text and has a 1500ms timeout and a 512 KiB response limit.
+- The service worker updates the tab's toolbar icon after the top-level page loads and after same-document navigation. Vue takes priority over React, including when Vue appears during a later retry. A page with neither uses the default icon.
+- The React fallback reads one same-origin framework chunk or preloaded React module already referenced by the page. It treats the JavaScript as text and has a 1500ms timeout and a 512 KiB response limit. The service worker deduplicates in-flight lookups and keeps completed results in session storage until the tab navigates, reloads, or closes.
 - Chrome serializes functions passed to `executeScript()`. Keep runtime dependencies inside each injected function and verify the production build after editing either detector.
 - Chrome 106 or later is required for document IDs.
 
-**Permissions:** activeTab, scripting
+**Permissions:** activeTab, scripting, storage, webNavigation, and HTTP/HTTPS site access
 
 ## Build Artifacts
 
