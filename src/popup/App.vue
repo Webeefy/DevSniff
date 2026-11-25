@@ -7,7 +7,7 @@ import type { DevStack } from "@/types/types";
 const technologyGroups = [
   {
     label: "Frameworks",
-    items: [["vue", "Vue"], ["nuxt", "Nuxt"], ["react", "React"], ["next", "Next.js"], ["astro", "Astro"]],
+    items: [["vue", "Vue"], ["nuxt", "Nuxt"], ["react", "React"], ["next", "Next.js"], ["angular", "Angular"], ["astro", "Astro"]],
   },
   { label: "Libraries", items: [["jquery", "jQuery"]] },
 ] as const;

@@ -13,6 +13,7 @@ const toolbarIcons = {
   default: { 16: "logo-16.png", 32: "logo-32.png" },
   vue: { 16: "logo-vue-16.png", 32: "logo-vue-32.png" },
   react: { 16: "logo-react-16.png", 32: "logo-react-32.png" },
+  angular: { 16: "logo-angular-16.png", 32: "logo-angular-32.png" },
 };
 const toolbarScans = new Map<number, PageIdentity>();
 const reactLookups = new Map<number, {
@@ -29,7 +30,7 @@ function setToolbarIcon(tabId: number, icon: keyof typeof toolbarIcons) {
 async function scanToolbar(page: PageIdentity) {
   const { tabId, documentId, url } = page;
   const deadline = performance.now() + retryWindowMs;
-  let shownReact = false;
+  let shownIcon: "default" | "react" | "vue" = "default";
   toolbarScans.set(tabId, page);
 
   try {
@@ -44,13 +45,16 @@ async function scanToolbar(page: PageIdentity) {
       if (toolbarScans.get(tabId) !== page || injection?.result?.url !== url) return;
 
       const { stack } = injection.result;
-      if (stack.vue) {
-        await setToolbarIcon(tabId, "vue");
+      if (stack.angular) {
+        await setToolbarIcon(tabId, "angular");
         return;
       }
-      if (stack.react && !shownReact) {
-        await setToolbarIcon(tabId, "react");
-        shownReact = true;
+      if (stack.vue && shownIcon !== "vue") {
+        shownIcon = "vue";
+        await setToolbarIcon(tabId, shownIcon);
+      } else if (stack.react && shownIcon === "default") {
+        shownIcon = "react";
+        await setToolbarIcon(tabId, shownIcon);
       }
 
       const remaining = deadline - performance.now();

@@ -43,7 +43,7 @@ export interface PageDetection {
 export function detectPage(toolbarOnly = false): PageDetection {
   const url = window.location.href;
   const page = window as PageWindow;
-  const stack: DevStack = { vue: false, nuxt: false, react: false, next: false, astro: false, jquery: false };
+  const stack: DevStack = { vue: false, nuxt: false, react: false, next: false, angular: false, astro: false, jquery: false };
 
   function versioned(version: unknown): StackItem {
     if (
@@ -96,7 +96,15 @@ export function detectPage(toolbarOnly = false): PageDetection {
     }
   }
 
-  if (!toolbarOnly) {
+  if (toolbarOnly) {
+    stack.angular = !!document.querySelector("[ng-version]");
+  } else {
+    for (const host of Array.from(document.querySelectorAll("[ng-version]"))) {
+      const version = host.getAttribute("ng-version");
+      stack.angular = version === "0.0.0-PLACEHOLDER" ? true : versioned(version);
+      if (typeof stack.angular === "object") break;
+    }
+
     const generators = document.querySelectorAll<HTMLMetaElement>('meta[name="generator" i]');
     for (const generator of Array.from(generators)) {
       const astro = /^Astro(?:\s+v?(\d\S*))?$/i.exec(generator.content.trim());
@@ -132,6 +140,12 @@ export function detectPage(toolbarOnly = false): PageDetection {
 
     if (!(toolbarOnly && stack.next)) mountedReact ||= hasReactFiber(element);
 
+    if (!stack.angular && "__ngContext__" in element) {
+      const context: unknown = Object.getOwnPropertyDescriptor(element, "__ngContext__")?.value;
+      stack.angular = (typeof context === "number" && Number.isInteger(context) && context >= 0) ||
+        (Array.isArray(context) && context.length > 0);
+    }
+
     try {
       vueApp = element.__vue_app__;
       vue2 = element.__vue__;
@@ -164,8 +178,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
       // Keep the Vue result and any Nuxt signal found before the version lookup.
     }
 
-    if (toolbarOnly && stack.vue) break;
-    if (mountedReact && typeof stack.vue === "object" && typeof stack.nuxt === "object") break;
+    if (toolbarOnly && stack.angular) break;
+    if (mountedReact && stack.angular && typeof stack.vue === "object" && typeof stack.nuxt === "object") break;
   }
 
   if (!toolbarOnly && !stack.nuxt && document.querySelector("script[data-nuxt-data], script#__NUXT_DATA__")) {
