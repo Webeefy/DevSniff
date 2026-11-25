@@ -14,6 +14,20 @@ const technologyGroups = [
 
 const scanTimeoutMs = 1200;
 const retryDelayMs = 200;
+const toolbarIcons = {
+  default: {
+    16: chrome.runtime.getURL("logo-16.png"),
+    32: chrome.runtime.getURL("logo-32.png"),
+  },
+  vue: {
+    16: chrome.runtime.getURL("logo-vue-16.png"),
+    32: chrome.runtime.getURL("logo-vue-32.png"),
+  },
+  react: {
+    16: chrome.runtime.getURL("logo-react-16.png"),
+    32: chrome.runtime.getURL("logo-react-32.png"),
+  },
+};
 const devStack = ref<DevStack | null>(null);
 const loading = ref(true);
 const checkingReactVersion = ref(true);
@@ -87,6 +101,7 @@ onMounted(async () => {
 
     const deadline = performance.now() + scanTimeoutMs;
     let documentId: string | undefined;
+    let toolbarTechnology: "vue" | "react" | undefined;
 
     while (!pageChanged) {
       const [injection] = await chrome.scripting.executeScript({
@@ -111,11 +126,22 @@ onMounted(async () => {
       devStack.value = stack;
       if (detectedGroups.value.length > 0) loading.value = false;
 
+      const detectedTechnology = stack.vue ? "vue" : stack.react ? "react" : undefined;
+      if (detectedTechnology && detectedTechnology !== toolbarTechnology && toolbarTechnology !== "vue") {
+        const iconWasSet = await chrome.action.setIcon({ tabId, path: toolbarIcons[detectedTechnology] })
+          .then(() => true, () => false);
+        if (iconWasSet) toolbarTechnology = detectedTechnology;
+      }
+
       const remaining = deadline - performance.now();
       documentId = injection.documentId;
       if (remaining <= 0) break;
 
       await new Promise((resolve) => setTimeout(resolve, Math.min(retryDelayMs, remaining)));
+    }
+
+    if (!pageChanged && !toolbarTechnology) {
+      void chrome.action.setIcon({ tabId, path: toolbarIcons.default }).catch(() => {});
     }
 
     const stack = devStack.value;

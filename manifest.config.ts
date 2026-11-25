@@ -10,7 +10,8 @@ export default defineManifest({
   },
   action: {
     default_icon: {
-      48: "public/logo.png",
+      16: "public/logo-16.png",
+      32: "public/logo-32.png",
     },
     default_popup: "src/popup/index.html",
   },

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <g shape-rendering="crispEdges">
+    <path fill="#65625d" d="M1 0h14v1h1v14h-1v1H1v-1H0V1h1z"/>
+    <path fill="#242424" d="M1 1h14v3H1z"/>
+    <path fill="#f5f1e4" d="M2 2h1v1H2zM4 2h1v1H4zM1 4h14v11H1z"/>
+  </g>
+  <!-- Angular icon by Emma Twersky (CC BY 4.0), recolored and placed inside the DevSniff window.
+       Source: https://commons.wikimedia.org/wiki/File:Angular_icon.svg
+       License: https://creativecommons.org/licenses/by/4.0/ -->
+  <svg x="2.6" y="4.1" width="10.8" height="10.8" viewBox="130 109.8 699.2 740" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <linearGradient id="angular-color" gradientUnits="userSpaceOnUse" x1="130" y1="480" x2="829.2" y2="480">
+        <stop stop-color="#d90045"/>
+        <stop offset="0.55" stop-color="#c60080"/>
+        <stop offset="1" stop-color="#8f24c3"/>
+      </linearGradient>
+    </defs>
+    <g fill="url(#angular-color)">
+      <polygon points="562.6,109.8 804.1,629.5 829.2,233.1"/>
+      <polygon points="624.9,655.9 334.3,655.9 297.2,745.8 479.6,849.8 662,745.8"/>
+      <polygon points="384.1,539.3 575.2,539.3 479.6,307"/>
+      <polygon points="396.6,109.8 130,233.1 155.1,629.5"/>
+    </g>
+  </svg>
+</svg>
