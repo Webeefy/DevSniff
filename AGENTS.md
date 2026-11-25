@@ -22,6 +22,7 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 - Chrome returns the page URL and detection result directly to the popup. Results are kept in popup memory.
 - The popup displays results as they appear and retries for up to 1200ms to catch late initialization. Retries and the React version fallback target the document ID returned by the first injection. Tab navigation invalidates the result.
 - `DevStack` stores each technology independently. `false` means no match, `true` means a match without an exact version, and `{ version }` means an exact version is available. Add a popup entry in `src/popup/App.vue` when adding a technology.
+- `src/popup/App.vue` sets the toolbar icon for the inspected tab with `chrome.action.setIcon()`. Vue takes priority over React, including when Vue appears during a later retry. An inspection that finds neither uses the default icon.
 - The React fallback reads one same-origin framework chunk or preloaded React module already referenced by the page. It treats the JavaScript as text and has a 1500ms timeout and a 512 KiB response limit.
 - Chrome serializes functions passed to `executeScript()`. Keep runtime dependencies inside each injected function and verify the production build after editing either detector.
 - Chrome 106 or later is required for document IDs.
@@ -36,10 +37,16 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 
 Load unpacked extension from `dist/` in `chrome://extensions/` (Developer mode).
 
+## Toolbar Icons
+
+- `public/logo.svg`, `public/logo-vue.svg`, and `public/logo-react.svg` are the icon sources. Regenerate the corresponding 16×16 and 32×32 PNGs after editing a source. When editing `public/logo.svg`, also regenerate `public/logo.png`, the 48×48 extension icon declared in the manifest.
+- Use the same square pixel window across toolbar variants and preserve each technology mark's original aspect ratio. `src/assets/logo-angular.svg` is a design draft. Angular detection is on the roadmap.
+
 ## Verification
 
 - Run `npm run build` after changing detection or popup code. Reload the unpacked extension after rebuilding.
 - For new detectors, check a positive match, a page with several technologies, and an unrelated page with similar markup. Use the README's manual check scenarios as a starting point.
+- For toolbar icon changes, check a Vue page, a React page, and a page with neither. When both frameworks are detected, verify that the Vue icon is displayed.
 
 ## Repository Conventions
 
