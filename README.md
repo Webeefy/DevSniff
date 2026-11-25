@@ -1,25 +1,18 @@
 # DevSniff
 
-A Chrome extension that detects Vue and Nuxt on the active web page and reports their versions when available.
-
-## What is DevSniff?
-
-Click the DevSniff icon to check the current page for Vue and Nuxt.
+A Chrome extension that detects web technologies on the active page and reports versions when available.
 
 ## Features
 
-### Currently Supported
-- ✅ **Vue 2 & 3** (with version detection)
-- ✅ **Nuxt 2, 3 & 4** (with exact version detection when the runtime exposes it)
-
-### Planned Support
-- 🔜 React
-- 🔜 Angular
-- 🔜 Svelte
+- **Vue 2 and 3** and **Nuxt 2, 3, and 4**
+- **React** and **Next.js**, including the Pages Router and App Router
+- **jQuery** alongside any framework, or on its own, when the page exposes `jQuery` or `$` globally
 
 ## How It Works
 
-DevSniff checks the active tab when you open the popup. It looks for mounted framework instances and Nuxt page metadata in the top-level document. If Vue has not mounted yet, DevSniff briefly retries against the same document. Results stay in the popup for that inspection.
+DevSniff checks the top-level document for framework instances, page metadata, and exposed browser globals. It shows technologies as it finds them and briefly retries against the same document to catch frameworks and libraries that initialize later. Results stay in the popup for that inspection.
+
+When the React version is unavailable at runtime, DevSniff can read it from a same-origin Next.js webpack framework chunk or a preloaded React module already referenced by the page.
 
 ## Installation
 
@@ -67,12 +60,3 @@ The build process runs TypeScript type checking first, then bundles with Vite.
 - **Vite** - Build tool
 - **CRXJS** - Chrome extension bundler (Manifest v3)
 - **Chrome Scripting API** - On-demand inspection of the active tab
-
-## Future Roadmap
-
-- React detection (with version)
-- Angular detection (with version)
-- Svelte detection (with version)
-- Framework configuration details
-- Plugin/dependency detection
-- Release builds and Chrome Web Store distribution

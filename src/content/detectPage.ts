@@ -22,6 +22,18 @@ type AppElement = Element & {
   __vue__?: Vue2Instance;
 };
 
+type PageWindow = Window & {
+  React?: { version?: unknown };
+  next?: { version?: unknown; appDir?: boolean };
+  __next_f?: unknown;
+  jQuery?: unknown;
+  $?: unknown;
+};
+
+interface ReactFiber {
+  stateNode?: Node | { containerInfo?: Node };
+}
+
 export interface PageDetection {
   url: string;
   stack: DevStack;
@@ -30,7 +42,8 @@ export interface PageDetection {
 // Chrome serializes the function for injection, so its runtime helpers must be local.
 export function detectPage(): PageDetection {
   const url = window.location.href;
-  const stack: DevStack = { vue: false, nuxt: false };
+  const page = window as PageWindow;
+  const stack: DevStack = { vue: false, nuxt: false, react: false, next: false, jquery: false };
 
   function versioned(version: unknown): StackItem {
     if (
@@ -43,11 +56,67 @@ export function detectPage(): PageDetection {
     return true;
   }
 
+  function hasReactFiber(node: Node): boolean {
+    try {
+      return Object.keys(node).some((key) => {
+        const isContainer = key.startsWith("__reactContainer$");
+        if (
+          !isContainer &&
+          !key.startsWith("__reactFiber$") &&
+          !key.startsWith("__reactInternalInstance$")
+        ) return false;
+
+        const fiber = Object.getOwnPropertyDescriptor(node, key)?.value as ReactFiber | undefined;
+        const stateNode = fiber?.stateNode;
+        return isContainer
+          ? !!stateNode && typeof stateNode === "object" &&
+              "containerInfo" in stateNode && stateNode.containerInfo === node
+          : stateNode === node;
+      });
+    } catch {
+      return false;
+    }
+  }
+
+  stack.next = !!document.querySelector('script#__NEXT_DATA__[type="application/json"]');
+  try {
+    stack.next ||= Array.isArray(page.__next_f);
+  } catch {
+    // Keep the HTML signal if the runtime global is inaccessible.
+  }
+  try {
+    const next = page.next;
+    const nextVersion = versioned(next?.version);
+    if (stack.next || (next?.appDir === true && typeof nextVersion === "object")) {
+      stack.next = nextVersion;
+    }
+  } catch {
+    // Keep Next.js detection without a version.
+  }
+
+  for (const global of ["jQuery", "$"] as const) {
+    try {
+      const jquery = page[global];
+      if (typeof jquery !== "function") continue;
+
+      const version = versioned((jquery as { fn?: { jquery?: unknown } }).fn?.jquery);
+      if (typeof version === "object") {
+        stack.jquery = version;
+        break;
+      }
+    } catch {
+      // Try the other alias if this one is inaccessible.
+    }
+  }
+
+  let mountedReact = hasReactFiber(document);
   const elements = document.getElementsByTagName("*");
   for (let index = 0; index < elements.length; index++) {
     const element = elements[index] as AppElement;
     let vueApp: VueApp | undefined;
     let vue2: Vue2Instance | undefined;
+
+    mountedReact ||= hasReactFiber(element);
 
     try {
       vueApp = element.__vue_app__;
@@ -81,11 +150,20 @@ export function detectPage(): PageDetection {
       // Keep the Vue result and any Nuxt signal found before the version lookup.
     }
 
-    if (typeof stack.vue === "object" && typeof stack.nuxt === "object") break;
+    if (mountedReact && typeof stack.vue === "object" && typeof stack.nuxt === "object") break;
   }
 
   if (!stack.nuxt && document.querySelector("script[data-nuxt-data], script#__NUXT_DATA__")) {
     stack.nuxt = true;
+  }
+
+  if (mountedReact || stack.next) stack.react = true;
+  if (mountedReact) {
+    try {
+      stack.react = versioned(page.React?.version);
+    } catch {
+      // Keep React detection without a version.
+    }
   }
 
   return { url, stack };

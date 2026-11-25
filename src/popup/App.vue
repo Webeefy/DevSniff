@@ -1,15 +1,46 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { detectPage } from "@/content/detectPage";
-import type { DevStack, StackItem } from "@/types/types";
+import { readReactVersion } from "@/content/readReactVersion";
+import type { DevStack } from "@/types/types";
+
+const technologyGroups = [
+  {
+    label: "Frameworks",
+    items: [["vue", "Vue"], ["nuxt", "Nuxt"], ["react", "React"], ["next", "Next.js"]],
+  },
+  { label: "Libraries", items: [["jquery", "jQuery"]] },
+] as const;
 
 const scanTimeoutMs = 1200;
 const retryDelayMs = 200;
 const devStack = ref<DevStack | null>(null);
 const loading = ref(true);
+const checkingReactVersion = ref(true);
 const error = ref<string | null>(null);
 const currentUrl = ref("");
 const currentDomain = ref("");
+
+const detectedGroups = computed(() => {
+  const stack = devStack.value;
+  if (!stack) return [];
+
+  return technologyGroups
+    .map(({ label, items }) => ({
+      label,
+      items: items.flatMap(([id, name]) => {
+        const item = stack[id];
+        if (!item) return [];
+        return [{
+          id,
+          name,
+          version: typeof item === "object" ? item.version : undefined,
+          checkingVersion: id === "react" && item === true && checkingReactVersion.value,
+        }];
+      }),
+    }))
+    .filter(({ items }) => items.length > 0);
+});
 
 let tabId: number | undefined;
 let pageChanged = false;
@@ -77,19 +108,32 @@ onMounted(async () => {
         return;
       }
 
-      const remaining = deadline - performance.now();
-      if (stack.vue || remaining <= 0) {
-        devStack.value = stack;
-        return;
-      }
+      devStack.value = stack;
+      if (detectedGroups.value.length > 0) loading.value = false;
 
+      const remaining = deadline - performance.now();
       documentId = injection.documentId;
+      if (remaining <= 0) break;
+
       await new Promise((resolve) => setTimeout(resolve, Math.min(retryDelayMs, remaining)));
     }
+
+    const stack = devStack.value;
+    if (pageChanged || !documentId || stack?.react !== true) return;
+
+    // This optional lookup may outlive the main scan. Keep its failures out of the popup status.
+    const [injection] = await chrome.scripting.executeScript({
+      target: { tabId, documentIds: [documentId] },
+      injectImmediately: true,
+      func: readReactVersion,
+      args: [pageUrl.href],
+    }).catch(() => []);
+    if (!pageChanged && injection?.result) stack.react = { version: injection.result };
   } catch {
     if (!pageChanged) error.value = "Could not inspect this page.";
   } finally {
     loading.value = false;
+    checkingReactVersion.value = false;
   }
 });
 
@@ -97,12 +141,6 @@ onUnmounted(() => {
   pageChanged = true;
   chrome.tabs.onUpdated.removeListener(onTabUpdated);
 });
-
-const formatVersion = (item: StackItem): string => {
-  if (item === false) return "Not detected";
-  if (item === true) return "Detected (version unknown)";
-  return `v${item.version}`;
-};
 </script>
 
 <template>
@@ -124,24 +162,24 @@ const formatVersion = (item: StackItem): string => {
       <p>{{ error }}</p>
     </div>
 
-    <div v-else-if="devStack && (devStack.vue || devStack.nuxt)" class="frameworks" role="status">
-      <div class="framework-item">
-        <span class="label">Vue:</span>
-        <span class="value" :class="{ detected: devStack.vue }">{{
-          formatVersion(devStack.vue)
-        }}</span>
-      </div>
-
-      <div class="framework-item">
-        <span class="label">Nuxt:</span>
-        <span class="value" :class="{ detected: devStack.nuxt }">{{
-          formatVersion(devStack.nuxt)
-        }}</span>
-      </div>
+    <div v-else-if="detectedGroups.length" class="technology-groups" aria-live="polite">
+      <section v-for="group in detectedGroups" :key="group.label">
+        <h2>{{ group.label }}</h2>
+        <ul class="technology-list">
+          <li v-for="item in group.items" :key="item.id" class="technology-item">
+            <span class="technology-name">{{ item.name }}</span>
+            <span v-if="item.checkingVersion" class="version version-check">
+              <span class="version-spinner" aria-hidden="true"></span>
+              Checking version…
+            </span>
+            <span v-else class="version">{{ item.version ? `v${item.version}` : "Version unknown" }}</span>
+          </li>
+        </ul>
+      </section>
     </div>
 
     <div v-else class="status" role="status">
-      <p>No framework detected on this page.</p>
+      <p>No supported technologies detected on this page.</p>
     </div>
   </div>
 </template>
@@ -150,6 +188,7 @@ const formatVersion = (item: StackItem): string => {
 .container {
   padding: 16px;
   width: 300px;
+  text-align: left;
   font-family: system-ui, -apple-system, sans-serif;
   background: var(--color-bg-main);
 }
@@ -196,37 +235,80 @@ h1 {
   font-weight: 700;
 }
 
-.frameworks {
+.technology-groups {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.framework-item {
+h2 {
+  margin: 0 0 6px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.technology-list {
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  list-style: none;
+}
+
+.technology-item {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 10px 12px;
-  background: var(--color-bg-elevated);
-  border-radius: 6px;
-  border-left: 3px solid var(--color-accent);
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 12px;
   font-size: 14px;
 }
 
-.framework-item .label {
-  font-weight: 600;
-  color: var(--color-text-primary);
+.technology-item + .technology-item {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.framework-item .value {
+.technology-name {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.version {
+  min-width: 0;
   color: var(--color-text-secondary);
-  font-family: monospace;
-  font-size: 12px;
+  font: 12px monospace;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
-.framework-item .value.detected {
-  color: var(--color-success);
-  font-weight: 600;
+.version-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.version-spinner {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border: 1px solid var(--color-text-secondary);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .version-spinner {
+    animation: version-spin 0.8s linear infinite;
+  }
+}
+
+@keyframes version-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .status {

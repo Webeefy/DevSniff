@@ -1,8 +1,11 @@
 type StackItem = boolean | { version: string };
 
 interface DevStack {
-  nuxt: StackItem;
   vue: StackItem;
+  nuxt: StackItem;
+  react: StackItem;
+  next: StackItem;
+  jquery: StackItem;
 }
 
 export type { StackItem, DevStack };
