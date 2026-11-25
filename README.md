@@ -1,16 +1,16 @@
 # DevSniff
 
-A Chrome extension that detects the frontend framework stack used on any website, including framework versions.
+A Chrome extension that detects Vue and Nuxt on the active web page and reports their versions when available.
 
 ## What is DevSniff?
 
-DevSniff is a developer tool that instantly reveals what frontend frameworks power a website. Simply click the extension icon while browsing to see which frameworks are in use. Perfect for developers who want to understand how websites are built or research competitor tech stacks.
+Click the DevSniff icon to check the current page for Vue and Nuxt.
 
 ## Features
 
 ### Currently Supported
 - ✅ **Vue 2 & 3** (with version detection)
-- ✅ **Nuxt 2, 3 & 4** (with version detection)
+- ✅ **Nuxt 2, 3 & 4** (with exact version detection when the runtime exposes it)
 
 ### Planned Support
 - 🔜 React
@@ -19,9 +19,11 @@ DevSniff is a developer tool that instantly reveals what frontend frameworks pow
 
 ## How It Works
 
-DevSniff runs detection scripts on every page you visit. It checks for framework-specific global objects and properties to identify which frameworks are present and extracts version information when available. Results are cached per domain for instant access.
+DevSniff checks the active tab when you open the popup. It looks for mounted framework instances and Nuxt page metadata in the top-level document. If Vue has not mounted yet, DevSniff briefly retries against the same document. Results stay in the popup for that inspection.
 
 ## Installation
+
+DevSniff requires Chrome 106 or later.
 
 1. Clone the repository
 2. Install dependencies:
@@ -36,7 +38,7 @@ DevSniff runs detection scripts on every page you visit. It checks for framework
 5. Enable **Developer mode** (toggle in the top-right corner)
 6. Click **Load unpacked** and select the `dist/` folder
 
-Once loaded, visit any website and click the DevSniff icon in your toolbar to see the detected frameworks!
+Open an HTTP or HTTPS page and click the DevSniff icon in your toolbar. Chrome restricts injection on some pages, including its internal pages and the Chrome Web Store.
 
 ## Development
 
@@ -55,10 +57,8 @@ The build process runs TypeScript type checking first, then bundles with Vite.
 ## Project Structure
 
 - `src/popup/` - Extension popup UI (displays detection results)
-- `src/content/` - Content scripts (framework detection logic)
-  - `src/content/detect/` - Individual framework detection modules
-- `src/service-worker/` - Service worker (manages storage)
-- `src/utils/` - Utility functions (storage management, domain extraction)
+- `src/content/detectPage.ts` - Framework detector injected into the active page
+- `src/types/` - Detection result types
 
 ## Technology Stack
 
@@ -66,7 +66,7 @@ The build process runs TypeScript type checking first, then bundles with Vite.
 - **TypeScript** - Type safety and strict mode
 - **Vite** - Build tool
 - **CRXJS** - Chrome extension bundler (Manifest v3)
-- **Chrome Storage API** - Data persistence
+- **Chrome Scripting API** - On-demand inspection of the active tab
 
 ## Future Roadmap
 

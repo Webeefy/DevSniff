@@ -1,87 +1,105 @@
 <script setup lang="ts">
-import type { DevStack } from "@/types/types";
-import { getDomain, getStorageKey } from "@/utils/storage";
-import { ref, onMounted } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
+import { detectPage } from "@/content/detectPage";
+import type { DevStack, StackItem } from "@/types/types";
 
+const scanTimeoutMs = 1200;
+const retryDelayMs = 200;
 const devStack = ref<DevStack | null>(null);
 const loading = ref(true);
 const error = ref<string | null>(null);
-const currentUrl = ref<string>("");
-const currentDomain = ref<string>("");
+const currentUrl = ref("");
+const currentDomain = ref("");
 
-/**
- * Retry storage query with exponential backoff
- * Tries up to 3 times with 200ms delays between retries
- * Returns the devStack or null if not found after retries
- */
-const retryGetStorage = async (storageKey: string, maxRetries: number = 3): Promise<DevStack | null> => {
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    const data = await chrome.storage.local.get(storageKey);
-    
-    if (data[storageKey]) {
-      console.log(`[Popup] Found devStack on attempt ${attempt}:`, data[storageKey]);
-      return data[storageKey];
-    }
+let tabId: number | undefined;
+let pageChanged = false;
 
-    // Wait before retrying (except on last attempt)
-    if (attempt < maxRetries) {
-      await new Promise(resolve => setTimeout(resolve, 200));
-      console.log(`[Popup] Retry attempt ${attempt + 1}/${maxRetries}`);
-    }
+const markPageChanged = () => {
+  pageChanged = true;
+  devStack.value = null;
+  error.value = "The page changed. Reopen DevSniff to inspect it.";
+  loading.value = false;
+};
+
+const onTabUpdated: Parameters<typeof chrome.tabs.onUpdated.addListener>[0] = (
+  updatedTabId,
+  change,
+) => {
+  if (updatedTabId === tabId && (change.url !== undefined || change.status === "loading")) {
+    markPageChanged();
   }
-
-  return null;
 };
 
 onMounted(async () => {
+  chrome.tabs.onUpdated.addListener(onTabUpdated);
+
   try {
-    // Get the active tab
-    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-    const activeTab = tabs[0];
-
-    if (!activeTab?.url) {
-      error.value = "Could not identify active tab";
-      loading.value = false;
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id === undefined) {
+      error.value = "Could not identify the active tab.";
       return;
     }
 
-    currentUrl.value = activeTab.url;
-    const domain = getDomain(activeTab.url);
-
-    console.log("[Popup] Current URL:", currentUrl.value, "Domain:", domain);
-    
-    if (!domain) {
-      error.value = "Could not extract domain from URL";
-      loading.value = false;
+    tabId = tab.id;
+    if (!tab.url) {
+      error.value = "This page cannot be inspected.";
       return;
     }
 
-    currentDomain.value = domain;
-    const storageKey = getStorageKey(domain);
-
-    // Retrieve devStack with retry logic
-    const result = await retryGetStorage(storageKey);
-
-    if (result) {
-      devStack.value = result;
-      console.log(`[Popup] DevStack retrieved for domain ${domain}:`, devStack.value);
-    } else {
-      error.value = "No framework detected on this page";
-      console.log(`[Popup] No devStack found for domain ${domain} after retries`);
+    const pageUrl = new URL(tab.url);
+    currentUrl.value = pageUrl.href;
+    currentDomain.value = pageUrl.hostname;
+    if (pageUrl.protocol !== "http:" && pageUrl.protocol !== "https:") {
+      error.value = "This page cannot be inspected.";
+      return;
     }
-  } catch (err) {
-    error.value = "Failed to retrieve data";
-    console.error("[Popup] Storage retrieval error:", err);
+
+    const deadline = performance.now() + scanTimeoutMs;
+    let documentId: string | undefined;
+
+    while (!pageChanged) {
+      const [injection] = await chrome.scripting.executeScript({
+        target: documentId ? { tabId, documentIds: [documentId] } : { tabId },
+        world: "MAIN",
+        injectImmediately: true,
+        func: detectPage,
+      });
+
+      if (pageChanged) return;
+      if (!injection?.result) {
+        error.value = "Could not inspect this page.";
+        return;
+      }
+
+      const { stack, url } = injection.result;
+      if (url !== pageUrl.href) {
+        markPageChanged();
+        return;
+      }
+
+      const remaining = deadline - performance.now();
+      if (stack.vue || remaining <= 0) {
+        devStack.value = stack;
+        return;
+      }
+
+      documentId = injection.documentId;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(retryDelayMs, remaining)));
+    }
+  } catch {
+    if (!pageChanged) error.value = "Could not inspect this page.";
   } finally {
     loading.value = false;
   }
 });
 
-// Helper function to format the detected framework info
-const formatVersion = (
-  item: boolean | { version: string } | undefined,
-): string => {
-  if (item === undefined || item === false) return "Not detected";
+onUnmounted(() => {
+  pageChanged = true;
+  chrome.tabs.onUpdated.removeListener(onTabUpdated);
+});
+
+const formatVersion = (item: StackItem): string => {
+  if (item === false) return "Not detected";
   if (item === true) return "Detected (version unknown)";
   return `v${item.version}`;
 };
@@ -98,15 +116,15 @@ const formatVersion = (
       <p class="url" :title="currentUrl">{{ currentUrl }}</p>
     </div>
 
-    <div v-if="loading" class="status loading">
-      <p>Loading...</p>
+    <div v-if="loading" class="status loading" role="status">
+      <p>Checking this page…</p>
     </div>
 
-    <div v-else-if="error" class="status error">
+    <div v-else-if="error" class="status error" role="status">
       <p>{{ error }}</p>
     </div>
 
-    <div v-else-if="devStack" class="frameworks">
+    <div v-else-if="devStack && (devStack.vue || devStack.nuxt)" class="frameworks" role="status">
       <div class="framework-item">
         <span class="label">Vue:</span>
         <span class="value" :class="{ detected: devStack.vue }">{{
@@ -122,8 +140,8 @@ const formatVersion = (
       </div>
     </div>
 
-    <div v-else class="status">
-      <p>No data available</p>
+    <div v-else class="status" role="status">
+      <p>No framework detected on this page.</p>
     </div>
   </div>
 </template>
