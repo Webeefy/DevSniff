@@ -6,6 +6,7 @@ A Chrome extension that detects web technologies on the active page and reports 
 
 - **Vue 2 and 3** and **Nuxt 2, 3, and 4**
 - **React** and **Next.js**, including the Pages Router and App Router
+- **Astro**, from generator metadata or interactive island markup
 - **jQuery** alongside any framework, or on its own, when the page exposes `jQuery` or `$` globally
 
 ## How It Works

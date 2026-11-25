@@ -43,7 +43,7 @@ export interface PageDetection {
 export function detectPage(): PageDetection {
   const url = window.location.href;
   const page = window as PageWindow;
-  const stack: DevStack = { vue: false, nuxt: false, react: false, next: false, jquery: false };
+  const stack: DevStack = { vue: false, nuxt: false, react: false, next: false, astro: false, jquery: false };
 
   function versioned(version: unknown): StackItem {
     if (
@@ -93,6 +93,16 @@ export function detectPage(): PageDetection {
   } catch {
     // Keep Next.js detection without a version.
   }
+
+  const generators = document.querySelectorAll<HTMLMetaElement>('meta[name="generator" i]');
+  for (const generator of Array.from(generators)) {
+    const astro = /^Astro(?:\s+v?(\d\S*))?$/i.exec(generator.content.trim());
+    if (!astro) continue;
+
+    stack.astro = versioned(astro[1]);
+    if (typeof stack.astro === "object") break;
+  }
+  stack.astro ||= !!document.querySelector("astro-island[component-url]");
 
   for (const global of ["jQuery", "$"] as const) {
     try {

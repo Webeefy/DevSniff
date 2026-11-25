@@ -5,6 +5,7 @@ interface DevStack {
   nuxt: StackItem;
   react: StackItem;
   next: StackItem;
+  astro: StackItem;
   jquery: StackItem;
 }
 
