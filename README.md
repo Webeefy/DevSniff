@@ -2,7 +2,7 @@
 
 DevSniff is a browser extension that identifies the frameworks, CMSs, libraries, and analytics tags running on the page you’re viewing. Open the popup to see what it found and which versions it could identify.
 
-<img src="docs/devsniff-popup.png" alt="DevSniff popup showing the detected Vue version on a local demo page" width="328">
+<img src="docs/devsniff-popup.png" alt="DevSniff example scan of example.org/catalog showing Vue 3.5.46, Nuxt 4.1.0, and Google Tag Manager with an unknown version" width="328">
 
 ## Install from source
 
