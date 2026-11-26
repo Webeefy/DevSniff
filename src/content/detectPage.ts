@@ -33,6 +33,11 @@ type PageWindow = Window & {
   wc?: { wcSettings?: { getSetting?: unknown } };
   elementorFrontend?: { init?: unknown; config?: { version?: unknown } };
   elementorFrontendConfig?: { version?: unknown };
+  Static?: { SQUARESPACE_CONTEXT?: { website?: unknown } };
+  Joomla?: { getOptions?: unknown };
+  drupalSettings?: { path?: unknown };
+  Drupal?: { attachBehaviors?: unknown; settings?: unknown };
+  BX?: { ready?: unknown };
 };
 
 interface ReactFiber {
@@ -51,6 +56,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
   const stack: DevStack = {
     vue: false, nuxt: false, react: false, next: false, angular: false, astro: false,
     jquery: false, wordpress: false, shopify: false, woocommerce: false, elementor: false,
+    wix: false, squarespace: false, tilda: false, webflow: false,
+    joomla: false, drupal: false, bitrix: false, ghost: false,
   };
 
   function versioned(version: unknown): StackItem {
@@ -62,6 +69,89 @@ export function detectPage(toolbarOnly = false): PageDetection {
       return { version };
     }
     return true;
+  }
+
+  function readPageSignal(read: () => boolean): boolean {
+    try {
+      return read();
+    } catch {
+      return false;
+    }
+  }
+
+  function detectSitePlatforms(generators: string[]): void {
+    for (const generator of generators) {
+      stack.wix ||= /^Wix(?:\.com)?(?: Website Builder)?$/i.test(generator);
+      stack.squarespace ||= /^Squarespace$/i.test(generator);
+      stack.tilda ||= /^Tilda(?: Publishing)?$/i.test(generator);
+
+      const joomla = /^Joomla!?(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?(?:\s+-\s+Open Source Content Management(?: System)?)?$/i.exec(generator);
+      if (joomla && typeof stack.joomla !== "object") stack.joomla = versioned(joomla[1]);
+
+      const drupal = /^Drupal(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?(?:\s+\(https?:\/\/(?:www\.)?drupal\.org\/?\))?$/i.exec(generator);
+      if (drupal && typeof stack.drupal !== "object") stack.drupal = versioned(drupal[1]);
+
+      const ghost = /^Ghost(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?$/i.exec(generator);
+      if (ghost && typeof stack.ghost !== "object") {
+        const version = ghost[1];
+        stack.ghost = /^\d+\.\d+$/.test(version ?? "") && version.length <= 64
+          ? { version }
+          : versioned(version);
+      }
+    }
+
+    const wixBootstrap = !stack.wix && !!document.querySelector('script#wix-viewer-model[type="application/json"]');
+    const squarespaceContext = !stack.squarespace &&
+      readPageSignal(() => !!page.Static?.SQUARESPACE_CONTEXT?.website);
+    const tildaPage = !stack.tilda &&
+      !!document.querySelector('#allrecords[data-tilda-project-id]:not([data-tilda-project-id=""])[data-tilda-page-id]:not([data-tilda-page-id=""])');
+    const webflowPage = document.documentElement.getAttribute("data-wf-page");
+    const webflowSite = document.documentElement.getAttribute("data-wf-site");
+    const joomlaOptions = !stack.joomla &&
+      (!!document.querySelector('script.joomla-script-options[type="application/json"]') ||
+        readPageSignal(() => typeof page.Joomla?.getOptions === "function"));
+    const drupalRuntime = !stack.drupal &&
+      readPageSignal(() => typeof page.Drupal?.attachBehaviors === "function");
+    const drupalSettings = !stack.drupal &&
+      (!!document.querySelector('script[data-drupal-selector="drupal-settings-json"][type="application/json"]') ||
+        readPageSignal(() => !!(page.drupalSettings?.path || page.Drupal?.settings)));
+    const bitrixRuntime = readPageSignal(() => typeof page.BX?.ready === "function");
+    if (drupalRuntime && drupalSettings) stack.drupal = true;
+
+    if (!(wixBootstrap || squarespaceContext || tildaPage || (webflowPage && webflowSite) ||
+      joomlaOptions || (drupalSettings && !stack.drupal) || bitrixRuntime)) return;
+
+    for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]"))) {
+      let asset: URL;
+      try {
+        asset = new URL(script.src);
+      } catch {
+        continue;
+      }
+      if (!/^https?:$/.test(asset.protocol)) continue;
+      const { hostname, pathname } = asset;
+
+      if (wixBootstrap && hostname === "static.parastorage.com" && pathname.startsWith("/services/wix-thunderbolt/")) {
+        stack.wix = true;
+      }
+      if (squarespaceContext && /^(?:assets|static\d*)\.squarespace\.com$/.test(hostname) &&
+        /\/(?:universal|static)\/.*\.js$/.test(pathname)) {
+        stack.squarespace = true;
+      }
+      if (tildaPage && /\/tilda-(?:scripts-[\d.]+|blocks-page\d+)(?:\.min)?\.js$/.test(pathname)) {
+        stack.tilda = true;
+      }
+      if (webflowPage && webflowSite) {
+        const filename = pathname.slice(pathname.lastIndexOf("/") + 1);
+        const runtime = filename.startsWith(webflowPage + ".")
+          ? filename.slice(webflowPage.length + 1)
+          : filename;
+        if (/^webflow(?:[.-][\w.-]+)?\.js$/.test(runtime)) stack.webflow = true;
+      }
+      if (joomlaOptions && /\/media\/system\/js\/core(?:\.min)?\.js$/.test(pathname)) stack.joomla = true;
+      if (drupalSettings && /\/(?:core\/)?misc\/(?:drupal|drupalSettingsLoader)\.js$/.test(pathname)) stack.drupal = true;
+      if (bitrixRuntime && pathname.includes("/bitrix/js/")) stack.bitrix = true;
+    }
   }
 
   function detectStorefrontsAndPlugins(): void {
@@ -263,9 +353,11 @@ export function detectPage(toolbarOnly = false): PageDetection {
   }
 
   if (!toolbarOnly || !(stack.angular || stack.vue || stack.react)) {
-    const generators = document.querySelectorAll<HTMLMetaElement>('meta[name="generator" i]');
-    for (const generator of Array.from(generators)) {
-      const content = generator.content.trim();
+    const generators = Array.from(
+      document.querySelectorAll<HTMLMetaElement>('meta[name="generator" i]'),
+      (generator) => generator.content.trim(),
+    );
+    for (const content of generators) {
       if (!toolbarOnly && typeof stack.astro !== "object") {
         const astro = /^Astro(?:\s+v?(\d\S*))?$/i.exec(content);
         if (astro) stack.astro = versioned(astro[1]);
@@ -283,6 +375,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
         }
       }
     }
+
+    if (!toolbarOnly) detectSitePlatforms(generators);
 
     if (!stack.wordpress) {
       const hasRestLink = !!document.querySelector('head link[rel="https://api.w.org/"][href]');

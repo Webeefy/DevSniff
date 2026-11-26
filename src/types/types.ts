@@ -12,6 +12,14 @@ interface DevStack {
   shopify: StackItem;
   woocommerce: StackItem;
   elementor: StackItem;
+  wix: StackItem;
+  squarespace: StackItem;
+  tilda: StackItem;
+  webflow: StackItem;
+  joomla: StackItem;
+  drupal: StackItem;
+  bitrix: StackItem;
+  ghost: StackItem;
 }
 
 export type { StackItem, DevStack };

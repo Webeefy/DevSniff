@@ -11,9 +11,9 @@ const technologyGroups = [
     items: [["vue", "Vue"], ["nuxt", "Nuxt"], ["react", "React"], ["next", "Next.js"], ["angular", "Angular"], ["astro", "Astro"]],
   },
   { label: "Libraries", items: [["jquery", "jQuery"]] },
-  { label: "CMS", items: [["wordpress", "WordPress"]] },
+  { label: "CMS", items: [["wordpress", "WordPress"], ["joomla", "Joomla"], ["drupal", "Drupal"], ["bitrix", "1C-Bitrix"], ["ghost", "Ghost"]] },
   { label: "E-commerce", items: [["shopify", "Shopify"], ["woocommerce", "WooCommerce"]] },
-  { label: "Page builders", items: [["elementor", "Elementor"]] },
+  { label: "Page builders", items: [["elementor", "Elementor"], ["wix", "Wix"], ["squarespace", "Squarespace"], ["tilda", "Tilda"], ["webflow", "Webflow"]] },
 ] as const;
 
 const scanTimeoutMs = 1200;
