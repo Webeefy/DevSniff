@@ -20,6 +20,12 @@ interface DevStack {
   drupal: StackItem;
   bitrix: StackItem;
   ghost: StackItem;
+  bootstrap: StackItem;
+  alpine: StackItem;
+  htmx: StackItem;
+  gsap: StackItem;
+  angularjs: StackItem;
+  sveltekit: StackItem;
 }
 
 export type { StackItem, DevStack };

@@ -8,9 +8,9 @@ import type { DevStack } from "@/types/types";
 const technologyGroups = [
   {
     label: "Frameworks",
-    items: [["vue", "Vue"], ["nuxt", "Nuxt"], ["react", "React"], ["next", "Next.js"], ["angular", "Angular"], ["astro", "Astro"]],
+    items: [["vue", "Vue"], ["nuxt", "Nuxt"], ["react", "React"], ["next", "Next.js"], ["angular", "Angular"], ["angularjs", "AngularJS"], ["astro", "Astro"], ["sveltekit", "SvelteKit"]],
   },
-  { label: "Libraries", items: [["jquery", "jQuery"]] },
+  { label: "Libraries", items: [["jquery", "jQuery"], ["bootstrap", "Bootstrap"], ["alpine", "Alpine.js"], ["htmx", "htmx"], ["gsap", "GSAP"]] },
   { label: "CMS", items: [["wordpress", "WordPress"], ["joomla", "Joomla"], ["drupal", "Drupal"], ["bitrix", "1C-Bitrix"], ["ghost", "Ghost"]] },
   { label: "E-commerce", items: [["shopify", "Shopify"], ["woocommerce", "WooCommerce"]] },
   { label: "Page builders", items: [["elementor", "Elementor"], ["wix", "Wix"], ["squarespace", "Squarespace"], ["tilda", "Tilda"], ["webflow", "Webflow"]] },

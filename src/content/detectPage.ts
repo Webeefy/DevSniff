@@ -38,6 +38,11 @@ type PageWindow = Window & {
   drupalSettings?: { path?: unknown };
   Drupal?: { attachBehaviors?: unknown; settings?: unknown };
   BX?: { ready?: unknown };
+  bootstrap?: Record<string, Function & { VERSION?: unknown; getInstance?: unknown }>;
+  Alpine?: { start?: unknown; reactive?: unknown; version?: unknown };
+  htmx?: { ajax?: unknown; process?: unknown; version?: unknown };
+  gsap?: { to?: unknown; timeline?: unknown; version?: unknown };
+  angular?: { module?: unknown; bootstrap?: unknown; version?: { full?: unknown } };
 };
 
 interface ReactFiber {
@@ -58,6 +63,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
     jquery: false, wordpress: false, shopify: false, woocommerce: false, elementor: false,
     wix: false, squarespace: false, tilda: false, webflow: false,
     joomla: false, drupal: false, bitrix: false, ghost: false,
+    bootstrap: false, alpine: false, htmx: false, gsap: false, angularjs: false, sveltekit: false,
   };
 
   function versioned(version: unknown): StackItem {
@@ -76,6 +82,15 @@ export function detectPage(toolbarOnly = false): PageDetection {
       return read();
     } catch {
       return false;
+    }
+  }
+
+  function httpAsset(source: string): URL | undefined {
+    try {
+      const asset = new URL(source, document.baseURI);
+      if (asset.protocol === "http:" || asset.protocol === "https:") return asset;
+    } catch {
+      // Ignore invalid URLs.
     }
   }
 
@@ -122,13 +137,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
       joomlaOptions || (drupalSettings && !stack.drupal) || bitrixRuntime)) return;
 
     for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]"))) {
-      let asset: URL;
-      try {
-        asset = new URL(script.src);
-      } catch {
-        continue;
-      }
-      if (!/^https?:$/.test(asset.protocol)) continue;
+      const asset = httpAsset(script.src);
+      if (!asset) continue;
       const { hostname, pathname } = asset;
 
       if (wixBootstrap && hostname === "static.parastorage.com" && pathname.startsWith("/services/wix-thunderbolt/")) {
@@ -152,6 +162,117 @@ export function detectPage(toolbarOnly = false): PageDetection {
       if (drupalSettings && /\/(?:core\/)?misc\/(?:drupal|drupalSettingsLoader)\.js$/.test(pathname)) stack.drupal = true;
       if (bitrixRuntime && pathname.includes("/bitrix/js/")) stack.bitrix = true;
     }
+  }
+
+  function detectFrontendLibraries(): void {
+    try {
+      const jquery = typeof page.jQuery === "function" ? page.jQuery : page.$;
+      const plugins = typeof jquery === "function"
+        ? (jquery as { fn?: Record<string, { Constructor?: { VERSION?: unknown } }> }).fn
+        : undefined;
+      for (const component of ["Alert", "Button", "Carousel", "Collapse", "Dropdown", "Modal",
+        "Offcanvas", "Popover", "ScrollSpy", "Tab", "Toast", "Tooltip"]) {
+        const constructor = page.bootstrap?.[component];
+        const version = [constructor?.VERSION, plugins?.[component.toLowerCase()]?.Constructor?.VERSION]
+          .map(versioned)
+          .find((item) => typeof item === "object");
+        if (typeof version === "object") {
+          stack.bootstrap = version;
+          break;
+        }
+        if (typeof constructor === "function" && typeof constructor.getInstance === "function") {
+          stack.bootstrap = true;
+        }
+      }
+    } catch {
+      // A stylesheet may still identify Bootstrap.
+    }
+
+    try {
+      const alpine = page.Alpine;
+      if (typeof alpine?.start === "function" && typeof alpine.reactive === "function") {
+        stack.alpine = versioned(alpine.version);
+      }
+    } catch {
+      // Ignore inaccessible runtime globals.
+    }
+    try {
+      const htmx = page.htmx;
+      if (typeof htmx?.ajax === "function" && typeof htmx.process === "function") {
+        stack.htmx = versioned(htmx.version);
+      }
+    } catch {
+      // An official CDN script may still identify htmx.
+    }
+    try {
+      const gsap = page.gsap;
+      if (typeof gsap?.to === "function" && typeof gsap.timeline === "function") {
+        stack.gsap = versioned(gsap.version);
+      }
+    } catch {
+      // Ignore inaccessible runtime globals.
+    }
+    try {
+      const angular = page.angular;
+      if (typeof angular?.module === "function" && typeof angular.bootstrap === "function") {
+        stack.angularjs = versioned(angular.version?.full);
+      }
+    } catch {
+      // Ignore inaccessible runtime globals.
+    }
+
+    if (typeof stack.bootstrap !== "object") {
+      for (const link of Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href*="bootstrap"]'))) {
+        const asset = httpAsset(link.href);
+        if (!asset) continue;
+
+        const { hostname, pathname } = asset;
+        const pattern = hostname === "cdn.jsdelivr.net"
+          ? /^\/npm\/bootstrap(?:@([^/]+))?\/dist\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
+          : hostname === "unpkg.com"
+            ? /^\/bootstrap(?:@([^/]+))?\/dist\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
+            : hostname === "cdnjs.cloudflare.com"
+              ? /^\/ajax\/libs\/twitter-bootstrap\/([^/]+)\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
+              : /^(?:maxcdn|stackpath)\.bootstrapcdn\.com$/.test(hostname)
+                ? /^\/bootstrap\/([^/]+)\/css\/bootstrap(?:\.min)?\.css$/
+                : undefined;
+        const match = pattern?.exec(pathname);
+        if (match) stack.bootstrap = versioned(match[1]);
+        if (typeof stack.bootstrap === "object") break;
+      }
+    }
+
+    if (typeof stack.htmx !== "object") {
+      for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>('script[src*="htmx"]'))) {
+        const asset = httpAsset(script.src);
+        if (!asset) continue;
+
+        const { hostname, pathname } = asset;
+        const pattern = hostname === "cdn.jsdelivr.net" || hostname === "unpkg.com"
+          ? /^\/(?:npm\/)?htmx\.org(?:@([^/]+))?(?:\/dist\/htmx(?:\.esm)?(?:\.min)?\.js|\/?)$/
+          : hostname === "cdnjs.cloudflare.com"
+            ? /^\/ajax\/libs\/htmx\/([^/]+)\/htmx(?:\.min)?\.js$/
+            : undefined;
+        const match = pattern?.exec(pathname);
+        if (match) stack.htmx = versioned(match[1]);
+        if (typeof stack.htmx === "object") break;
+      }
+    }
+
+    stack.sveltekit = Array.from(document.querySelectorAll<HTMLScriptElement>("script:not([src])")).some((script) => {
+      if (script.type && script.type !== "module" && !/^(?:application|text)\/javascript$/.test(script.type)) {
+        return false;
+      }
+      const source = script.textContent ?? "";
+      if (!/\b__sveltekit_[\w]+\s*=\s*\{/.test(source)) return false;
+
+      // Split builds import both entries. A single-bundle build starts through its only entry.
+      const startEntry = /\bimport\(\s*["'][^"'\s]+\/immutable\/(?:entry\/)?start[.-][\w-]+\.js["']\s*\)/.test(source);
+      const appEntry = /\bimport\(\s*["'][^"'\s]+\/immutable\/(?:entry\/)?app[.-][\w-]+\.js["']\s*\)/.test(source);
+      return (startEntry && ((appEntry && /\bkit\.start\(/.test(source)) ||
+        /\.then\(\s*\(app\)\s*=>\s*\{[\s\S]*?\bapp\.start\(/.test(source))) ||
+        (appEntry && /\b__sveltekit_[\w]+\.app\.start\(/.test(source));
+    });
   }
 
   function detectStorefrontsAndPlugins(): void {
@@ -195,13 +316,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
     );
     for (const element of Array.from(assets)) {
       const source = element.getAttribute("src") ?? element.getAttribute("href") ?? "";
-      let asset: URL;
-      try {
-        asset = new URL(source, document.baseURI);
-      } catch {
-        continue;
-      }
-      if (!/^https?:$/.test(asset.protocol)) continue;
+      const asset = httpAsset(source);
+      if (!asset) continue;
 
       const path = asset.pathname;
       if (hasShopifyStore && !stack.shopify) {
@@ -416,6 +532,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
   if (!toolbarOnly) {
     stack.astro ||= !!document.querySelector("astro-island[component-url]");
     detectStorefrontsAndPlugins();
+    detectFrontendLibraries();
   }
 
   return { url, stack };

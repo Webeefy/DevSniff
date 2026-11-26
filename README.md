@@ -7,6 +7,8 @@ A Chrome extension that detects web technologies on the active page and reports 
 - **Vue 2 and 3** and **Nuxt 2, 3, and 4**
 - **React** and **Next.js**, including the Pages Router and App Router
 - **Angular**, from the `ng-version` host attribute or Angular Ivy runtime data
+- **AngularJS**, from its browser runtime, and **SvelteKit**, from its client bootstrap and entry modules
+- **Bootstrap, Alpine.js, htmx, and GSAP**, from browser runtimes or supported Bootstrap and htmx package CDN URLs
 - **Astro**, from generator metadata or interactive island markup
 - **jQuery** alongside any framework, or on its own, when the page exposes `jQuery` or `$` globally
 - **WordPress**, from generator metadata, a WordPress REST API link paired with a WordPress asset, or theme files paired with core assets or inline core CSS
