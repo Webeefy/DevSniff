@@ -62,6 +62,14 @@ npm run build
 
 The build process runs TypeScript type checking first, then bundles with Vite.
 
+### Visual Design
+
+Open the [Console design preview](docs/design-preview.html) locally to switch between sample popup states. The preview uses sample data and is kept in the repository for design review.
+
+- Use the existing [DevSniff mark](public/logo.svg), graphite surfaces, and warm gray text. Amber marks scan activity, version lookups, and blocked or failed scans.
+- Keep the domain prominent and the full URL available on hover. Use monospace in the popup, dashed dividers between categories, and a right-aligned version column.
+- Carry the mark, palette, and understated styling into the landing page. Use a readable UI font for headings and body text, and show a screenshot of the working popup with real detection results.
+
 ### Manual Checks
 
 After rebuilding, reload DevSniff on your browser's extensions page. Open a page matching each scenario and click the extension icon.
@@ -84,6 +92,7 @@ To check the toolbar icon, open an Angular page, a Vue page, a React page, a Wor
 
 - `public/` - Toolbar icon sources and PNGs used by the extension
 - `src/popup/` - Extension popup UI (displays detection results)
+- `docs/design-preview.html` - Standalone Console design preview
 - `src/background.ts` - Automatic toolbar detection and React version lookup
 - `src/content/detectPage.ts` - Technology detector injected into the active page
 - `src/content/readReactVersion.ts` - React version fallback for referenced bundles

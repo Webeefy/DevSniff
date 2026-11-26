@@ -22,13 +22,36 @@ const technologyGroups = [
 
 const scanTimeoutMs = 1200;
 const retryDelayMs = 200;
+const scanStatuses = {
+  scanning: { title: "Scanning page…", mark: ">" },
+  empty: { title: "No supported technologies found", mark: "–" },
+  restricted: {
+    title: "Browser page restricted",
+    mark: "!",
+    detail: "Extensions can’t inspect internal browser pages.",
+  },
+  unavailable: {
+    title: "This page can’t be inspected",
+    mark: "!",
+    detail: "Open an HTTP or HTTPS page to scan it.",
+  },
+  noTab: { title: "Could not identify the active tab", mark: "!" },
+  failed: { title: "Could not inspect this page", mark: "!" },
+  changed: {
+    title: "The page changed",
+    mark: "!",
+    detail: "Reopen DevSniff to inspect it.",
+  },
+} satisfies Record<string, { title: string; mark: string; detail?: string }>;
+type ScanError = Exclude<keyof typeof scanStatuses, "scanning" | "empty">;
+
 const devStack = ref<DevStack | null>(null);
 const loading = ref(true);
 const checkingReactVersion = ref(false);
 const reactFallbackVersion = ref<string | null>(null);
 const checkingWordPressVersion = ref(false);
 const wordPressFallbackVersion = ref<string | null>(null);
-const error = ref<string | null>(null);
+const error = ref<ScanError | null>(null);
 const currentUrl = ref("");
 const currentDomain = ref("");
 
@@ -58,13 +81,22 @@ const detectedGroups = computed(() => {
     .filter(({ items }) => items.length > 0);
 });
 
+const scanState = computed(() => {
+  if (loading.value) return "scanning";
+  if (error.value) return error.value;
+  return detectedGroups.value.length ? null : "empty";
+});
+const scanStatus = computed<{ title: string; mark: string; detail?: string } | null>(() =>
+  scanState.value ? scanStatuses[scanState.value] : null,
+);
+
 let tabId: number | undefined;
 let pageChanged = false;
 
 const markPageChanged = () => {
   pageChanged = true;
   devStack.value = null;
-  error.value = "The page changed. Reopen DevSniff to inspect it.";
+  error.value = "changed";
   loading.value = false;
 };
 
@@ -83,21 +115,23 @@ onMounted(async () => {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id === undefined) {
-      error.value = "Could not identify the active tab.";
+      error.value = "noTab";
       return;
     }
 
     tabId = tab.id;
     if (!tab.url) {
-      error.value = "This page cannot be inspected.";
+      error.value = "unavailable";
       return;
     }
 
     const pageUrl = new URL(tab.url);
     currentUrl.value = pageUrl.href;
-    currentDomain.value = pageUrl.hostname;
+    currentDomain.value = pageUrl.hostname || pageUrl.protocol;
     if (pageUrl.protocol !== "http:" && pageUrl.protocol !== "https:") {
-      error.value = "This page cannot be inspected.";
+      error.value = ["chrome:", "brave:", "about:", "chrome-extension:", "devtools:"].includes(pageUrl.protocol)
+        ? "restricted"
+        : "unavailable";
       return;
     }
 
@@ -116,7 +150,7 @@ onMounted(async () => {
 
       if (pageChanged) return;
       if (!injection?.result) {
-        error.value = "Could not inspect this page.";
+        error.value = "failed";
         return;
       }
 
@@ -177,7 +211,7 @@ onMounted(async () => {
     }
 
   } catch {
-    if (!pageChanged) error.value = "Could not inspect this page.";
+    if (!pageChanged) error.value = "failed";
   } finally {
     loading.value = false;
   }
@@ -190,188 +224,43 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="container">
-    <h1>DevSniff</h1>
+  <main class="popup">
+    <header>
+      <div class="brand">
+        <img src="/logo.svg" width="16" height="16" alt="" />
+        <h1>DevSniff</h1>
+      </div>
 
-    <div class="url-info" v-if="currentUrl">
-      <p class="url-label">Domain:</p>
-      <p class="domain">{{ currentDomain }}</p>
-      <p class="url-label">URL:</p>
-      <p class="url" :title="currentUrl">{{ currentUrl }}</p>
-    </div>
+      <div v-if="currentUrl" class="page">
+        <p class="domain" :title="currentDomain">{{ currentDomain }}</p>
+        <p class="url" :title="currentUrl">{{ currentUrl }}</p>
+      </div>
+    </header>
 
-    <div v-if="loading" class="status loading" role="status">
-      <p>Checking this page…</p>
-    </div>
+    <div class="content" aria-live="polite">
+      <div v-if="scanStatus" class="status">
+        <span class="status-mark" :class="{ highlighted: loading || error }" aria-hidden="true">
+          {{ scanStatus.mark }}
+        </span>
+        <p class="status-title">{{ scanStatus.title }}</p>
+        <p v-if="scanStatus.detail" class="status-detail">{{ scanStatus.detail }}</p>
+        <div v-if="loading" class="status-meter" aria-hidden="true"></div>
+      </div>
 
-    <div v-else-if="error" class="status error" role="status">
-      <p>{{ error }}</p>
+      <div v-else class="technology-groups" role="region" aria-label="Detected technologies" tabindex="0">
+        <section v-for="group in detectedGroups" :key="group.label" class="technology-group">
+          <h2>{{ group.label }}</h2>
+          <ul class="technology-list">
+            <li v-for="item in group.items" :key="item.id" class="technology-item">
+              <span class="technology-name">{{ item.name }}</span>
+              <span v-if="item.checkingVersion" class="version pending">Checking version…</span>
+              <span v-else class="version" :class="{ exact: item.version }">
+                {{ item.version ? `v${item.version}` : "Version unknown" }}
+              </span>
+            </li>
+          </ul>
+        </section>
+      </div>
     </div>
-
-    <div v-else-if="detectedGroups.length" class="technology-groups" aria-live="polite">
-      <section v-for="group in detectedGroups" :key="group.label">
-        <h2>{{ group.label }}</h2>
-        <ul class="technology-list">
-          <li v-for="item in group.items" :key="item.id" class="technology-item">
-            <span class="technology-name">{{ item.name }}</span>
-            <span v-if="item.checkingVersion" class="version version-check">
-              <span class="version-spinner" aria-hidden="true"></span>
-              Checking version…
-            </span>
-            <span v-else class="version">{{ item.version ? `v${item.version}` : "Version unknown" }}</span>
-          </li>
-        </ul>
-      </section>
-    </div>
-
-    <div v-else class="status" role="status">
-      <p>No supported technologies detected on this page.</p>
-    </div>
-  </div>
+  </main>
 </template>
-
-<style scoped>
-.container {
-  padding: 16px;
-  width: 300px;
-  text-align: left;
-  font-family: system-ui, -apple-system, sans-serif;
-  background: var(--color-bg-main);
-}
-
-.url-info {
-  margin-bottom: 12px;
-  padding: 8px;
-  background: var(--color-bg-elevated);
-  border-radius: 4px;
-  border-left: 3px solid var(--color-accent);
-  font-size: 12px;
-}
-
-.url-label {
-  margin: 0 0 2px 0;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-
-.domain {
-  margin: 0 0 8px 0;
-  color: var(--color-accent);
-  font-family: monospace;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.url {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-family: monospace;
-  font-size: 10px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-h1 {
-  margin: 0 0 16px 0;
-  font-size: 18px;
-  color: var(--color-accent);
-  font-weight: 700;
-}
-
-.technology-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-h2 {
-  margin: 0 0 6px;
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.technology-list {
-  margin: 0;
-  padding: 0;
-  background: var(--color-bg-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  list-style: none;
-}
-
-.technology-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 8px 12px;
-  font-size: 14px;
-}
-
-.technology-item + .technology-item {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.technology-name {
-  flex-shrink: 0;
-  font-weight: 600;
-}
-
-.version {
-  min-width: 0;
-  color: var(--color-text-secondary);
-  font: 12px monospace;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.version-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.version-spinner {
-  width: 10px;
-  height: 10px;
-  flex: none;
-  border: 1px solid var(--color-text-secondary);
-  border-top-color: var(--color-accent);
-  border-radius: 50%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .version-spinner {
-    animation: version-spin 0.8s linear infinite;
-  }
-}
-
-@keyframes version-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.status {
-  padding: 12px;
-  background: var(--color-bg-elevated);
-  border-radius: 6px;
-  text-align: center;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-}
-
-.status.loading {
-  color: var(--color-accent);
-}
-
-.status.error {
-  color: var(--color-error);
-  background: rgba(255, 107, 107, 0.1);
-}
-</style>

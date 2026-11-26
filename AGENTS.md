@@ -8,7 +8,8 @@
 
 ## Entrypoints & Structure
 
-- **Popup UI:** `src/popup/main.ts` → `src/popup/App.vue`
+- **Popup UI:** `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`
+- **Popup design preview:** `docs/design-preview.html` is a standalone reference with sample states. Update it alongside visible popup changes.
 - **Page detector:** `src/content/detectPage.ts` (executes in the active tab's MAIN world)
 - **React version fallback:** `src/content/readReactVersion.ts` (executes in the active tab's isolated world)
 - **WordPress version fallback:** `src/content/readWordPressVersion.ts` (executes in the active tab's isolated world)
@@ -49,6 +50,7 @@ Enable Developer mode and load `dist/` as an unpacked extension at `brave://exte
 ## Verification
 
 - Run `npm run build` after changing detection or popup code. Reload the unpacked extension in Brave after rebuilding.
+- For popup changes, check results, version lookup, scanning, empty results, and restricted pages. Check that long URLs truncate with a full hover title and that long results scroll without hiding the header.
 - For new detectors, check a positive match, coexistence with another detected technology, and an unrelated page with similar signals. Record the observed result and date.
 - For analytics checks, confirm the expected tag is visible in the test page. Apply consent or interaction where the test case calls for it.
 - For toolbar icon changes, check an Angular page, a Vue page, a React page, a WordPress page, and a page with none of these technologies. When multiple technologies with icons are detected, verify that the toolbar shows the highest-priority icon.
