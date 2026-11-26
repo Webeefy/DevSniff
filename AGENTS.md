@@ -2,7 +2,7 @@
 
 ## Quick Facts
 
-**Project:** Chrome extension (Manifest v3) with Vue 3, TypeScript, Vite, CRXJS.
+**Project:** Manifest V3 extension for Chrome and Brave, built with Vue 3, TypeScript, Vite, and CRXJS.
 
 **Build order matters:** `npm run build` runs `vue-tsc -b && vite build`. TypeScript check must pass first.
 
@@ -21,10 +21,11 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 ## Extension Mechanics
 
 - Opening the popup grants temporary access through `activeTab`. The popup queries the active tab and uses `chrome.scripting.executeScript()` to inspect its top-level HTTP or HTTPS document.
-- Chrome returns the page URL and detection result directly to the popup. Results are kept in popup memory.
-- The popup displays results as they appear and retries for up to 1200ms to catch late initialization. Retries and both version fallbacks target the document ID returned by the first injection. Tab navigation invalidates the result.
-- `DevStack` stores each technology independently. `false` means no match, `true` means a match without an exact version, and `{ version }` means an exact version is available. Add a popup entry in `src/popup/App.vue` when adding a technology.
+- The popup keeps the returned page URL and detection result in memory. It displays results as they appear and rescans for up to 1200ms to catch late initialization. Retries and both version fallbacks target the document ID returned by the first injection. Tab navigation invalidates the result.
+- When adding a technology, update `DevStack` in `src/types/types.ts`, initialize and populate its result in `src/content/detectPage.ts`, and add a display entry in `src/popup/App.vue`. Each result is independent. `false` means no match, `true` means a match without an exact version, and `{ version }` means an exact version is available.
 - The service worker updates the tab's toolbar icon after the top-level page loads and after same-document navigation. The priority is Angular, Vue, React, then WordPress, including when a higher-priority technology appears during a later retry. A page with none of these technologies uses the default icon.
+- The service worker calls `detectPage(true)` for icon scans. Gate popup-only detection behind the `toolbarOnly` check.
+- Analytics detection uses script references, resource timing entries, and exposed tag configuration already present in the document. Consent and browser settings affect what the detector can see.
 - The React fallback reads one same-origin framework chunk or preloaded React module already referenced by the page. It treats the JavaScript as text and has a 1500ms timeout and a 512 KiB response limit. The service worker deduplicates in-flight lookups and keeps completed results in session storage until the tab navigates, reloads, or closes.
 - The WordPress version fallback reads the generator from an advertised same-origin RSS feed or derives the standard feed path from a same-origin theme asset. It checks up to 64 KiB of the feed with a 1500ms timeout.
 - Chrome serializes functions passed to `executeScript()`. Keep runtime dependencies inside each injected function and verify the production build after editing an injected function.
@@ -38,7 +39,7 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 - Production: `npm run build` → outputs to `dist/`
 - Release: auto-zipped to `release/crx-{name}-{version}.zip` (vite-plugin-zip-pack)
 
-Load unpacked extension from `dist/` in `chrome://extensions/` (Developer mode).
+Enable Developer mode and load `dist/` as an unpacked extension at `brave://extensions/` or `chrome://extensions/`.
 
 ## Toolbar Icons
 
@@ -47,8 +48,9 @@ Load unpacked extension from `dist/` in `chrome://extensions/` (Developer mode).
 
 ## Verification
 
-- Run `npm run build` after changing detection or popup code. Reload the unpacked extension after rebuilding.
-- For new detectors, check a positive match, a page with several technologies, and an unrelated page with similar markup. Use the README's manual check scenarios as a starting point.
+- Run `npm run build` after changing detection or popup code. Reload the unpacked extension in Brave after rebuilding.
+- For new detectors, check a positive match, coexistence with another detected technology, and an unrelated page with similar signals. Record the observed result and date.
+- For analytics checks, confirm the expected tag is visible in the test page. Apply consent or interaction where the test case calls for it.
 - For toolbar icon changes, check an Angular page, a Vue page, a React page, a WordPress page, and a page with none of these technologies. When multiple technologies with icons are detected, verify that the toolbar shows the highest-priority icon.
 
 ## Repository Conventions
@@ -68,5 +70,5 @@ Types include Vite, CRXJS, and Chrome APIs (@types/chrome).
 ## Common Gotchas
 
 1. **TypeScript check blocks build:** If `vue-tsc -b` fails, the entire build fails.
-2. **Browser-restricted pages:** Chrome blocks script injection on some pages, including its internal pages and the Chrome Web Store.
+2. **Browser-restricted pages:** Browsers block script injection on some pages, including their internal pages and the Chrome Web Store.
 3. **No CI, tests, or linting infrastructure.**

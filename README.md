@@ -1,6 +1,6 @@
 # DevSniff
 
-A Chrome extension that detects web technologies on the active page and reports versions when available.
+A Manifest V3 extension for Chrome and Brave that detects web technologies on the active page and reports versions when available.
 
 ## Features
 
@@ -12,26 +12,26 @@ A Chrome extension that detects web technologies on the active page and reports 
 - **Astro**, from generator metadata or interactive island markup
 - **jQuery** alongside any framework, or on its own, when the page exposes `jQuery` or `$` globally
 - **WordPress**, from generator metadata, a WordPress REST API link paired with a WordPress asset, or theme files paired with core assets or inline core CSS
-- **Shopify**, from storefront runtime data paired with theme sections or theme assets
+- **Shopify**, from storefront runtime data paired with theme sections or theme assets on themed storefronts
 - **WooCommerce** and **Elementor**, from plugin assets or frontend runtime on WordPress pages. Elementor requires matching page markup when detected from assets.
 - **Wix, Squarespace, Tilda, Webflow, Joomla, Drupal, 1C-Bitrix, and Ghost**, from platform metadata or corroborating page and runtime signals
 - **Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, and Microsoft Clarity**, from tag configuration or resources visible on the active page
 
 ## How It Works
 
-DevSniff checks the top-level document for framework instances, page metadata, and exposed browser globals. The popup shows technologies as it finds them and briefly retries against the same document to catch frameworks and libraries that initialize later.
+DevSniff checks the active tab's top-level HTTP or HTTPS document for framework instances, metadata, browser globals, and asset references. The popup lists technologies independently and rescans the same document for up to 1.2 seconds to catch late initialization.
 
 The toolbar icon updates automatically after a page loads. The icon priority is Angular, Vue, React, then WordPress. Pages without any of these technologies use the default DevSniff icon. Automatic detection requires site access for HTTP and HTTPS pages.
 
 The popup lists each detected technology and shows **Version unknown** when the page provides a detection signal without an exact version. For Astro, a generator tag can expose the version, while interactive island markup can identify Astro on its own. When the React version is unavailable at runtime, DevSniff can read it from a same-origin Next.js webpack framework chunk or a preloaded React module already referenced by the page. The lookup continues if the popup closes. Its result, including an unknown version, is reused until the tab reloads or navigates.
 
-Analytics results identify integrations visible on the active page. Consent choices and browser settings affect which tags are available.
+Analytics detection uses tag configuration and resources the page already references or requests. Consent choices and browser settings affect which tags become visible.
 
 If a page shows WordPress without a version, the popup checks the generator in its same-origin RSS feed. It uses the advertised feed or derives the standard feed path from a same-origin theme asset.
 
 ## Installation
 
-DevSniff requires Chrome 106 or later.
+Use Chrome 106 or later, or a current version of Brave.
 
 1. Clone the repository
 2. Install dependencies:
@@ -46,7 +46,7 @@ DevSniff requires Chrome 106 or later.
 5. Enable **Developer mode** (toggle in the top-right corner)
 6. Click **Load unpacked** and select the `dist/` folder
 
-Open an HTTP or HTTPS page and click the DevSniff icon in your toolbar. Chrome restricts injection on some pages, including its internal pages and the Chrome Web Store.
+Open an HTTP or HTTPS page and click the DevSniff icon in your toolbar. Browsers restrict extension access on some pages, including internal browser pages and the Chrome Web Store.
 
 ## Development
 
