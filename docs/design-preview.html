@@ -345,6 +345,11 @@
         { name: "Google Analytics 4" },
         { name: "Microsoft Clarity" },
       ] },
+      { name: "Server & Hosting", items: [
+        { name: "Express", source: "X-Powered-By" },
+        { name: "nginx", source: "Server" },
+        { name: "Cloudflare", source: "CF-Ray" },
+      ] },
     ];
 
     const scanStates = {
@@ -382,7 +387,9 @@
         const pending = state === "version" && item.lookup;
 
         version.className = "version";
-        if (pending) {
+        if (item.source) {
+          version.textContent = item.source;
+        } else if (pending) {
           version.classList.add("pending");
           version.textContent = "Checking version…";
         } else if (item.version) {

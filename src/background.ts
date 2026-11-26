@@ -4,10 +4,12 @@ import {
   getCachedReactVersion,
   isSamePage,
   reactVersionKey,
+  withoutFragment,
   type CachedReactVersion,
   type PageIdentity,
   type ReactVersionLookup,
 } from "@/reactVersionCache";
+import { detectServerHosting, serverHostingKey, type CachedServerHosting, type ServerHostingItem } from "@/serverHosting";
 
 const toolbarIcons = {
   default: { 16: "logo-16.png", 32: "logo-32.png" },
@@ -18,19 +20,48 @@ const toolbarIcons = {
 };
 const toolbarIconPriority = ["angular", "vue", "react", "wordpress", "default"] as const;
 const toolbarScans = new Map<number, PageIdentity>();
+const fragmentScans = new Map<number, ReturnType<typeof setTimeout>>();
 const reactLookups = new Map<number, {
   page: PageIdentity;
   result: Promise<string | null>;
 }>();
 const retryWindowMs = 1200;
 const retryDelayMs = 200;
+const fragmentSettleMs = 300;
+const documentRequests: chrome.webRequest.RequestFilter = {
+  urls: ["http://*/*", "https://*/*"],
+  types: ["main_frame"],
+};
+const pendingServerHosting = new Map<number, {
+  requestId: string;
+  response?: { url: string; items: ServerHostingItem[] };
+}>();
+
+chrome.webRequest.onBeforeRequest.addListener(({ tabId, requestId }) => {
+  if (tabId >= 0) pendingServerHosting.set(tabId, { requestId });
+  return undefined;
+}, documentRequests);
+
+chrome.webRequest.onHeadersReceived.addListener(({ tabId, requestId, url, statusCode, responseHeaders }) => {
+  const pending = pendingServerHosting.get(tabId);
+  // Redirects and provisional responses do not describe the document that commits.
+  if (pending?.requestId === requestId && (statusCode >= 400 || (statusCode >= 200 && statusCode < 300))) {
+    pending.response = { url, items: detectServerHosting(responseHeaders ?? []) };
+  }
+  return undefined;
+}, documentRequests, ["responseHeaders"]);
+
+chrome.webRequest.onErrorOccurred.addListener(({ tabId, requestId }) => {
+  if (pendingServerHosting.get(tabId)?.requestId === requestId) pendingServerHosting.delete(tabId);
+}, documentRequests);
 
 function setToolbarIcon(tabId: number, icon: keyof typeof toolbarIcons) {
   return chrome.action.setIcon({ tabId, path: toolbarIcons[icon] }).catch(() => {});
 }
 
-async function scanToolbar(page: PageIdentity) {
+async function scanToolbar(page: PageIdentity, clearIfEmpty: boolean) {
   const { tabId, documentId, url } = page;
+  const scanUrl = withoutFragment(url);
   const deadline = performance.now() + retryWindowMs;
   let shownIcon: keyof typeof toolbarIcons = "default";
   toolbarScans.set(tabId, page);
@@ -44,7 +75,8 @@ async function scanToolbar(page: PageIdentity) {
         func: detectPage,
         args: [true],
       });
-      if (toolbarScans.get(tabId) !== page || injection?.result?.url !== url) return;
+      if (toolbarScans.get(tabId) !== page || !injection?.result ||
+        withoutFragment(injection.result.url) !== scanUrl) return;
 
       const { stack } = injection.result;
       const icon = toolbarIconPriority.find((item) => item === "default" || stack[item]) ?? "default";
@@ -55,8 +87,11 @@ async function scanToolbar(page: PageIdentity) {
       if (shownIcon === "angular") return;
 
       const remaining = deadline - performance.now();
-      if (remaining <= 0) return;
+      if (remaining <= 0) break;
       await new Promise((resolve) => setTimeout(resolve, Math.min(retryDelayMs, remaining)));
+    }
+    if (clearIfEmpty && shownIcon === "default" && toolbarScans.get(tabId) === page) {
+      await setToolbarIcon(tabId, "default");
     }
   } catch {
     // The document can be replaced or inaccessible to the extension.
@@ -70,20 +105,32 @@ function isActiveTopLevelFrame({ frameId, documentLifecycle }: { frameId: number
   return frameId === 0 && (documentLifecycle === undefined || documentLifecycle === "active");
 }
 
-function startToolbarScan(page: PageIdentity & Parameters<typeof isActiveTopLevelFrame>[0]) {
+function startToolbarScan(page: PageIdentity & Parameters<typeof isActiveTopLevelFrame>[0], clearIfEmpty = false) {
   if (!isActiveTopLevelFrame(page) || !/^https?:\/\//.test(page.url)) return;
   const current = toolbarScans.get(page.tabId);
-  if (!current || !isSamePage(current, page)) void scanToolbar(page);
+  if (clearIfEmpty || !current || !isSamePage(current, page)) void scanToolbar(page, clearIfEmpty);
 }
 
 function discardPage(tabId: number) {
   toolbarScans.delete(tabId);
+  clearTimeout(fragmentScans.get(tabId));
+  fragmentScans.delete(tabId);
   reactLookups.delete(tabId);
   void chrome.storage.session.remove(reactVersionKey(tabId)).catch(() => {});
 }
 
 chrome.webNavigation.onCommitted.addListener((page) => {
   if (!isActiveTopLevelFrame(page)) return;
+  const key = serverHostingKey(page.tabId);
+  const response = pendingServerHosting.get(page.tabId)?.response;
+  pendingServerHosting.delete(page.tabId);
+  // Main-frame requests may omit documentId. Bind the final response when its URL commits.
+  if (response && withoutFragment(response.url) === withoutFragment(page.url) && response.items.length && page.documentId) {
+    const entry: CachedServerHosting = { documentId: page.documentId, items: response.items };
+    void chrome.storage.session.set({ [key]: entry }).catch(() => {});
+  } else {
+    void chrome.storage.session.remove(key).catch(() => {});
+  }
   discardPage(page.tabId);
   void setToolbarIcon(page.tabId, "default");
   // A page restored from the back-forward cache may already be loaded.
@@ -99,10 +146,26 @@ function onSameDocumentNavigation(page: Parameters<typeof startToolbarScan>[0]) 
 }
 
 chrome.webNavigation.onHistoryStateUpdated.addListener(onSameDocumentNavigation);
-chrome.webNavigation.onReferenceFragmentUpdated.addListener(onSameDocumentNavigation);
-chrome.tabs.onRemoved.addListener(discardPage);
+chrome.webNavigation.onReferenceFragmentUpdated.addListener((page) => {
+  if (!isActiveTopLevelFrame(page)) return;
+  const { tabId } = page;
+  clearTimeout(fragmentScans.get(tabId));
+  // Hash routers can change the page after a fragment update. Wait for the URL to settle.
+  fragmentScans.set(tabId, setTimeout(() => {
+    fragmentScans.delete(tabId);
+    startToolbarScan(page, true);
+  }, fragmentSettleMs));
+});
+
+function discardTab(tabId: number) {
+  discardPage(tabId);
+  pendingServerHosting.delete(tabId);
+  void chrome.storage.session.remove(serverHostingKey(tabId)).catch(() => {});
+}
+
+chrome.tabs.onRemoved.addListener(discardTab);
 chrome.tabs.onReplaced?.addListener((tabId, removedTabId) => {
-  discardPage(removedTabId);
+  discardTab(removedTabId);
   chrome.webNavigation.getFrame({ tabId, frameId: 0 }).then((frame) => {
     if (frame) startToolbarScan({ ...frame, tabId, frameId: 0 });
   }).catch(() => {});
@@ -112,7 +175,7 @@ async function findReactVersion(page: ReactVersionLookup) {
   const { tabId, documentId, url } = page;
   const current = await chrome.webNavigation.getFrame({ tabId, frameId: 0 });
   if (
-    current?.documentId !== documentId || current.url !== url ||
+    current?.documentId !== documentId || withoutFragment(current.url) !== withoutFragment(url) ||
     reactLookups.get(tabId)?.page !== page
   ) return null;
 
@@ -127,7 +190,7 @@ async function findReactVersion(page: ReactVersionLookup) {
     target: { tabId, documentIds: [documentId] },
     injectImmediately: true,
     func: readReactVersion,
-    args: [url],
+    args: [withoutFragment(url)],
   });
 
   if (reactLookups.get(tabId)?.page !== page) return null;

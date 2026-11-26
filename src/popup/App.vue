@@ -2,7 +2,8 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { detectPage } from "@/content/detectPage";
 import { readWordPressVersion } from "@/content/readWordPressVersion";
-import { getCachedReactVersion, type ReactVersionLookup } from "@/reactVersionCache";
+import { getCachedReactVersion, withoutFragment, type ReactVersionLookup } from "@/reactVersionCache";
+import { getCachedServerHosting, type ServerHostingItem } from "@/serverHosting";
 import type { DevStack } from "@/types/types";
 
 const technologyGroups = [
@@ -46,6 +47,7 @@ const scanStatuses = {
 type ScanError = Exclude<keyof typeof scanStatuses, "scanning" | "empty">;
 
 const devStack = ref<DevStack | null>(null);
+const serverHosting = ref<ServerHostingItem[]>([]);
 const loading = ref(true);
 const checkingReactVersion = ref(false);
 const reactFallbackVersion = ref<string | null>(null);
@@ -55,11 +57,19 @@ const error = ref<ScanError | null>(null);
 const currentUrl = ref("");
 const currentDomain = ref("");
 
-const detectedGroups = computed(() => {
+interface TechnologyItem {
+  id: string;
+  name: string;
+  version?: string | null;
+  checkingVersion?: boolean;
+  source?: string;
+}
+
+const detectedGroups = computed<{ label: string; items: TechnologyItem[] }[]>(() => {
   const stack = devStack.value;
   if (!stack) return [];
 
-  return technologyGroups
+  const groups: { label: string; items: TechnologyItem[] }[] = technologyGroups
     .map(({ label, items }) => ({
       label,
       items: items.flatMap(([id, name]) => {
@@ -79,6 +89,10 @@ const detectedGroups = computed(() => {
       }),
     }))
     .filter(({ items }) => items.length > 0);
+  if (serverHosting.value.length) {
+    groups.push({ label: "Server & Hosting", items: serverHosting.value });
+  }
+  return groups;
 });
 
 const scanState = computed(() => {
@@ -96,6 +110,7 @@ let pageChanged = false;
 const markPageChanged = () => {
   pageChanged = true;
   devStack.value = null;
+  serverHosting.value = [];
   error.value = "changed";
   loading.value = false;
 };
@@ -104,13 +119,25 @@ const onTabUpdated: Parameters<typeof chrome.tabs.onUpdated.addListener>[0] = (
   updatedTabId,
   change,
 ) => {
-  if (updatedTabId === tabId && (change.url !== undefined || change.status === "loading")) {
+  if (updatedTabId !== tabId || pageChanged || !change.url) return;
+  if (withoutFragment(change.url) !== withoutFragment(currentUrl.value)) {
+    markPageChanged();
+  } else {
+    currentUrl.value = change.url;
+  }
+};
+
+const onNavigationCommitted: Parameters<typeof chrome.webNavigation.onCommitted.addListener>[0] = (page) => {
+  // Chromium can report "loading" for fragment changes too. A commit identifies a new document.
+  if (page.tabId === tabId && page.frameId === 0 &&
+    (page.documentLifecycle === undefined || page.documentLifecycle === "active")) {
     markPageChanged();
   }
 };
 
 onMounted(async () => {
   chrome.tabs.onUpdated.addListener(onTabUpdated);
+  chrome.webNavigation.onCommitted.addListener(onNavigationCommitted);
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -135,10 +162,12 @@ onMounted(async () => {
       return;
     }
 
+    const scanUrl = withoutFragment(pageUrl.href);
     const deadline = performance.now() + scanTimeoutMs;
     let documentId: string | undefined;
     let requestedReactVersion = false;
     let requestedWordPressVersion = false;
+    let checkedServerHosting = false;
 
     while (!pageChanged) {
       const [injection] = await chrome.scripting.executeScript({
@@ -155,12 +184,20 @@ onMounted(async () => {
       }
 
       const { stack, url } = injection.result;
-      if (url !== pageUrl.href) {
+      if (withoutFragment(url) !== scanUrl) {
         markPageChanged();
         return;
       }
 
       documentId = injection.documentId;
+      if (documentId && !checkedServerHosting) {
+        checkedServerHosting = true;
+        void getCachedServerHosting(tabId, documentId).then((items) => {
+          if (pageChanged) return;
+          serverHosting.value = items;
+          if (items.length && devStack.value) loading.value = false;
+        }).catch(() => {});
+      }
       if (stack.wordpress === true && !requestedWordPressVersion && documentId) {
         requestedWordPressVersion = true;
         checkingWordPressVersion.value = true;
@@ -168,7 +205,7 @@ onMounted(async () => {
           target: { tabId, documentIds: [documentId] },
           injectImmediately: true,
           func: readWordPressVersion,
-          args: [url],
+          args: [scanUrl],
         }).then(([lookup]) => {
           if (!pageChanged) wordPressFallbackVersion.value = lookup?.result ?? null;
         }).catch(() => {}).finally(() => {
@@ -182,7 +219,7 @@ onMounted(async () => {
           type: "lookupReactVersion",
           tabId,
           documentId,
-          url,
+          url: scanUrl,
           delayMs: Math.max(0, deadline - performance.now()),
         };
         const cached = await getCachedReactVersion(request).catch(() => undefined);
@@ -220,6 +257,7 @@ onMounted(async () => {
 onUnmounted(() => {
   pageChanged = true;
   chrome.tabs.onUpdated.removeListener(onTabUpdated);
+  chrome.webNavigation.onCommitted.removeListener(onNavigationCommitted);
 });
 </script>
 
@@ -253,7 +291,8 @@ onUnmounted(() => {
           <ul class="technology-list">
             <li v-for="item in group.items" :key="item.id" class="technology-item">
               <span class="technology-name">{{ item.name }}</span>
-              <span v-if="item.checkingVersion" class="version pending">Checking version…</span>
+              <span v-if="item.source" class="version">{{ item.source }}</span>
+              <span v-else-if="item.checkingVersion" class="version pending">Checking version…</span>
               <span v-else class="version" :class="{ exact: item.version }">
                 {{ item.version ? `v${item.version}` : "Version unknown" }}
               </span>

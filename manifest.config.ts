@@ -28,6 +28,6 @@ export const createManifest = (firefox: boolean) => defineManifest({
     background: { service_worker: "src/background.ts", type: "module" },
     minimum_chrome_version: "106",
   }),
-  permissions: ["activeTab", "scripting", "storage", "webNavigation"],
+  permissions: ["activeTab", "scripting", "storage", "webNavigation", "webRequest"],
   host_permissions: ["http://*/*", "https://*/*"],
 });

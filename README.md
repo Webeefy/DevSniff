@@ -1,6 +1,6 @@
 # DevSniff
 
-DevSniff is a browser extension that identifies the frameworks, CMSs, libraries, and analytics tags running on the page you’re viewing. Open the popup to see what it found and which versions it could identify.
+DevSniff is a browser extension that identifies frameworks, CMSs, libraries, analytics tags, and server or hosting technologies on the page you’re viewing. Open the popup to see detected technologies, available versions, and the headers used for server and hosting results.
 
 <img src="docs/devsniff-popup.png" alt="DevSniff example scan of example.org/catalog showing Vue 3.5.46, Nuxt 4.1.0, and Google Tag Manager with an unknown version" width="328">
 
@@ -40,22 +40,26 @@ The temporary add-on is removed when Firefox restarts.
 | E-commerce | Shopify, WooCommerce |
 | Page builders | Elementor, Wix, Squarespace, Tilda, Webflow |
 | Analytics | Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity |
+| Server & Hosting | Express, PHP, ASP.NET, nginx, Apache, Microsoft IIS, LiteSpeed, Caddy, Cloudflare, Vercel, Netlify |
 
 The toolbar icon can identify Angular, Vue, React, or WordPress at a glance. When more than one of them is present, the icon follows that priority order. The popup can show multiple technologies on the same page.
 
 ## How detection works
 
-DevSniff inspects the top-level HTTP or HTTPS page for runtime objects, HTML metadata, and asset references. The popup rescans for up to 1.2 seconds to catch technologies that initialize after the first scan. Browsers restrict extension access to internal pages and some protected sites.
+DevSniff inspects the top-level HTTP or HTTPS page for runtime objects, HTML metadata, and asset references. The popup rescans for up to 1.2 seconds to catch technologies that initialize after the first scan. Changes to the URL fragment keep the popup results and version lookups active. The toolbar rescans after the fragment stops changing. Browsers restrict extension access to internal pages and some protected sites.
 
 The popup shows **Version unknown** when it can identify a technology but can’t determine its exact version. To check for a React version, DevSniff can read a same-origin Next.js webpack chunk or preloaded React module that the page references. To check for a WordPress version, it can read the generator metadata in a same-origin RSS feed. Analytics results depend on the resources and tag configuration the page exposes, which can vary with consent and browser settings.
+
+**Server & Hosting** appears when DevSniff recognizes a header in the main document response. Each result lists its source header, such as `X-Powered-By` for Express or `CF-Ray` for Cloudflare. A header can identify the proxy or hosting platform that served the page, while the application behind it may expose no signals. DevSniff uses the browser’s existing response and keeps only the recognized results for the current document in session storage. A tab already open when the extension starts may need a reload.
 
 ### Browser permissions
 
 | Permission | Purpose |
 | --- | --- |
 | `activeTab`, `scripting` | Inspect the active page when you open the popup. |
-| HTTP and HTTPS site access, `webNavigation` | Update the toolbar icon after navigation, including navigation within the same page. |
-| `storage` | Cache React version lookups for the current page in browser session storage. |
+| HTTP and HTTPS site access, `webNavigation` | Inspect pages after navigation, update the toolbar icon, and associate response headers with the loaded document. |
+| `webRequest` | Read main-document response headers for Server & Hosting detection. |
+| `storage` | Cache React version lookups and Server & Hosting results in browser session storage. |
 
 ## Development
 
@@ -81,8 +85,14 @@ After a production build, reload the unpacked extension on the browser’s exten
 | Next.js app | React and Next.js, with their versions when available. No Astro result. |
 | WordPress page exposing core assets and platform signals | WordPress, with a version if the page exposes it |
 | WordPress page exposing theme files, core CSS, and an RSS feed | WordPress with a version from the feed if the generator includes it |
+| Main document with `X-Powered-By: Express`, `Server: nginx`, and `CF-Ray` | Express, nginx, and Cloudflare with their respective header names |
+| [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | Express from `X-Powered-By` and Cloudflare from `CF-Ray` (observed in Brave on November 26, 2026) |
+| Only a redirect response or an iframe exposes one of those headers | No Server & Hosting result for the main document |
+| A page changes its URL fragment continuously with `location.replace()` | The popup shows the current URL and completes detection and version lookups |
 
 Check the toolbar on Angular, Vue, React, and WordPress pages and on a page where none of them is present. If WordPress and one of these frameworks coexist, the popup should show both and the toolbar should use the framework icon. To verify the React version cache, reopen the popup after the lookup finishes, then reload or navigate to trigger a fresh lookup.
+
+On November 26, 2026, a spot check of 22 public homepages via HTTPS GET returned 18 successful responses. Twelve exposed a recognized server or hosting header, and none exposed a recognized application framework or runtime header. This was a convenience sample of documentation, developer tools, and general-purpose sites.
 
 </details>
 

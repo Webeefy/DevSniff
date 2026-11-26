@@ -1,6 +1,6 @@
 // Chrome serializes this function for injection into the page's isolated world.
 export async function readWordPressVersion(pageUrl: string): Promise<string | null> {
-  if (location.href !== pageUrl) return null;
+  if (location.href.split("#", 1)[0] !== pageUrl) return null;
 
   let feedUrl = Array.from(document.querySelectorAll<HTMLLinkElement>(
     'head link[rel~="alternate"][type="application/rss+xml" i][href]',
@@ -51,7 +51,7 @@ export async function readWordPressVersion(pageUrl: string): Promise<string | nu
       // Only the channel metadata is needed. Stop before downloading the posts.
       const boundary = /<\/generator\s*>|<item\b/.exec(header);
       if (!boundary) continue;
-      if (!boundary[0].startsWith("</generator") || location.href !== pageUrl) return null;
+      if (!boundary[0].startsWith("</generator") || location.href.split("#", 1)[0] !== pageUrl) return null;
 
       const xml = new DOMParser().parseFromString(
         header.slice(0, boundary.index + boundary[0].length) + "</channel></rss>",

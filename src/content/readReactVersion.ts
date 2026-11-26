@@ -1,6 +1,6 @@
 // Keep the fetch and parser inside the function Chrome serializes for injection.
 export async function readReactVersion(pageUrl: string): Promise<string | null> {
-  if (location.href !== pageUrl) return null;
+  if (location.href.split("#", 1)[0] !== pageUrl) return null;
 
   const frameworkScript = Array.from(document.scripts).find(({ src }) => {
     if (!src.startsWith(`${location.origin}/`)) return false;
@@ -40,7 +40,7 @@ export async function readReactVersion(pageUrl: string): Promise<string | null> 
       source += decoder.decode(value, { stream: true });
     }
     source += decoder.decode();
-    if (location.href !== pageUrl) return null;
+    if (location.href.split("#", 1)[0] !== pageUrl) return null;
 
     // Match the React package factory by its license banner and read its own export.
     // The same chunk can contain a different React DOM version.

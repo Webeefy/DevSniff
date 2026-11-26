@@ -15,8 +15,11 @@ export interface CachedReactVersion extends PageIdentity {
 
 export const reactVersionKey = (tabId: number) => `reactVersion:${tabId}`;
 
+export const withoutFragment = (url: string) => url.split("#", 1)[0];
+
 export function isSamePage(first: PageIdentity, second: PageIdentity) {
-  return first.tabId === second.tabId && first.documentId === second.documentId && first.url === second.url;
+  return first.tabId === second.tabId && first.documentId === second.documentId &&
+    withoutFragment(first.url) === withoutFragment(second.url);
 }
 
 export async function getCachedReactVersion(page: PageIdentity): Promise<CachedReactVersion | undefined> {
