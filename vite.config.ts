@@ -4,15 +4,18 @@ import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
 import zip from "vite-plugin-zip-pack";
 import manifest from "./manifest.config.ts";
-import { name, version } from "./package.json";
+import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig(() => {
   const mode = process.env.MODE || "chrome";
 
   return {
+    build: {
+      target: "chrome106",
+    },
     resolve: {
       alias: {
-        "@": `${path.resolve(__dirname, "src")}`,
+        "@": path.resolve(import.meta.dirname, "src"),
       },
     },
     plugins: [
@@ -21,7 +24,7 @@ export default defineConfig(() => {
         manifest,
         browser: mode.toLowerCase() === "firefox" ? "firefox" : "chrome",
       }),
-      zip({ outDir: "release", outFileName: `crx-${name}-${version}.zip` }),
+      zip({ outDir: "release", outFileName: `crx-${pkg.name}-${pkg.version}.zip` }),
     ],
     server: {
       cors: {
