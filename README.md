@@ -1,108 +1,81 @@
 # DevSniff
 
-A Manifest V3 extension for Chrome and Brave that detects web technologies on the active page and reports versions when available.
+DevSniff is a browser extension for Chrome and Brave that identifies the frameworks, CMSs, libraries, and analytics tags running on the page you’re viewing. Open the popup to see what it found and which versions it could identify.
 
-## Features
+<img src="docs/devsniff-popup.png" alt="DevSniff popup showing the detected Vue version on a local demo page" width="328">
 
-- **Vue 2 and 3** and **Nuxt 2, 3, and 4**
-- **React** and **Next.js**, including the Pages Router and App Router
-- **Angular**, from the `ng-version` host attribute or Angular Ivy runtime data
-- **AngularJS**, from its browser runtime, and **SvelteKit**, from its client bootstrap and entry modules
-- **Bootstrap, Alpine.js, htmx, and GSAP**, from browser runtimes or supported Bootstrap and htmx package CDN URLs
-- **Astro**, from generator metadata or interactive island markup
-- **jQuery** alongside any framework, or on its own, when the page exposes `jQuery` or `$` globally
-- **WordPress**, from generator metadata, a WordPress REST API link paired with a WordPress asset, or theme files paired with core assets or inline core CSS
-- **Shopify**, from storefront runtime data paired with theme sections or theme assets on themed storefronts
-- **WooCommerce** and **Elementor**, from plugin assets or frontend runtime on WordPress pages. Elementor requires matching page markup when detected from assets.
-- **Wix, Squarespace, Tilda, Webflow, Joomla, Drupal, 1C-Bitrix, and Ghost**, from platform metadata or corroborating page and runtime signals
-- **Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, and Microsoft Clarity**, from tag configuration or resources visible on the active page
+## Install from source
 
-## How It Works
+Use Chrome 106 or later, or a current version of Brave. Building requires Node.js `^20.19.0` or `>=22.12.0`.
 
-DevSniff checks the active tab's top-level HTTP or HTTPS document for framework instances, metadata, browser globals, and asset references. The popup lists technologies independently and rescans the same document for up to 1.2 seconds to catch late initialization.
-
-The toolbar icon updates automatically after a page loads. The icon priority is Angular, Vue, React, then WordPress. Pages without any of these technologies use the default DevSniff icon. Automatic detection requires site access for HTTP and HTTPS pages.
-
-The popup lists each detected technology and shows **Version unknown** when the page provides a detection signal without an exact version. For Astro, a generator tag can expose the version, while interactive island markup can identify Astro on its own. When the React version is unavailable at runtime, DevSniff can read it from a same-origin Next.js webpack framework chunk or a preloaded React module already referenced by the page. The lookup continues if the popup closes. Its result, including an unknown version, is reused until the tab reloads or navigates.
-
-Analytics detection uses tag configuration and resources the page already references or requests. Consent choices and browser settings affect which tags become visible.
-
-If a page shows WordPress without a version, the popup checks the generator in its same-origin RSS feed. It uses the advertised feed or derives the standard feed path from a same-origin theme asset.
-
-## Installation
-
-Use Chrome 106 or later, or a current version of Brave.
-
-1. Clone the repository
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Build the extension:
-   ```bash
-   npm run build
-   ```
-4. Open `chrome://extensions/` in Chrome or `brave://extensions/` in Brave
-5. Enable **Developer mode** (toggle in the top-right corner)
-6. Click **Load unpacked** and select the `dist/` folder
-
-Open an HTTP or HTTPS page and click the DevSniff icon in your toolbar. Browsers restrict extension access on some pages, including internal browser pages and the Chrome Web Store.
-
-## Development
-
-Start the development server with hot reload:
 ```bash
-npm run dev
-```
-
-Build for production (outputs to `dist/`):
-```bash
+git clone https://github.com/LekcRg/devSniff.git
+cd devSniff
+npm ci
 npm run build
 ```
 
-The build process runs TypeScript type checking first, then bundles with Vite.
+1. Open `chrome://extensions/` in Chrome or `brave://extensions/` in Brave.
+2. Enable **Developer mode** and choose **Load unpacked**.
+3. Select the `dist/` directory.
+4. Open a website and click **DevSniff** in the toolbar. Pin it from the extensions menu if you want its icon to stay visible.
 
-### Visual Design
+## What DevSniff detects
 
-Open the [Console design preview](docs/design-preview.html) locally to switch between sample popup states. The preview uses sample data and is kept in the repository for design review.
+| Category | Technologies |
+| --- | --- |
+| Frameworks | Vue 2–3, Nuxt 2–4, React, Next.js (Pages Router and App Router), Angular, AngularJS, Astro, SvelteKit |
+| Libraries | jQuery, Bootstrap, Alpine.js, htmx, GSAP |
+| CMS | WordPress, Joomla, Drupal, 1C-Bitrix, Ghost |
+| E-commerce | Shopify, WooCommerce |
+| Page builders | Elementor, Wix, Squarespace, Tilda, Webflow |
+| Analytics | Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity |
 
-- Use the existing [DevSniff mark](public/logo.svg), graphite surfaces, and warm gray text. Amber marks scan activity, version lookups, and blocked or failed scans.
-- Keep the domain prominent and the full URL available on hover. Use monospace in the popup, dashed dividers between categories, and a right-aligned version column.
-- Carry the mark, palette, and understated styling into the landing page. Use a readable UI font for headings and body text, and show a screenshot of the working popup with real detection results.
+The toolbar icon can identify Angular, Vue, React, or WordPress at a glance. When more than one of them is present, the icon follows that priority order. The popup can show multiple technologies on the same page.
 
-### Manual Checks
+## How detection works
 
-After rebuilding, reload DevSniff on your browser's extensions page. Open a page matching each scenario and click the extension icon.
+DevSniff inspects the top-level HTTP or HTTPS page for runtime objects, HTML metadata, and asset references. The popup rescans for up to 1.2 seconds to catch technologies that initialize after the first scan. Internal browser pages and the Chrome Web Store restrict extension access.
+
+The popup shows **Version unknown** when it can identify a technology but can’t determine its exact version. To check for a React version, DevSniff can read a same-origin Next.js webpack chunk or preloaded React module that the page references. To check for a WordPress version, it can read the generator metadata in a same-origin RSS feed. Analytics results depend on the resources and tag configuration the page exposes, which can vary with consent and browser settings.
+
+### Browser permissions
+
+| Permission | Purpose |
+| --- | --- |
+| `activeTab`, `scripting` | Inspect the active page when you open the popup. |
+| HTTP and HTTPS site access, `webNavigation` | Update the toolbar icon after navigation, including navigation within the same page. |
+| `storage` | Cache React version lookups for the current page in browser session storage. |
+
+## Development
+
+DevSniff uses Manifest V3, Vue 3, TypeScript, Vite, and CRXJS.
+
+```bash
+npm run dev    # Start the Vite development server with hot reload
+npm run build  # Type-check, build dist/, and create a ZIP in release/
+```
+
+After a production build, reload the unpacked extension on the browser’s extensions page before testing. The [design preview](docs/design-preview.html) shows sample popup states. See [AGENTS.md](AGENTS.md) for the project layout and verification checklist.
+
+<details>
+<summary>Manual detection checks</summary>
 
 | Scenario | Expected result |
 | --- | --- |
-| Angular application exposing the host attribute | Angular with a version from `ng-version`. |
-| Angular Material application | Angular. |
-| Angular application rendering a PrimeNG button | Angular. |
-| Static page without Angular | No Angular. |
-| Astro page exposing generator metadata | Astro with an exact version from its generator tag. |
-| Astro page with a preloaded React module | React with a version read from a preloaded module, alongside Astro with **Version unknown**. |
-| Next.js application | React and Next.js with their versions. Astro should be absent. |
-| WordPress page exposing core assets | WordPress, with a version if the page exposes it. |
-| WordPress page with theme files, core CSS, and an RSS feed | WordPress from theme and core CSS signals, with a version from its RSS feed. |
+| Angular app with an `ng-version` host attribute | Angular with the version from the attribute |
+| Angular Material app or an Angular app with a PrimeNG button | Angular |
+| Static page without Angular | No Angular result |
+| Astro page with generator metadata | Astro with an exact version |
+| Astro page with interactive islands, no generator metadata, and a preloaded React module | Astro with **Version unknown** and React with the version from the module |
+| Next.js app | React and Next.js, with their versions when available. No Astro result. |
+| WordPress page exposing core assets and platform signals | WordPress, with a version if the page exposes it |
+| WordPress page exposing theme files, core CSS, and an RSS feed | WordPress with a version from the feed if the generator includes it |
 
-To check the toolbar icon, open an Angular page, a Vue page, a React page, a WordPress page, and a page with none of these technologies. Verify each icon before opening the popup. On a WordPress page with Angular, Vue, or React, the toolbar should show the framework icon and the popup should list both technologies. On a page that uses the React version fallback, reopen the popup after the lookup finishes and confirm it displays the result immediately. Reload or navigate to trigger a new lookup.
+Check the toolbar on Angular, Vue, React, and WordPress pages and on a page where none of them is present. If WordPress and one of these frameworks coexist, the popup should show both and the toolbar should use the framework icon. To verify the React version cache, reopen the popup after the lookup finishes, then reload or navigate to trigger a fresh lookup.
 
-## Project Structure
+</details>
 
-- `public/` - Toolbar icon sources and PNGs used by the extension
-- `src/popup/` - Extension popup UI (displays detection results)
-- `docs/design-preview.html` - Standalone Console design preview
-- `src/background.ts` - Automatic toolbar detection and React version lookup
-- `src/content/detectPage.ts` - Technology detector injected into the active page
-- `src/content/readReactVersion.ts` - React version fallback for referenced bundles
-- `src/content/readWordPressVersion.ts` - WordPress version fallback using a same-origin RSS feed
-- `src/types/` - Detection result types
+## License
 
-## Technology Stack
-
-- **Vue 3** - UI framework
-- **TypeScript** - Type safety and strict mode
-- **Vite** - Build tool
-- **CRXJS** - Chrome extension bundler (Manifest v3)
-- **Chrome Scripting API** - Top-level page inspection
+[GNU General Public License v3](LICENSE).
