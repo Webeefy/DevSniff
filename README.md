@@ -15,6 +15,7 @@ A Chrome extension that detects web technologies on the active page and reports 
 - **Shopify**, from storefront runtime data paired with theme sections or theme assets
 - **WooCommerce** and **Elementor**, from plugin assets or frontend runtime on WordPress pages. Elementor requires matching page markup when detected from assets.
 - **Wix, Squarespace, Tilda, Webflow, Joomla, Drupal, 1C-Bitrix, and Ghost**, from platform metadata or corroborating page and runtime signals
+- **Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, and Microsoft Clarity**, from tag configuration or resources visible on the active page
 
 ## How It Works
 
@@ -23,6 +24,8 @@ DevSniff checks the top-level document for framework instances, page metadata, a
 The toolbar icon updates automatically after a page loads. The icon priority is Angular, Vue, React, then WordPress. Pages without any of these technologies use the default DevSniff icon. Automatic detection requires site access for HTTP and HTTPS pages.
 
 The popup lists each detected technology and shows **Version unknown** when the page provides a detection signal without an exact version. For Astro, a generator tag can expose the version, while interactive island markup can identify Astro on its own. When the React version is unavailable at runtime, DevSniff can read it from a same-origin Next.js webpack framework chunk or a preloaded React module already referenced by the page. The lookup continues if the popup closes. Its result, including an unknown version, is reused until the tab reloads or navigates.
+
+Analytics results identify integrations visible on the active page. Consent choices and browser settings affect which tags are available.
 
 If a page shows WordPress without a version, the popup checks the generator in its same-origin RSS feed. It uses the advertised feed or derives the standard feed path from a same-origin theme asset.
 
@@ -39,7 +42,7 @@ DevSniff requires Chrome 106 or later.
    ```bash
    npm run build
    ```
-4. Open Chrome and navigate to `chrome://extensions/`
+4. Open `chrome://extensions/` in Chrome or `brave://extensions/` in Brave
 5. Enable **Developer mode** (toggle in the top-right corner)
 6. Click **Load unpacked** and select the `dist/` folder
 

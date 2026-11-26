@@ -14,6 +14,10 @@ const technologyGroups = [
   { label: "CMS", items: [["wordpress", "WordPress"], ["joomla", "Joomla"], ["drupal", "Drupal"], ["bitrix", "1C-Bitrix"], ["ghost", "Ghost"]] },
   { label: "E-commerce", items: [["shopify", "Shopify"], ["woocommerce", "WooCommerce"]] },
   { label: "Page builders", items: [["elementor", "Elementor"], ["wix", "Wix"], ["squarespace", "Squarespace"], ["tilda", "Tilda"], ["webflow", "Webflow"]] },
+  {
+    label: "Analytics",
+    items: [["gtm", "Google Tag Manager"], ["ga4", "Google Analytics 4"], ["metrica", "Yandex.Metrica"], ["metaPixel", "Meta Pixel"], ["clarity", "Microsoft Clarity"]],
+  },
 ] as const;
 
 const scanTimeoutMs = 1200;

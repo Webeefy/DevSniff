@@ -26,6 +26,11 @@ interface DevStack {
   gsap: StackItem;
   angularjs: StackItem;
   sveltekit: StackItem;
+  gtm: StackItem;
+  ga4: StackItem;
+  metrica: StackItem;
+  metaPixel: StackItem;
+  clarity: StackItem;
 }
 
 export type { StackItem, DevStack };
