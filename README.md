@@ -10,6 +10,8 @@ A Chrome extension that detects web technologies on the active page and reports 
 - **Astro**, from generator metadata or interactive island markup
 - **jQuery** alongside any framework, or on its own, when the page exposes `jQuery` or `$` globally
 - **WordPress**, from generator metadata, a WordPress REST API link paired with a WordPress asset, or theme files paired with core assets or inline core CSS
+- **Shopify**, from storefront runtime data paired with theme sections or theme assets
+- **WooCommerce** and **Elementor**, from plugin assets or frontend runtime on WordPress pages. Elementor requires matching page markup when detected from assets.
 
 ## How It Works
 

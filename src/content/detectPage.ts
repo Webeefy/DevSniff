@@ -28,6 +28,11 @@ type PageWindow = Window & {
   __next_f?: unknown;
   jQuery?: unknown;
   $?: unknown;
+  Shopify?: { shop?: unknown };
+  woocommerce_params?: { wc_ajax_url?: unknown };
+  wc?: { wcSettings?: { getSetting?: unknown } };
+  elementorFrontend?: { init?: unknown; config?: { version?: unknown } };
+  elementorFrontendConfig?: { version?: unknown };
 };
 
 interface ReactFiber {
@@ -45,7 +50,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
   const page = window as PageWindow;
   const stack: DevStack = {
     vue: false, nuxt: false, react: false, next: false, angular: false, astro: false,
-    jquery: false, wordpress: false,
+    jquery: false, wordpress: false, shopify: false, woocommerce: false, elementor: false,
   };
 
   function versioned(version: unknown): StackItem {
@@ -57,6 +62,75 @@ export function detectPage(toolbarOnly = false): PageDetection {
       return { version };
     }
     return true;
+  }
+
+  function detectStorefrontsAndPlugins(): void {
+    let hasShopifyStore = false;
+    try {
+      const shop = page.Shopify?.shop;
+      hasShopifyStore = typeof shop === "string" && /^[a-z\d][a-z\d-]*\.myshopify\.com$/i.test(shop);
+      stack.shopify = hasShopifyStore && !!document.querySelector('.shopify-section[id^="shopify-section-"]');
+    } catch {
+      // The page can expose globals through inaccessible getters.
+    }
+
+    let hasElementorMarkup = false;
+    if (stack.wordpress) {
+      try {
+        const ajaxUrl = page.woocommerce_params?.wc_ajax_url;
+        stack.woocommerce = (typeof ajaxUrl === "string" && /[?&]wc-ajax=/.test(ajaxUrl)) ||
+          typeof page.wc?.wcSettings?.getSetting === "function";
+      } catch {
+        // Plugin assets can still identify WooCommerce.
+      }
+
+      try {
+        const frontend = page.elementorFrontend;
+        if (typeof frontend?.init === "function") {
+          stack.elementor = true;
+          stack.elementor = versioned(frontend.config?.version ?? page.elementorFrontendConfig?.version);
+        }
+      } catch {
+        // Keep the runtime match if its version is inaccessible.
+      }
+      hasElementorMarkup = !stack.elementor &&
+        !!document.querySelector("[data-elementor-type][data-elementor-id], .elementor-element[data-element_type][data-id]");
+    }
+
+    if (!stack.wordpress && (!hasShopifyStore || stack.shopify)) return;
+
+    const assets = document.querySelectorAll(
+      'script:is([src*="/cdn/shop/"], [src*="cdn.shopify.com/"], [src*="wp-content/plugins/"]), ' +
+      'link[rel~="stylesheet"]:is([href*="/cdn/shop/"], [href*="cdn.shopify.com/"], [href*="wp-content/plugins/"])',
+    );
+    for (const element of Array.from(assets)) {
+      const source = element.getAttribute("src") ?? element.getAttribute("href") ?? "";
+      let asset: URL;
+      try {
+        asset = new URL(source, document.baseURI);
+      } catch {
+        continue;
+      }
+      if (!/^https?:$/.test(asset.protocol)) continue;
+
+      const path = asset.pathname;
+      if (hasShopifyStore && !stack.shopify) {
+        stack.shopify = (asset.origin === window.location.origin && path.startsWith("/cdn/shop/")) ||
+          (asset.hostname === "cdn.shopify.com" && /^\/s\/files\/(?:\d+\/)+t\/\d+\/assets\//.test(path));
+      }
+      if (!stack.wordpress) continue;
+
+      if (path.includes("/wp-content/plugins/woocommerce/")) {
+        stack.woocommerce ||= true;
+        // WooCommerce registers its main frontend script using the plugin version.
+        if (typeof stack.woocommerce !== "object" && /\/woocommerce\/assets\/js\/frontend\/woocommerce(?:\.min)?\.js$/.test(path)) {
+          stack.woocommerce = versioned(asset.searchParams.get("ver"));
+        }
+      }
+      if (hasElementorMarkup && !stack.elementor && /\/wp-content\/plugins\/elementor(?:-pro)?\//.test(path)) {
+        stack.elementor = true;
+      }
+    }
   }
 
   function hasReactFiber(node: Node): boolean {
@@ -245,7 +319,10 @@ export function detectPage(toolbarOnly = false): PageDetection {
     }
   }
 
-  if (!toolbarOnly) stack.astro ||= !!document.querySelector("astro-island[component-url]");
+  if (!toolbarOnly) {
+    stack.astro ||= !!document.querySelector("astro-island[component-url]");
+    detectStorefrontsAndPlugins();
+  }
 
   return { url, stack };
 }

@@ -12,6 +12,8 @@ const technologyGroups = [
   },
   { label: "Libraries", items: [["jquery", "jQuery"]] },
   { label: "CMS", items: [["wordpress", "WordPress"]] },
+  { label: "E-commerce", items: [["shopify", "Shopify"], ["woocommerce", "WooCommerce"]] },
+  { label: "Page builders", items: [["elementor", "Elementor"]] },
 ] as const;
 
 const scanTimeoutMs = 1200;

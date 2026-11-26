@@ -9,6 +9,9 @@ interface DevStack {
   astro: StackItem;
   jquery: StackItem;
   wordpress: StackItem;
+  shopify: StackItem;
+  woocommerce: StackItem;
+  elementor: StackItem;
 }
 
 export type { StackItem, DevStack };
