@@ -65,8 +65,13 @@ async function scanToolbar(page: PageIdentity) {
   }
 }
 
-function startToolbarScan(page: PageIdentity & { frameId: number; documentLifecycle: string }) {
-  if (page.frameId !== 0 || page.documentLifecycle !== "active" || !/^https?:\/\//.test(page.url)) return;
+function isActiveTopLevelFrame({ frameId, documentLifecycle }: { frameId: number; documentLifecycle?: string }) {
+  // Firefox does not expose the document lifecycle on navigation events.
+  return frameId === 0 && (documentLifecycle === undefined || documentLifecycle === "active");
+}
+
+function startToolbarScan(page: PageIdentity & Parameters<typeof isActiveTopLevelFrame>[0]) {
+  if (!isActiveTopLevelFrame(page) || !/^https?:\/\//.test(page.url)) return;
   const current = toolbarScans.get(page.tabId);
   if (!current || !isSamePage(current, page)) void scanToolbar(page);
 }
@@ -78,7 +83,7 @@ function discardPage(tabId: number) {
 }
 
 chrome.webNavigation.onCommitted.addListener((page) => {
-  if (page.frameId !== 0 || page.documentLifecycle !== "active") return;
+  if (!isActiveTopLevelFrame(page)) return;
   discardPage(page.tabId);
   void setToolbarIcon(page.tabId, "default");
   // A page restored from the back-forward cache may already be loaded.
@@ -87,7 +92,7 @@ chrome.webNavigation.onCommitted.addListener((page) => {
 chrome.webNavigation.onCompleted.addListener(startToolbarScan);
 
 function onSameDocumentNavigation(page: Parameters<typeof startToolbarScan>[0]) {
-  if (page.frameId !== 0 || page.documentLifecycle !== "active") return;
+  if (!isActiveTopLevelFrame(page)) return;
   discardPage(page.tabId);
   void setToolbarIcon(page.tabId, "default");
   startToolbarScan(page);
@@ -96,7 +101,7 @@ function onSameDocumentNavigation(page: Parameters<typeof startToolbarScan>[0]) 
 chrome.webNavigation.onHistoryStateUpdated.addListener(onSameDocumentNavigation);
 chrome.webNavigation.onReferenceFragmentUpdated.addListener(onSameDocumentNavigation);
 chrome.tabs.onRemoved.addListener(discardPage);
-chrome.tabs.onReplaced.addListener((tabId, removedTabId) => {
+chrome.tabs.onReplaced?.addListener((tabId, removedTabId) => {
   discardPage(removedTabId);
   chrome.webNavigation.getFrame({ tabId, frameId: 0 }).then((frame) => {
     if (frame) startToolbarScan({ ...frame, tabId, frameId: 0 });

@@ -1,7 +1,7 @@
 import { defineManifest } from "@crxjs/vite-plugin";
 import pkg from "./package.json" with { type: "json" };
 
-export default defineManifest({
+export const createManifest = (firefox: boolean) => defineManifest({
   manifest_version: 3,
   name: pkg.name,
   version: pkg.version,
@@ -15,11 +15,19 @@ export default defineManifest({
     },
     default_popup: "src/popup/index.html",
   },
-  background: {
-    service_worker: "src/background.ts",
-    type: "module",
-  },
-  minimum_chrome_version: "106",
+  ...(firefox ? {
+    background: { scripts: ["src/background.ts"] },
+    browser_specific_settings: {
+      gecko: {
+        id: "devsniff@lekcrg.github.io",
+        strict_min_version: "153.0",
+        data_collection_permissions: { required: ["none"] },
+      },
+    },
+  } : {
+    background: { service_worker: "src/background.ts", type: "module" },
+    minimum_chrome_version: "106",
+  }),
   permissions: ["activeTab", "scripting", "storage", "webNavigation"],
   host_permissions: ["http://*/*", "https://*/*"],
 });

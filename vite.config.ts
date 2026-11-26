@@ -3,15 +3,17 @@ import { crx } from "@crxjs/vite-plugin";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
 import zip from "vite-plugin-zip-pack";
-import manifest from "./manifest.config.ts";
+import { createManifest } from "./manifest.config.ts";
 import pkg from "./package.json" with { type: "json" };
 
-export default defineConfig(() => {
-  const mode = process.env.MODE || "chrome";
+export default defineConfig(({ mode }) => {
+  const firefox = (process.env.MODE ?? mode).toLowerCase() === "firefox";
+  const outDir = firefox ? "dist-firefox" : "dist";
 
   return {
     build: {
-      target: "chrome106",
+      target: firefox ? "firefox153" : "chrome106",
+      outDir,
     },
     resolve: {
       alias: {
@@ -21,14 +23,18 @@ export default defineConfig(() => {
     plugins: [
       vue(),
       crx({
-        manifest,
-        browser: mode.toLowerCase() === "firefox" ? "firefox" : "chrome",
+        manifest: createManifest(firefox),
+        browser: firefox ? "firefox" : "chrome",
       }),
-      zip({ outDir: "release", outFileName: `crx-${pkg.name}-${pkg.version}.zip` }),
+      zip({
+        inDir: outDir,
+        outDir: "release",
+        outFileName: `${firefox ? "firefox" : "crx"}-${pkg.name}-${pkg.version}.zip`,
+      }),
     ],
     server: {
       cors: {
-        origin: [/chrome-extension:\/\//],
+        origin: [firefox ? /moz-extension:\/\// : /chrome-extension:\/\//],
       },
     },
   };

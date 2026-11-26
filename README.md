@@ -1,12 +1,12 @@
 # DevSniff
 
-DevSniff is a browser extension for Chrome and Brave that identifies the frameworks, CMSs, libraries, and analytics tags running on the page you’re viewing. Open the popup to see what it found and which versions it could identify.
+DevSniff is a browser extension that identifies the frameworks, CMSs, libraries, and analytics tags running on the page you’re viewing. Open the popup to see what it found and which versions it could identify.
 
 <img src="docs/devsniff-popup.png" alt="DevSniff popup showing the detected Vue version on a local demo page" width="328">
 
 ## Install from source
 
-Use Chrome 106 or later, or a current version of Brave. Building requires Node.js `^20.19.0` or `>=22.12.0`.
+The default build targets Chromium-based browsers with extension APIs equivalent to Chromium 106 or later. Building requires Node.js `^20.19.0` or `>=22.12.0`.
 
 ```bash
 git clone https://github.com/LekcRg/devSniff.git
@@ -15,10 +15,20 @@ npm ci
 npm run build
 ```
 
-1. Open `chrome://extensions/` in Chrome or `brave://extensions/` in Brave.
+1. Open your browser’s extensions page.
 2. Enable **Developer mode** and choose **Load unpacked**.
 3. Select the `dist/` directory.
 4. Open a website and click **DevSniff** in the toolbar. Pin it from the extensions menu if you want its icon to stay visible.
+
+### Firefox
+
+Use Firefox 153 or later. From the repository root run `npm run build:firefox` to build `dist-firefox/` and create `release/firefox-devsniff-<version>.zip`.
+
+1. Open `about:debugging#/runtime/this-firefox` in Firefox.
+2. Choose **Load Temporary Add-on…** and select `dist-firefox/manifest.json` or the Firefox ZIP from `release/`.
+3. Open a website and click **DevSniff** in the toolbar.
+
+The temporary add-on is removed when Firefox restarts.
 
 ## What DevSniff detects
 
@@ -35,7 +45,7 @@ The toolbar icon can identify Angular, Vue, React, or WordPress at a glance. Whe
 
 ## How detection works
 
-DevSniff inspects the top-level HTTP or HTTPS page for runtime objects, HTML metadata, and asset references. The popup rescans for up to 1.2 seconds to catch technologies that initialize after the first scan. Internal browser pages and the Chrome Web Store restrict extension access.
+DevSniff inspects the top-level HTTP or HTTPS page for runtime objects, HTML metadata, and asset references. The popup rescans for up to 1.2 seconds to catch technologies that initialize after the first scan. Browsers restrict extension access to internal pages and some protected sites.
 
 The popup shows **Version unknown** when it can identify a technology but can’t determine its exact version. To check for a React version, DevSniff can read a same-origin Next.js webpack chunk or preloaded React module that the page references. To check for a WordPress version, it can read the generator metadata in a same-origin RSS feed. Analytics results depend on the resources and tag configuration the page exposes, which can vary with consent and browser settings.
 

@@ -22,6 +22,7 @@
   },
   "exclude": [
     "dist",
+    "dist-firefox",
     "node_modules"
   ]
 }
