@@ -9,7 +9,7 @@ import {
   type PageIdentity,
   type ReactVersionLookup,
 } from "@/reactVersionCache";
-import { detectServerHosting, serverHostingKey, type CachedServerHosting, type ServerHostingItem } from "@/serverHosting";
+import { detectServerHosting, serverHostingKey, type CachedServerHosting, type ServerHosting } from "@/serverHosting";
 
 const toolbarIcons = {
   default: { 16: "logo-16.png", 32: "logo-32.png" },
@@ -34,21 +34,37 @@ const documentRequests: chrome.webRequest.RequestFilter = {
 };
 const pendingServerHosting = new Map<number, {
   requestId: string;
-  response?: { url: string; items: ServerHostingItem[] };
+  response?: ServerHosting & { url: string; timeStamp: number };
 }>();
+const committedServerPages = new Map<number, PageIdentity & { timeStamp: number; previousCommit: number }>();
+
+function saveServerHosting(tabId: number): boolean {
+  const page = committedServerPages.get(tabId);
+  const response = pendingServerHosting.get(tabId)?.response;
+  if (!page || !response || response.timeStamp > page.timeStamp) return false;
+
+  pendingServerHosting.delete(tabId);
+  if (response.timeStamp <= page.previousCommit || withoutFragment(response.url) !== withoutFragment(page.url) ||
+    (!response.items.length && !response.ip)) return false;
+
+  const entry: CachedServerHosting = { documentId: page.documentId, items: response.items, ip: response.ip };
+  void chrome.storage.session.set({ [serverHostingKey(tabId)]: entry }).catch(() => {});
+  return true;
+}
 
 chrome.webRequest.onBeforeRequest.addListener(({ tabId, requestId }) => {
   if (tabId >= 0) pendingServerHosting.set(tabId, { requestId });
   return undefined;
 }, documentRequests);
 
-chrome.webRequest.onHeadersReceived.addListener(({ tabId, requestId, url, statusCode, responseHeaders }) => {
+chrome.webRequest.onResponseStarted.addListener(({ tabId, requestId, url, statusCode, responseHeaders, ip, fromCache, timeStamp }) => {
   const pending = pendingServerHosting.get(tabId);
   // Redirects and provisional responses do not describe the document that commits.
   if (pending?.requestId === requestId && (statusCode >= 400 || (statusCode >= 200 && statusCode < 300))) {
-    pending.response = { url, items: detectServerHosting(responseHeaders ?? []) };
+    pending.response = { url, timeStamp, items: detectServerHosting(responseHeaders ?? []), ip: fromCache ? undefined : ip };
+    // Navigation and response events can arrive in either order.
+    saveServerHosting(tabId);
   }
-  return undefined;
 }, documentRequests, ["responseHeaders"]);
 
 chrome.webRequest.onErrorOccurred.addListener(({ tabId, requestId }) => {
@@ -121,15 +137,13 @@ function discardPage(tabId: number) {
 
 chrome.webNavigation.onCommitted.addListener((page) => {
   if (!isActiveTopLevelFrame(page)) return;
-  const key = serverHostingKey(page.tabId);
-  const response = pendingServerHosting.get(page.tabId)?.response;
-  pendingServerHosting.delete(page.tabId);
-  // Main-frame requests may omit documentId. Bind the final response when its URL commits.
-  if (response && withoutFragment(response.url) === withoutFragment(page.url) && response.items.length && page.documentId) {
-    const entry: CachedServerHosting = { documentId: page.documentId, items: response.items };
-    void chrome.storage.session.set({ [key]: entry }).catch(() => {});
-  } else {
-    void chrome.storage.session.remove(key).catch(() => {});
+  const { tabId, documentId, url, timeStamp } = page;
+  if (documentId) {
+    const previousCommit = committedServerPages.get(tabId)?.timeStamp ?? -Infinity;
+    committedServerPages.set(tabId, { tabId, documentId, url, timeStamp, previousCommit });
+  }
+  if (!documentId || !saveServerHosting(tabId)) {
+    void chrome.storage.session.remove(serverHostingKey(tabId)).catch(() => {});
   }
   discardPage(page.tabId);
   void setToolbarIcon(page.tabId, "default");
@@ -160,6 +174,7 @@ chrome.webNavigation.onReferenceFragmentUpdated.addListener((page) => {
 function discardTab(tabId: number) {
   discardPage(tabId);
   pendingServerHosting.delete(tabId);
+  committedServerPages.delete(tabId);
   void chrome.storage.session.remove(serverHostingKey(tabId)).catch(() => {});
 }
 

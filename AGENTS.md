@@ -11,7 +11,7 @@
 - **Popup UI:** `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`
 - **Popup design preview:** `docs/design-preview.html` is a standalone reference with sample states. Update it alongside visible popup changes.
 - **Page detector:** `src/content/detectPage.ts` (executes in the active tab's MAIN world)
-- **Server & Hosting detector:** `src/serverHosting.ts` (matches response headers and reads cached results)
+- **Server & Hosting:** `src/serverHosting.ts` matches response headers and reads cached response metadata. `src/networkLookup.ts` validates public IPs and looks up the network using RIPEstat.
 - **React version fallback:** `src/content/readReactVersion.ts` (executes in the active tab's isolated world)
 - **WordPress version fallback:** `src/content/readWordPressVersion.ts` (executes in the active tab's isolated world)
 - **Background script:** `src/background.ts` (toolbar detection, React version lookups, and main-document response capture). It runs as a service worker in Chromium and an event page in Firefox.
@@ -30,7 +30,7 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 - Analytics detection uses script references, resource timing entries, and exposed tag configuration already present in the document. Consent and browser settings affect what the detector can see.
 - The React fallback reads one same-origin framework chunk or preloaded React module already referenced by the page. It treats the JavaScript as text and has a 1500ms timeout and a 512 KiB response limit. The background script deduplicates in-flight lookups and caches completed results in session storage by tab, document ID, and URL without its fragment.
 - The WordPress version fallback reads the generator from an advertised same-origin RSS feed or derives the standard feed path from a same-origin theme asset. It checks up to 64 KiB of the feed with a 1500ms timeout.
-- Server & Hosting uses `webRequest` to observe response headers for top-level HTTP and HTTPS documents. The background script associates the final response with the committed document ID and stores the matched names and source header names in session storage. The popup displays the section when the current document has matches. This detection uses the original response.
+- Server & Hosting uses `webRequest` to read the response headers and available remote IP for top-level HTTP and HTTPS documents. The background script associates the final response with the committed document ID and stores the matches and remote IP in session storage. For a public IP, the popup can request the network and ASN from RIPEstat on click. Firefox requests optional browsing activity permission before this lookup.
 - Chrome serializes functions passed to `executeScript()`. Keep runtime dependencies inside each injected function and verify the production build after editing an injected function.
 - Document IDs require Chrome 106 or Firefox 153 or later.
 
@@ -56,7 +56,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` and choose **Load Tempo
 - Run `npm run build` after changing detection or popup code. Reload the unpacked extension in Brave after rebuilding.
 - For popup changes, check results, version lookup, scanning, empty results, and restricted pages. Check that long URLs truncate with a full hover title and that long results scroll without hiding the header.
 - For navigation changes, check that frequent fragment updates preserve popup results and that reloads and path or query changes invalidate them.
-- For Server & Hosting changes, check that matches show their source header names, that redirect and iframe headers do not produce results for the main document, and that a new document cannot reuse the previous document's results.
+- For Server & Hosting changes, check that header matches display their source, that redirects and iframes do not supply results for the main document, and that a new document cannot reuse the previous document's results. Check that the popup displays a public remote IP, looks up its network only on click, and keeps the lookup hidden for local addresses.
 - For new detectors, check a positive match, coexistence with another detected technology, and an unrelated page with similar signals. Record the observed result and date.
 - For analytics checks, confirm the expected tag is visible in the test page. Apply consent or interaction where the test case calls for it.
 - For toolbar icon changes, check an Angular page, a Vue page, a React page, a WordPress page, and a page with none of these technologies. When multiple technologies with icons are detected, verify that the toolbar shows the highest-priority icon.

@@ -56,14 +56,18 @@ export function detectServerHosting(headers: chrome.webRequest.HttpHeader[]): Se
 
 export const serverHostingKey = (tabId: number) => `serverHosting:${tabId}`;
 
-export interface CachedServerHosting {
-  documentId: string;
+export interface ServerHosting {
   items: ServerHostingItem[];
+  ip?: string;
 }
 
-export async function getCachedServerHosting(tabId: number, documentId: string): Promise<ServerHostingItem[]> {
+export interface CachedServerHosting extends ServerHosting {
+  documentId: string;
+}
+
+export async function getCachedServerHosting(tabId: number, documentId: string): Promise<CachedServerHosting | undefined> {
   const key = serverHostingKey(tabId);
   const entries = await chrome.storage.session.get<Record<string, CachedServerHosting>>(key);
   const entry = entries[key];
-  return entry?.documentId === documentId ? entry.items : [];
+  return entry?.documentId === documentId ? entry : undefined;
 }

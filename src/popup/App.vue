@@ -2,8 +2,9 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { detectPage } from "@/content/detectPage";
 import { readWordPressVersion } from "@/content/readWordPressVersion";
+import { getPublicIp, lookupNetwork, requestNetworkLookupPermission, type Network } from "@/networkLookup";
 import { getCachedReactVersion, withoutFragment, type ReactVersionLookup } from "@/reactVersionCache";
-import { getCachedServerHosting, type ServerHostingItem } from "@/serverHosting";
+import { getCachedServerHosting, serverHostingKey, type CachedServerHosting, type ServerHosting } from "@/serverHosting";
 import type { DevStack } from "@/types/types";
 
 const technologyGroups = [
@@ -23,6 +24,7 @@ const technologyGroups = [
 
 const scanTimeoutMs = 1200;
 const retryDelayMs = 200;
+const networkLookupTimeoutMs = 5000;
 const scanStatuses = {
   scanning: { title: "Scanning page…", mark: ">" },
   empty: { title: "No supported technologies found", mark: "–" },
@@ -47,7 +49,11 @@ const scanStatuses = {
 type ScanError = Exclude<keyof typeof scanStatuses, "scanning" | "empty">;
 
 const devStack = ref<DevStack | null>(null);
-const serverHosting = ref<ServerHostingItem[]>([]);
+const serverHosting = ref<ServerHosting>();
+const networks = ref<Network[] | null>(null);
+const lookingUpNetwork = ref(false);
+const networkLookupError = ref("");
+const publicIp = computed(() => getPublicIp(serverHosting.value?.ip));
 const loading = ref(true);
 const checkingReactVersion = ref(false);
 const reactFallbackVersion = ref<string | null>(null);
@@ -65,11 +71,17 @@ interface TechnologyItem {
   source?: string;
 }
 
-const detectedGroups = computed<{ label: string; items: TechnologyItem[] }[]>(() => {
+interface TechnologyGroup {
+  label: string;
+  items: TechnologyItem[];
+  remoteIp?: string;
+}
+
+const detectedGroups = computed(() => {
   const stack = devStack.value;
   if (!stack) return [];
 
-  const groups: { label: string; items: TechnologyItem[] }[] = technologyGroups
+  const groups: TechnologyGroup[] = technologyGroups
     .map(({ label, items }) => ({
       label,
       items: items.flatMap(([id, name]) => {
@@ -89,8 +101,9 @@ const detectedGroups = computed<{ label: string; items: TechnologyItem[] }[]>(()
       }),
     }))
     .filter(({ items }) => items.length > 0);
-  if (serverHosting.value.length) {
-    groups.push({ label: "Server & Hosting", items: serverHosting.value });
+  const server = serverHosting.value;
+  if (server && (server.items.length || server.ip)) {
+    groups.push({ label: "Server & Hosting", items: server.items, remoteIp: server.ip });
   }
   return groups;
 });
@@ -105,12 +118,58 @@ const scanStatus = computed<{ title: string; mark: string; detail?: string } | n
 );
 
 let tabId: number | undefined;
+let documentId: string | undefined;
 let pageChanged = false;
+let networkLookupController: AbortController | undefined;
+
+function showServerHosting(server: CachedServerHosting | undefined) {
+  if (pageChanged || !server || server.documentId !== documentId) return;
+  serverHosting.value = server;
+  if ((server.items.length || server.ip) && devStack.value) loading.value = false;
+}
+
+const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, area) => {
+  if (area === "session" && tabId !== undefined && documentId && serverHostingKey(tabId) in changes) {
+    void getCachedServerHosting(tabId, documentId).then(showServerHosting).catch(() => {});
+  }
+};
+
+async function onNetworkLookup() {
+  const ip = publicIp.value;
+  if (!ip || pageChanged || lookingUpNetwork.value) return;
+
+  lookingUpNetwork.value = true;
+  networkLookupError.value = "";
+  try {
+    const granted = await requestNetworkLookupPermission();
+    if (pageChanged) return;
+    if (!granted) {
+      networkLookupError.value = "IP sharing permission is required.";
+      return;
+    }
+
+    const controller = new AbortController();
+    networkLookupController = controller;
+    const timeout = setTimeout(() => controller.abort(), networkLookupTimeoutMs);
+    try {
+      const result = await lookupNetwork(ip, controller.signal);
+      if (!pageChanged) networks.value = result;
+    } finally {
+      clearTimeout(timeout);
+      networkLookupController = undefined;
+    }
+  } catch {
+    if (!pageChanged) networkLookupError.value = "Could not look up the network.";
+  } finally {
+    lookingUpNetwork.value = false;
+  }
+}
 
 const markPageChanged = () => {
   pageChanged = true;
+  networkLookupController?.abort();
   devStack.value = null;
-  serverHosting.value = [];
+  serverHosting.value = undefined;
   error.value = "changed";
   loading.value = false;
 };
@@ -138,6 +197,7 @@ const onNavigationCommitted: Parameters<typeof chrome.webNavigation.onCommitted.
 onMounted(async () => {
   chrome.tabs.onUpdated.addListener(onTabUpdated);
   chrome.webNavigation.onCommitted.addListener(onNavigationCommitted);
+  chrome.storage.onChanged.addListener(onStorageChanged);
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -164,7 +224,6 @@ onMounted(async () => {
 
     const scanUrl = withoutFragment(pageUrl.href);
     const deadline = performance.now() + scanTimeoutMs;
-    let documentId: string | undefined;
     let requestedReactVersion = false;
     let requestedWordPressVersion = false;
     let checkedServerHosting = false;
@@ -192,11 +251,7 @@ onMounted(async () => {
       documentId = injection.documentId;
       if (documentId && !checkedServerHosting) {
         checkedServerHosting = true;
-        void getCachedServerHosting(tabId, documentId).then((items) => {
-          if (pageChanged) return;
-          serverHosting.value = items;
-          if (items.length && devStack.value) loading.value = false;
-        }).catch(() => {});
+        void getCachedServerHosting(tabId, documentId).then(showServerHosting).catch(() => {});
       }
       if (stack.wordpress === true && !requestedWordPressVersion && documentId) {
         requestedWordPressVersion = true;
@@ -256,8 +311,10 @@ onMounted(async () => {
 
 onUnmounted(() => {
   pageChanged = true;
+  networkLookupController?.abort();
   chrome.tabs.onUpdated.removeListener(onTabUpdated);
   chrome.webNavigation.onCommitted.removeListener(onNavigationCommitted);
+  chrome.storage.onChanged.removeListener(onStorageChanged);
 });
 </script>
 
@@ -296,6 +353,34 @@ onUnmounted(() => {
               <span v-else class="version" :class="{ exact: item.version }">
                 {{ item.version ? `v${item.version}` : "Version unknown" }}
               </span>
+            </li>
+            <li v-if="group.remoteIp" class="technology-item">
+              <span class="technology-name">Remote IP</span>
+              <span class="version exact">{{ group.remoteIp }}</span>
+            </li>
+            <li v-if="group.remoteIp && networks?.length" class="technology-item">
+              <span class="technology-name">Network</span>
+              <div class="version network-results">
+                <div v-for="network in networks" :key="network.asn">
+                  <span v-if="network.holder" class="exact">{{ network.holder }}</span>
+                  <span>{{ network.asn }}</span>
+                </div>
+              </div>
+            </li>
+            <li v-else-if="group.remoteIp && networks" class="technology-item">
+              <span class="technology-name">Network</span>
+              <span class="version">No network found</span>
+            </li>
+            <li v-else-if="group.remoteIp && publicIp" class="network-lookup">
+              <button
+                type="button"
+                class="network-button"
+                aria-describedby="network-lookup-disclosure"
+                :disabled="lookingUpNetwork"
+                @click="onNetworkLookup"
+              >{{ lookingUpNetwork ? "Looking up…" : "Look up network" }}</button>
+              <span id="network-lookup-disclosure">Sends this IP to RIPEstat.</span>
+              <p v-if="networkLookupError">{{ networkLookupError }}</p>
             </li>
           </ul>
         </section>

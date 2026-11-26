@@ -21,7 +21,7 @@ export const createManifest = (firefox: boolean) => defineManifest({
       gecko: {
         id: "devsniff@lekcrg.github.io",
         strict_min_version: "153.0",
-        data_collection_permissions: { required: ["none"] },
+        data_collection_permissions: { required: ["none"], optional: ["browsingActivity"] },
       },
     },
   } : {
