@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { marked } from "marked";
 
 const root = new URL("../", import.meta.url);
@@ -27,6 +27,7 @@ function page(title, content) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <style>${style}</style>
 </head>
 <body>
@@ -47,6 +48,7 @@ const notFound = `<h1>DevSniff</h1>
 <p><a href="/privacy/">DevSniff privacy policy</a></p>`;
 
 await mkdir(privacy, { recursive: true });
+await copyFile(new URL("public/logo.svg", root), new URL("favicon.svg", output));
 await writeFile(new URL("index.html", output), page("DevSniff", home));
 await writeFile(new URL("index.html", privacy), page("DevSniff privacy policy", policy));
 await writeFile(new URL("404.html", output), page("DevSniff | Page not found", notFound));
