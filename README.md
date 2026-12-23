@@ -2,7 +2,7 @@
 
 DevSniff is a browser extension that identifies frameworks, CMSs, libraries, analytics tags, and server or hosting technologies on the page you’re viewing. Open the popup to see detected technologies, available versions, and the headers used for server and hosting results.
 
-<img src="docs/devsniff-popup.png" alt="DevSniff preview showing React, Express, Cloudflare, a remote IP address, and the Look up network button" width="328">
+![DevSniff popup showing Angular and jQuery versions, Express and nginx response headers, and the connection IP](docs/chrome-web-store/screenshot.png)
 
 ## Install from source
 
@@ -52,7 +52,9 @@ The popup shows **Version unknown** when it can identify a technology but can’
 
 **Server & Hosting** shows recognized main-document response headers and the remote IP reported by the browser when available. Each technology lists its source header, such as `X-Powered-By` for Express or `CF-Ray` for Cloudflare. DevSniff uses the browser’s existing response and keeps these results for the current document in session storage. A tab already open when the extension starts may need a reload.
 
-For a public IP, **Look up network** sends the IP address to RIPEstat and shows the network organization and ASN. The lookup runs on click and sends the IP without the page URL or cookies. Firefox requests optional permission for this lookup. When a site uses a CDN or proxy, the result identifies the network that served the connection. [RIPEstat](https://stat.ripe.net/)
+The **Connection IP** is the address the browser reports for the connection. A local VPN proxy can appear as `127.0.0.1` or `::1`. A CDN or reverse proxy can also be the reported endpoint.
+
+See the [privacy policy](PRIVACY.md) for how DevSniff handles page data.
 
 ### Browser permissions
 
@@ -62,7 +64,6 @@ For a public IP, **Look up network** sends the IP address to RIPEstat and shows 
 | HTTP and HTTPS site access, `webNavigation` | Inspect pages after navigation, update the toolbar icon, and associate response headers with the loaded document. |
 | `webRequest` | Read the main-document response headers and remote IP for Server & Hosting. |
 | `storage` | Cache React version lookups and Server & Hosting results in browser session storage. |
-| Firefox optional browsing activity | Send the public remote IP to RIPEstat when the user requests a lookup. |
 
 ## Development
 
@@ -91,8 +92,8 @@ After a production build, reload the unpacked extension on the browser’s exten
 | Main document with `X-Powered-By: Express`, `Server: nginx`, and `CF-Ray` | Express, nginx, and Cloudflare with their respective header names |
 | [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | Express from `X-Powered-By` and Cloudflare from `CF-Ray` (observed in Brave on November 26, 2026) |
 | Only a redirect response or an iframe exposes one of those headers | No header match from the redirect or iframe |
-| Main document served from a public IP | Remote IP appears when the browser reports it. Clicking the lookup shows the Network and ASN when available. |
-| Main document served on localhost | Remote IP appears when available. The lookup button stays hidden. |
+| Main document served from a public IP | Connection IP appears when the browser reports it. |
+| Main document served on localhost | Connection IP can be a loopback address. |
 | A page changes its URL fragment continuously with `location.replace()` | The popup shows the current URL and completes detection and version lookups |
 
 Check the toolbar on Angular, Vue, React, and WordPress pages and on a page where none of them is present. If WordPress and one of these frameworks coexist, the popup should show both and the toolbar should use the framework icon. To verify the React version cache, reopen the popup after the lookup finishes, then reload or navigate to trigger a fresh lookup.

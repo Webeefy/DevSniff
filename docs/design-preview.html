@@ -158,33 +158,6 @@
     .version.exact { color: var(--ink); }
     .version.pending { color: var(--accent); }
 
-    .network-lookup {
-      display: grid;
-      justify-items: start;
-      gap: 4px;
-      padding: 4px 0;
-      color: var(--muted);
-      font: 12px/1.4 var(--mono);
-    }
-
-    .network-button {
-      padding: 3px 7px;
-      border: 1px solid var(--edge);
-      border-radius: 3px;
-      background: var(--header-surface);
-      color: var(--ink);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .network-button:hover, .network-button:focus-visible {
-      border-color: var(--accent);
-      outline: none;
-    }
-
-    .network-result { display: grid; gap: 2px; }
-    .network-result .version { max-width: none; }
-
     .status {
       display: grid;
       align-content: center;
@@ -372,7 +345,7 @@
         { name: "Google Analytics 4" },
         { name: "Microsoft Clarity" },
       ] },
-      { name: "Server & Hosting", network: { ip: "1.1.1.1", holder: "Cloudflare, Inc.", asn: "AS13335" }, items: [
+      { name: "Server & Hosting", ip: "203.0.113.10", items: [
         { name: "Express", source: "X-Powered-By" },
         { name: "nginx", source: "Server" },
         { name: "Cloudflare", source: "CF-Ray" },
@@ -429,41 +402,18 @@
         row.append(name, version);
         list.append(row);
       }
-      if (group.network) {
+      if (group.ip) {
         const address = document.createElement("li");
         address.className = "row";
         const addressName = document.createElement("span");
-        addressName.textContent = "Remote IP";
+        addressName.textContent = "Connection IP";
+        addressName.title = "IP reported by the browser for the connection, which may be a proxy.";
         const ip = document.createElement("span");
         ip.className = "version exact";
-        ip.textContent = group.network.ip;
+        ip.textContent = group.ip;
         address.append(addressName, ip);
 
-        const action = document.createElement("li");
-        action.className = "network-lookup";
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "network-button";
-        button.textContent = "Look up network";
-        const disclosure = document.createElement("span");
-        disclosure.textContent = "Sends this IP to RIPEstat.";
-        action.append(button, disclosure);
-        button.addEventListener("click", () => {
-          action.className = "row";
-          const label = document.createElement("span");
-          label.textContent = "Network";
-          const result = document.createElement("div");
-          result.className = "network-result";
-          const holder = document.createElement("span");
-          holder.className = "version exact";
-          holder.textContent = group.network.holder;
-          const asn = document.createElement("span");
-          asn.className = "version";
-          asn.textContent = group.network.asn;
-          result.append(holder, asn);
-          action.replaceChildren(label, result);
-        });
-        list.append(address, action);
+        list.append(address);
       }
       section.append(heading, list);
       return section;

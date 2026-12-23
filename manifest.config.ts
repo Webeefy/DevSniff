@@ -3,10 +3,13 @@ import pkg from "./package.json" with { type: "json" };
 
 export const createManifest = (firefox: boolean) => defineManifest({
   manifest_version: 3,
-  name: pkg.name,
+  name: "DevSniff",
+  description: "Identify frameworks, CMSs, libraries, analytics tags, and hosting technologies on the page you’re viewing.",
+  homepage_url: "https://github.com/LekcRg/devSniff",
   version: pkg.version,
   icons: {
     48: "public/logo.png",
+    128: "public/logo-128.png",
   },
   action: {
     default_icon: {
@@ -21,7 +24,7 @@ export const createManifest = (firefox: boolean) => defineManifest({
       gecko: {
         id: "devsniff@lekcrg.github.io",
         strict_min_version: "153.0",
-        data_collection_permissions: { required: ["none"], optional: ["browsingActivity"] },
+        data_collection_permissions: { required: ["none"] },
       },
     },
   } : {

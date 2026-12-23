@@ -131,44 +131,6 @@ h1 {
 .version.exact { color: var(--ink); }
 .version.pending { color: var(--accent); }
 
-.network-results > div {
-  display: grid;
-  gap: 2px;
-}
-
-.network-results > div + div { margin-top: 5px; }
-.network-results .exact { color: var(--ink); }
-
-.network-lookup {
-  display: grid;
-  justify-items: start;
-  gap: 4px;
-  padding: 4px 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.network-button {
-  padding: 3px 7px;
-  border: 1px solid var(--edge);
-  border-radius: 3px;
-  background: var(--header-surface);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-
-.network-button:not(:disabled):hover,
-.network-button:focus-visible {
-  border-color: var(--accent);
-  outline: none;
-}
-
-.network-button:disabled {
-  color: var(--accent);
-  cursor: wait;
-}
-
 .status {
   display: grid;
   grid-template-columns: 12px minmax(0, 1fr);

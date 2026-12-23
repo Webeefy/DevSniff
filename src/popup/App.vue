@@ -2,7 +2,6 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { detectPage } from "@/content/detectPage";
 import { readWordPressVersion } from "@/content/readWordPressVersion";
-import { getPublicIp, lookupNetwork, requestNetworkLookupPermission, type Network } from "@/networkLookup";
 import { getCachedReactVersion, withoutFragment, type ReactVersionLookup } from "@/reactVersionCache";
 import { getCachedServerHosting, serverHostingKey, type CachedServerHosting, type ServerHosting } from "@/serverHosting";
 import type { DevStack } from "@/types/types";
@@ -24,7 +23,6 @@ const technologyGroups = [
 
 const scanTimeoutMs = 1200;
 const retryDelayMs = 200;
-const networkLookupTimeoutMs = 5000;
 const scanStatuses = {
   scanning: { title: "Scanning page…", mark: ">" },
   empty: { title: "No supported technologies found", mark: "–" },
@@ -50,10 +48,6 @@ type ScanError = Exclude<keyof typeof scanStatuses, "scanning" | "empty">;
 
 const devStack = ref<DevStack | null>(null);
 const serverHosting = ref<ServerHosting>();
-const networks = ref<Network[] | null>(null);
-const lookingUpNetwork = ref(false);
-const networkLookupError = ref("");
-const publicIp = computed(() => getPublicIp(serverHosting.value?.ip));
 const loading = ref(true);
 const checkingReactVersion = ref(false);
 const reactFallbackVersion = ref<string | null>(null);
@@ -120,7 +114,6 @@ const scanStatus = computed<{ title: string; mark: string; detail?: string } | n
 let tabId: number | undefined;
 let documentId: string | undefined;
 let pageChanged = false;
-let networkLookupController: AbortController | undefined;
 
 function showServerHosting(server: CachedServerHosting | undefined) {
   if (pageChanged || !server || server.documentId !== documentId) return;
@@ -134,40 +127,8 @@ const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[
   }
 };
 
-async function onNetworkLookup() {
-  const ip = publicIp.value;
-  if (!ip || pageChanged || lookingUpNetwork.value) return;
-
-  lookingUpNetwork.value = true;
-  networkLookupError.value = "";
-  try {
-    const granted = await requestNetworkLookupPermission();
-    if (pageChanged) return;
-    if (!granted) {
-      networkLookupError.value = "IP sharing permission is required.";
-      return;
-    }
-
-    const controller = new AbortController();
-    networkLookupController = controller;
-    const timeout = setTimeout(() => controller.abort(), networkLookupTimeoutMs);
-    try {
-      const result = await lookupNetwork(ip, controller.signal);
-      if (!pageChanged) networks.value = result;
-    } finally {
-      clearTimeout(timeout);
-      networkLookupController = undefined;
-    }
-  } catch {
-    if (!pageChanged) networkLookupError.value = "Could not look up the network.";
-  } finally {
-    lookingUpNetwork.value = false;
-  }
-}
-
 const markPageChanged = () => {
   pageChanged = true;
-  networkLookupController?.abort();
   devStack.value = null;
   serverHosting.value = undefined;
   error.value = "changed";
@@ -311,7 +272,6 @@ onMounted(async () => {
 
 onUnmounted(() => {
   pageChanged = true;
-  networkLookupController?.abort();
   chrome.tabs.onUpdated.removeListener(onTabUpdated);
   chrome.webNavigation.onCommitted.removeListener(onNavigationCommitted);
   chrome.storage.onChanged.removeListener(onStorageChanged);
@@ -355,32 +315,8 @@ onUnmounted(() => {
               </span>
             </li>
             <li v-if="group.remoteIp" class="technology-item">
-              <span class="technology-name">Remote IP</span>
+              <span class="technology-name" title="IP reported by the browser for the connection, which may be a proxy.">Connection IP</span>
               <span class="version exact">{{ group.remoteIp }}</span>
-            </li>
-            <li v-if="group.remoteIp && networks?.length" class="technology-item">
-              <span class="technology-name">Network</span>
-              <div class="version network-results">
-                <div v-for="network in networks" :key="network.asn">
-                  <span v-if="network.holder" class="exact">{{ network.holder }}</span>
-                  <span>{{ network.asn }}</span>
-                </div>
-              </div>
-            </li>
-            <li v-else-if="group.remoteIp && networks" class="technology-item">
-              <span class="technology-name">Network</span>
-              <span class="version">No network found</span>
-            </li>
-            <li v-else-if="group.remoteIp && publicIp" class="network-lookup">
-              <button
-                type="button"
-                class="network-button"
-                aria-describedby="network-lookup-disclosure"
-                :disabled="lookingUpNetwork"
-                @click="onNetworkLookup"
-              >{{ lookingUpNetwork ? "Looking up…" : "Look up network" }}</button>
-              <span id="network-lookup-disclosure">Sends this IP to RIPEstat.</span>
-              <p v-if="networkLookupError">{{ networkLookupError }}</p>
             </li>
           </ul>
         </section>

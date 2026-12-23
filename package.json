@@ -9,7 +9,6 @@
     "build:firefox": "vue-tsc -b && vite build --mode firefox"
   },
   "dependencies": {
-    "ipaddr.js": "^2.5.0",
     "vue": "^3.5.46"
   },
   "devDependencies": {
