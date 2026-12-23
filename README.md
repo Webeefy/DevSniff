@@ -9,7 +9,7 @@ DevSniff is a browser extension that identifies frameworks, CMSs, libraries, ana
 The default build targets Chromium-based browsers with extension APIs equivalent to Chromium 106 or later. Building requires Node.js `^20.19.0` or `>=22.12.0`.
 
 ```bash
-git clone https://github.com/LekcRg/devSniff.git
+git clone https://github.com/Webeefy/devSniff.git
 cd devSniff
 npm ci
 npm run build

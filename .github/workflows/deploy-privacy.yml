@@ -1,0 +1,37 @@
+name: Deploy privacy policy
+
+on:
+  push:
+    branches:
+      - main
+      - chore/prepare-chrome-web-store-release
+    paths:
+      - PRIVACY.md
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsniff-privacy-production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Build site
+        run: |
+          npm ci
+          npm run build:site
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.177.0"
+          command: pages deploy dist-site --project-name=devsniff --branch=main

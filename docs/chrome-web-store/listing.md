@@ -9,11 +9,13 @@
 | Screenshot | [DevSniff in use](screenshot.png) |
 | Category | Developer Tools |
 | Language | English |
-| Homepage | https://github.com/LekcRg/devSniff |
-| Support URL | https://github.com/LekcRg/devSniff/issues |
-| Privacy policy URL | https://github.com/LekcRg/devSniff/blob/main/PRIVACY.md |
+| Homepage | https://devsniff.webeefy.com/ |
+| Support URL | Leave blank while the repository is private. |
+| Privacy policy URL | https://devsniff.webeefy.com/privacy/ |
 
-The privacy policy URL becomes available once `PRIVACY.md` is on the public `main` branch.
+Enable the built-in Support hub under **Account → Item support → Visibility** in the Chrome Web Store Developer Dashboard. Once the repository is public, you can use [GitHub Issues](https://github.com/Webeefy/devSniff/issues) as the Support URL. [Chrome Web Store support settings](https://developer.chrome.com/docs/webstore/support-users/)
+
+The [privacy deployment workflow](../../.github/workflows/deploy-privacy.yml) publishes to the `devsniff` Cloudflare Pages project when `PRIVACY.md` changes on an allowed branch. Set the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets in GitHub Actions before the first automated deployment.
 
 ## Short description
 

@@ -5,7 +5,7 @@ export const createManifest = (firefox: boolean) => defineManifest({
   manifest_version: 3,
   name: "DevSniff",
   description: "Identify frameworks, CMSs, libraries, analytics tags, and hosting technologies on the page you’re viewing.",
-  homepage_url: "https://github.com/LekcRg/devSniff",
+  homepage_url: "https://devsniff.webeefy.com/",
   version: pkg.version,
   icons: {
     48: "public/logo.png",
