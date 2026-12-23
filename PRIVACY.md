@@ -14,4 +14,6 @@ DevSniff keeps server and hosting results and React version lookups in browser s
 
 DevSniff has no developer-operated server, telemetry, or advertising. It does not send detection results, browsing history, page content, response headers, or the reported connection IP to the developer or to external lookup services. DevSniff does not sell user data or use it for advertising or credit decisions. Its use of information received from Chrome APIs complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.
 
-For privacy questions, email [DevSniff@webeefy.com](mailto:DevSniff@webeefy.com).
+## Privacy contact
+
+For questions about this policy, email [DevSniff@webeefy.com](mailto:DevSniff@webeefy.com).

@@ -15,7 +15,7 @@
 
 Enable the built-in Support hub under **Account → Item support → Visibility** in the Chrome Web Store Developer Dashboard. Once the repository is public, you can use [GitHub Issues](https://github.com/Webeefy/devSniff/issues) as the Support URL. [Chrome Web Store support settings](https://developer.chrome.com/docs/webstore/support-users/)
 
-The [privacy deployment workflow](../../.github/workflows/deploy-privacy.yml) publishes to the `devsniff` Cloudflare Pages project when `PRIVACY.md` changes on an allowed branch. Set the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets in GitHub Actions before the first automated deployment.
+The [privacy deployment workflow](../../.github/workflows/deploy-privacy.yml) publishes to Cloudflare Pages when `PRIVACY.md` changes on an allowed branch. Before the first automated deployment, set the `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_PROJECT_NAME` repository secrets in GitHub Actions. Use the exact Pages project name shown under Workers & Pages for `CLOUDFLARE_PROJECT_NAME`.
 
 ## Short description
 
