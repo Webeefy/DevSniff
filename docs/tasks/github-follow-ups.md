@@ -1,0 +1,15 @@
+# GitHub follow-ups
+
+## Release workflow
+
+- [ ] Add `docs/RELEASING.md`. Explain how to prepare a version bump, run the workflow, review both ZIPs, edit the release notes, and publish the draft. Include a release notes example covering new detectors, detection fixes, and user-facing changes.
+- [ ] Add a GitHub Actions workflow that runs only on manual dispatch and rejects runs outside `main`. Read the version from `package.json` and use `v<version>` as the release tag. Stop if that tag or a release for that version already exists.
+- [ ] Build the Chromium and Firefox ZIPs using the existing npm scripts. After both builds succeed, create a draft GitHub Release targeting the commit that was built and attach both ZIPs. Publication happens manually after review.
+
+## Social preview
+
+- [ ] Create and upload a GitHub social preview using the DevSniff logo, the popup screenshot, and the tagline “See what a website is built with”. Check that the project name and the popup are legible at link preview size.
+
+## Backlog
+
+- [ ] Add GitHub issue templates for detection bugs and new detector requests. For bugs, ask for a page URL, browser and extension versions, and expected and actual results. For detector requests, ask for the technology and a public example page.
