@@ -15,6 +15,7 @@ const header = `<header class="topbar">
     <nav aria-label="Main navigation">
       <a href="/#detects">What it detects</a>
       <a href="/#stores">Browser stores</a>
+      <a href="/check/">Check a website</a>
       <button class="theme-control" type="button" hidden><span aria-hidden="true"></span></button>
     </nav>
   </div>
@@ -37,6 +38,7 @@ export default defineConfig({
       input: [
         resolve(root, "index.html"),
         resolve(root, "privacy/index.html"),
+        resolve(root, "check/index.html"),
         resolve(root, "404.html"),
       ],
     },
@@ -55,6 +57,10 @@ export default defineConfig({
     },
     async generateBundle() {
       this.emitFile({ type: "asset", fileName: "logo.svg", source: await readFile(logoPath) });
+      this.emitFile({
+        type: "asset", fileName: "_routes.json",
+        source: JSON.stringify({ version: 1, include: ["/api/check"], exclude: [] }),
+      });
     },
     transformIndexHtml: {
       order: "pre",

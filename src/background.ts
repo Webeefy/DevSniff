@@ -1,4 +1,5 @@
 import { detectPage } from "@/content/detectPage";
+import { pageSignatures } from "@/pageSignatures";
 import { readReactVersion } from "@/content/readReactVersion";
 import {
   getCachedReactVersion,
@@ -89,7 +90,7 @@ async function scanToolbar(page: PageIdentity, clearIfEmpty: boolean) {
         world: "MAIN",
         injectImmediately: true,
         func: detectPage,
-        args: [true],
+        args: [pageSignatures, true],
       });
       if (toolbarScans.get(tabId) !== page || !injection?.result ||
         withoutFragment(injection.result.url) !== scanUrl) return;

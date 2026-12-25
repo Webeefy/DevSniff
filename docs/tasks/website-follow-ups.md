@@ -7,8 +7,14 @@
 
 ## Website technology checker
 
-- [ ] Prototype a TypeScript endpoint that accepts a public site URL and detects technologies without launching a browser. Evaluate Cloudflare Workers and its free-tier limits before choosing a host.
-- [ ] Start with response headers, HTML metadata, and script and stylesheet references. Reuse compatible extension matchers and show the evidence for each match. Explain which runtime-only signals the checker cannot see.
-- [ ] Reuse the landing page and Privacy page layout and theme. Design loading, results, empty, and error states.
-- [ ] Set request limits and restrict outbound fetching to public HTTP(S) destinations, including after redirects.
-- [ ] Define how submitted URLs and diagnostics are handled. Document the checker’s actual data practices on the Privacy page before launch.
+- [x] Add a same-origin Cloudflare Pages Function for static website scans. Check the production request and CPU limits after deploying.
+- [x] Share static signatures and server header matchers with the extension. Show the evidence for each match and explain differences from the extension.
+- [x] Reuse the landing page and Privacy page layout and theme. Include loading, results, empty, and error states.
+- [x] Bound requests, check public HTTP(S) URLs at each redirect, and limit traffic per isolate.
+- [x] Document the checker’s data handling on the Privacy page.
+- [ ] Verify request behavior and quota usage on the deployed Cloudflare endpoint.
+
+### Website checker verification
+
+- December 25, 2026, local Pages runtime: `https://example.com/` returned Cloudflare with `CF-Ray` as evidence. The checker reported a timeout for `https://www.gov.uk/` during the local run.
+- December 25, 2026, local response fixtures: the final page returned Angular, Astro, Next.js, Nuxt, WordPress, Bootstrap, htmx, Express, and nginx together. A similar-looking unrelated script and generator produced no matches. A challenge page, a redirect to a private address, and oversized input returned their respective errors.

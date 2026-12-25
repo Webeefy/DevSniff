@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check a public website for frameworks, CMSs, libraries, and hosting from its HTML and response headers.">
+  <title>Website technology checker — DevSniff</title>
+  <!-- site:head -->
+  <script type="module" src="/check/main.ts"></script>
+</head>
+<body>
+  <!-- site:header -->
+  <main class="wrap checker">
+    <h1>Check a website</h1>
+    <p class="checker-intro">Find technologies in a public page’s HTML and response headers.</p>
+
+    <form class="checker-form" method="post">
+      <label for="website-url">Website URL</label>
+      <div class="checker-controls">
+        <input id="website-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false"
+          required maxlength="2048" placeholder="example.com" aria-describedby="checker-privacy">
+        <button type="submit" disabled>Check website</button>
+      </div>
+      <p class="checker-hint" id="checker-privacy">The URL is sent to DevSniff’s server. <a href="/privacy/#website-checker">Privacy policy</a></p>
+    </form>
+    <noscript><p>Enable JavaScript in your browser to use this form.</p></noscript>
+
+    <p class="checker-status" id="checker-status" role="status"></p>
+    <section class="checker-results" aria-labelledby="checker-results-heading" hidden>
+      <h2 id="checker-results-heading">Results</h2>
+      <p class="checker-url"></p>
+      <ul class="checker-matches"></ul>
+    </section>
+
+    <section class="checker-comparison" aria-labelledby="checker-comparison-heading">
+      <h2 id="checker-comparison-heading">How does this compare to the extension?</h2>
+      <p>The web checker reads the HTML and headers returned to its server. It can check a public URL without installing anything and may find server headers that the extension missed before it started watching the tab. A site may also send different content to the checker than it sends your browser.</p>
+      <p>The extension inspects the page after its scripts run. It can pick up frameworks that appear after a single-page app starts, tags loaded after consent, and version details exposed at runtime. The web checker can miss those signals, and some sites block automated requests.</p>
+      <a class="store-jump" href="/#stores">Get the browser extension <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+  <!-- site:footer -->
+</body>
+</html>

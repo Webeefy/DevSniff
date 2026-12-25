@@ -1,3 +1,4 @@
+import type { PageSignatures } from "@/pageSignatures";
 import type { DevStack, StackItem } from "@/types/types";
 
 interface VueApp {
@@ -60,7 +61,7 @@ export interface PageDetection {
 }
 
 // Chrome serializes the function for injection, so its runtime helpers must be local.
-export function detectPage(toolbarOnly = false): PageDetection {
+export function detectPage(signatures: PageSignatures, toolbarOnly = false): PageDetection {
   const url = window.location.href;
   const page = window as PageWindow;
   const stack: DevStack = {
@@ -76,7 +77,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
     if (
       typeof version === "string" &&
       version.length <= 64 &&
-      /^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(version)
+      new RegExp(signatures.version).test(version)
     ) {
       return { version };
     }
@@ -102,17 +103,17 @@ export function detectPage(toolbarOnly = false): PageDetection {
 
   function detectSitePlatforms(generators: string[]): void {
     for (const generator of generators) {
-      stack.wix ||= /^Wix(?:\.com)?(?: Website Builder)?$/i.test(generator);
-      stack.squarespace ||= /^Squarespace$/i.test(generator);
-      stack.tilda ||= /^Tilda(?: Publishing)?$/i.test(generator);
+      stack.wix ||= new RegExp(signatures.generator.wix, "i").test(generator);
+      stack.squarespace ||= new RegExp(signatures.generator.squarespace, "i").test(generator);
+      stack.tilda ||= new RegExp(signatures.generator.tilda, "i").test(generator);
 
-      const joomla = /^Joomla!?(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?(?:\s+-\s+Open Source Content Management(?: System)?)?$/i.exec(generator);
+      const joomla = new RegExp(signatures.generator.joomla, "i").exec(generator);
       if (joomla && typeof stack.joomla !== "object") stack.joomla = versioned(joomla[1]);
 
-      const drupal = /^Drupal(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?(?:\s+\(https?:\/\/(?:www\.)?drupal\.org\/?\))?$/i.exec(generator);
+      const drupal = new RegExp(signatures.generator.drupal, "i").exec(generator);
       if (drupal && typeof stack.drupal !== "object") stack.drupal = versioned(drupal[1]);
 
-      const ghost = /^Ghost(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?$/i.exec(generator);
+      const ghost = new RegExp(signatures.generator.ghost, "i").exec(generator);
       if (ghost && typeof stack.ghost !== "object") {
         const version = ghost[1];
         stack.ghost = /^\d+\.\d+$/.test(version ?? "") && version.length <= 64
@@ -236,17 +237,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
         const asset = httpAsset(link.href);
         if (!asset) continue;
 
-        const { hostname, pathname } = asset;
-        const pattern = hostname === "cdn.jsdelivr.net"
-          ? /^\/npm\/bootstrap(?:@([^/]+))?\/dist\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
-          : hostname === "unpkg.com"
-            ? /^\/bootstrap(?:@([^/]+))?\/dist\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
-            : hostname === "cdnjs.cloudflare.com"
-              ? /^\/ajax\/libs\/twitter-bootstrap\/([^/]+)\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
-              : /^(?:maxcdn|stackpath)\.bootstrapcdn\.com$/.test(hostname)
-                ? /^\/bootstrap\/([^/]+)\/css\/bootstrap(?:\.min)?\.css$/
-                : undefined;
-        const match = pattern?.exec(pathname);
+        const pattern = (signatures.bootstrap as Record<string, string>)[asset.hostname];
+        const match = Object.hasOwn(signatures.bootstrap, asset.hostname) ? new RegExp(pattern).exec(asset.pathname) : null;
         if (match) stack.bootstrap = versioned(match[1]);
         if (typeof stack.bootstrap === "object") break;
       }
@@ -257,13 +249,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
         const asset = httpAsset(script.src);
         if (!asset) continue;
 
-        const { hostname, pathname } = asset;
-        const pattern = hostname === "cdn.jsdelivr.net" || hostname === "unpkg.com"
-          ? /^\/(?:npm\/)?htmx\.org(?:@([^/]+))?(?:\/dist\/htmx(?:\.esm)?(?:\.min)?\.js|\/?)$/
-          : hostname === "cdnjs.cloudflare.com"
-            ? /^\/ajax\/libs\/htmx\/([^/]+)\/htmx(?:\.min)?\.js$/
-            : undefined;
-        const match = pattern?.exec(pathname);
+        const pattern = (signatures.htmx as Record<string, string>)[asset.hostname];
+        const match = Object.hasOwn(signatures.htmx, asset.hostname) ? new RegExp(pattern).exec(asset.pathname) : null;
         if (match) stack.htmx = versioned(match[1]);
         if (typeof stack.htmx === "object") break;
       }
@@ -458,7 +445,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
     }
   }
 
-  stack.next = !!document.querySelector('script#__NEXT_DATA__[type="application/json"]');
+  stack.next = !!document.querySelector(signatures.next);
   try {
     stack.next ||= Array.isArray(page.__next_f);
   } catch {
@@ -477,11 +464,11 @@ export function detectPage(toolbarOnly = false): PageDetection {
   }
 
   if (toolbarOnly) {
-    stack.angular = !!document.querySelector("[ng-version]");
+    stack.angular = !!document.querySelector(signatures.angular);
   } else {
-    for (const host of Array.from(document.querySelectorAll("[ng-version]"))) {
+    for (const host of Array.from(document.querySelectorAll(signatures.angular))) {
       const version = host.getAttribute("ng-version");
-      stack.angular = version === "0.0.0-PLACEHOLDER" ? true : versioned(version);
+      stack.angular = version === signatures.angularPlaceholder ? true : versioned(version);
       if (typeof stack.angular === "object") break;
     }
 
@@ -552,7 +539,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
     if (mountedReact && stack.angular && typeof stack.vue === "object" && typeof stack.nuxt === "object") break;
   }
 
-  if (!toolbarOnly && !stack.nuxt && document.querySelector("script[data-nuxt-data], script#__NUXT_DATA__")) {
+  if (!toolbarOnly && !stack.nuxt && document.querySelector(`${signatures.nuxtData}, ${signatures.nuxtLegacy}`)) {
     stack.nuxt = true;
   }
 
@@ -572,17 +559,17 @@ export function detectPage(toolbarOnly = false): PageDetection {
     );
     for (const content of generators) {
       if (!toolbarOnly && typeof stack.astro !== "object") {
-        const astro = /^Astro(?:\s+v?(\d\S*))?$/i.exec(content);
+        const astro = new RegExp(signatures.generator.astro, "i").exec(content);
         if (astro) stack.astro = versioned(astro[1]);
       }
 
       if (typeof stack.wordpress !== "object") {
-        const wordpress = /^WordPress(?:\s+(\d\S*))?$/i.exec(content);
+        const wordpress = new RegExp(signatures.generator.wordpress, "i").exec(content);
         if (wordpress) {
           const version = wordpress[1];
           // WordPress also publishes versions with two components, such as 6.9.
           stack.wordpress = version && version.length <= 64 &&
-            /^\d+\.\d+(?:\.\d+)?(?:-[\w.-]+)?$/.test(version)
+            new RegExp(signatures.wordpressVersion).test(version)
             ? { version }
             : true;
         }
@@ -627,7 +614,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
   }
 
   if (!toolbarOnly) {
-    stack.astro ||= !!document.querySelector("astro-island[component-url]");
+    stack.astro ||= !!document.querySelector(signatures.astro);
     detectStorefrontsAndPlugins();
     detectFrontendLibraries();
     detectAnalytics();

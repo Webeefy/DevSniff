@@ -76,6 +76,10 @@ npm run build  # Type-check, build dist/, and create a ZIP in release/
 
 After a production build, reload the unpacked extension on the browser’s extensions page before testing. The [design preview](docs/design-preview.html) shows sample popup states. See [AGENTS.md](AGENTS.md) for the project layout and verification checklist.
 
+### Website checker
+
+Run `npm run dev:check` and open `http://localhost:8788/check/` to test the page and the same-origin `POST /api/check` endpoint together. The checker reads the final public page’s HTML and headers. See the [extension coverage](#what-devsniff-detects) for checks that use browser runtime signals.
+
 <details>
 <summary>Manual detection checks</summary>
 

@@ -27,7 +27,7 @@ const hosting = [
   ["netlify", "Netlify", "X-Nf-Request-Id"],
 ] as const;
 
-export function detectServerHosting(headers: chrome.webRequest.HttpHeader[]): ServerHostingItem[] {
+export function detectServerHosting(headers: readonly { name: string; value?: string }[]): ServerHostingItem[] {
   const values = new Map<string, string[]>();
   for (const { name, value } of headers) {
     if (!value?.trim()) continue;

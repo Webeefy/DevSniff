@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { detectPage } from "@/content/detectPage";
+import { pageSignatures } from "@/pageSignatures";
 import { readWordPressVersion } from "@/content/readWordPressVersion";
 import { getCachedReactVersion, withoutFragment, type ReactVersionLookup } from "@/reactVersionCache";
 import { getCachedServerHosting, serverHostingKey, type CachedServerHosting, type ServerHosting } from "@/serverHosting";
@@ -195,6 +196,7 @@ onMounted(async () => {
         world: "MAIN",
         injectImmediately: true,
         func: detectPage,
+        args: [pageSignatures],
       });
 
       if (pageChanged) return;
