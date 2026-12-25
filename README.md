@@ -88,6 +88,7 @@ Run `npm run dev:check` and open `http://localhost:8788/check/` to test the page
 | Angular app with an `ng-version` host attribute | Angular with the version from the attribute |
 | Angular Material app or an Angular app with a PrimeNG button | Angular |
 | Static page without Angular | No Angular result |
+| VitePress bootstrap in a page without a mounted Vue app | Vue with **Version unknown** |
 | Astro page with generator metadata | Astro with an exact version |
 | Astro page with interactive islands, no generator metadata, and a preloaded React module | Astro with **Version unknown** and React with the version from the module |
 | Next.js app | React and Next.js, with their versions when available. No Astro result. |

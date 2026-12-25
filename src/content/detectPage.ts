@@ -172,7 +172,7 @@ export function detectPage(signatures: PageSignatures, toolbarOnly = false): Pag
   }
 
   function isJavaScript(script: HTMLScriptElement): boolean {
-    return !script.type || script.type === "module" || /^(?:application|text)\/javascript$/.test(script.type);
+    return !script.type || new RegExp(signatures.javaScriptMime).test(script.type);
   }
 
   function detectFrontendLibraries(): void {
@@ -541,6 +541,16 @@ export function detectPage(signatures: PageSignatures, toolbarOnly = false): Pag
 
   if (!toolbarOnly && !stack.nuxt && document.querySelector(`${signatures.nuxtData}, ${signatures.nuxtLegacy}`)) {
     stack.nuxt = true;
+  }
+
+  if (!stack.vue && !(toolbarOnly && stack.angular)) {
+    const hashMap = new RegExp(signatures.vitePressHashMap);
+    const siteData = new RegExp(signatures.vitePressSiteData);
+    stack.vue = Array.from(document.querySelectorAll<HTMLScriptElement>(signatures.inlineJavaScript)).some((script) => {
+      if (!isJavaScript(script)) return false;
+      const source = script.textContent ?? "";
+      return hashMap.test(source) && siteData.test(source);
+    });
   }
 
   if (mountedReact || stack.next) stack.react = true;

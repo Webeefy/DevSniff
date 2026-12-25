@@ -5,6 +5,10 @@ export const pageSignatures = {
   astro: "astro-island[component-url]",
   angular: "[ng-version]",
   angularPlaceholder: "0.0.0-PLACEHOLDER",
+  inlineJavaScript: 'script:not([src])',
+  javaScriptMime: /^(?:module|(?:application|text)\/javascript)$/.source,
+  vitePressHashMap: /^\s*window\.__VP_HASH_MAP__\s*=\s*JSON\.parse\(\s*["']\{/.source,
+  vitePressSiteData: /\)\s*;\s*window\.__VP_SITE_DATA__\s*=\s*JSON\.parse\(\s*["']\{/.source,
   generator: {
     astro: /^Astro(?:\s+v?(\d\S*))?$/i.source,
     wordpress: /^WordPress(?:\s+(\d\S*))?$/i.source,

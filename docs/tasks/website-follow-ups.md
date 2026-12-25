@@ -18,3 +18,4 @@
 
 - December 25, 2026, local Pages runtime: `https://example.com/` returned Cloudflare with `CF-Ray` as evidence. The checker reported a timeout for `https://www.gov.uk/` during the local run.
 - December 25, 2026, local response fixtures: the final page returned Angular, Astro, Next.js, Nuxt, WordPress, Bootstrap, htmx, Express, and nginx together. A similar-looking unrelated script and generator produced no matches. A challenge page, a redirect to a private address, and oversized input returned their respective errors.
+- December 25, 2026, local replay of the Vue.js homepage HTML: detected Vue from the VitePress bootstrap without running page scripts. Marker names in ordinary text, a JSON script, and separate JavaScript tags produced no Vue match.

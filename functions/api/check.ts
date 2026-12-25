@@ -20,7 +20,10 @@ interface HtmlElement {
 }
 
 declare class HTMLRewriter {
-  on(selector: string, handler: { element(element: HtmlElement): void }): this;
+  on(selector: string, handler: {
+    element(element: HtmlElement): void;
+    text?(chunk: { text: string; lastInTextNode: boolean }): void;
+  }): this;
   transform(response: Response): Response;
 }
 
@@ -136,7 +139,28 @@ async function detectHtml(response: Response, url: URL, signal: AbortSignal): Pr
   let hasBase = false;
   const assets: Array<{ kind: "bootstrap" | "htmx"; value: string }> = [];
 
+  const vitePressHashMap = new RegExp(pageSignatures.vitePressHashMap);
+  const vitePressSiteData = new RegExp(pageSignatures.vitePressSiteData);
+  const javaScriptMime = new RegExp(pageSignatures.javaScriptMime);
+  let inlineSource: string | undefined;
+
   const rewriter = new HTMLRewriter()
+    .on(pageSignatures.inlineJavaScript, {
+      element(element) {
+        const type = element.getAttribute("type");
+        inlineSource = !matches.has("vue") && (!type || javaScriptMime.test(type)) ? "" : undefined;
+      },
+      text(chunk) {
+        if (inlineSource === undefined) return;
+        inlineSource += chunk.text;
+        if (!chunk.lastInTextNode) return;
+
+        if (vitePressHashMap.test(inlineSource) && vitePressSiteData.test(inlineSource)) {
+          add("vue", "Vue", "VitePress bootstrap");
+        }
+        inlineSource = undefined;
+      },
+    })
     .on(pageSignatures.next, { element: () => add("next", "Next.js", "Next.js data script") })
     .on(pageSignatures.nuxtData, { element: () => add("nuxt", "Nuxt", "Nuxt data script") })
     .on(pageSignatures.nuxtLegacy, { element: () => add("nuxt", "Nuxt", "Nuxt data script") })
