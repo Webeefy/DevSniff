@@ -1,77 +1,48 @@
 (() => {
-  type ThemePreference = "system" | "light" | "dark";
-
   const storageKey = "devsniff-theme";
-  let preference: ThemePreference = "system";
+  const root = document.documentElement;
 
   try {
     const saved = localStorage.getItem(storageKey);
-    if (saved === "light" || saved === "dark") preference = saved;
+    if (saved === "light" || saved === "dark") root.dataset.theme = saved;
   } catch {
-    // The preference still works for the current page when storage is disabled.
+    // Use the system theme when storage is disabled.
   }
-
-  function applyTheme() {
-    if (preference === "system") {
-      delete document.documentElement.dataset.theme;
-    } else {
-      document.documentElement.dataset.theme = preference;
-    }
-  }
-
-  applyTheme();
 
   document.addEventListener("DOMContentLoaded", () => {
-    const control = document.querySelector<HTMLDetailsElement>(".theme-control");
-    const trigger = control?.querySelector("summary");
-    const icon = trigger?.querySelector("span");
-    if (!control || !trigger || !icon) return;
+    const button = document.querySelector<HTMLButtonElement>(".theme-control");
+    const icon = button?.querySelector("span");
+    if (!button || !icon) return;
 
-    const options = control.querySelectorAll<HTMLButtonElement>("button[value]");
+    const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 
-    function updateControl() {
-      trigger?.setAttribute("aria-label", `Theme: ${preference}`);
-      for (const option of options) {
-        const selected = option.value === preference;
-        option.setAttribute("aria-pressed", String(selected));
-        if (selected && icon) icon.textContent = option.querySelector("span")?.textContent ?? "";
-      }
+    function nextTheme() {
+      const current = root.dataset.theme ?? (systemTheme.matches ? "dark" : "light");
+      return current === "dark" ? "light" : "dark";
     }
 
-    control.addEventListener("click", (event) => {
-      if (!(event.target instanceof Element)) return;
-      const selected = event.target.closest("button")?.value;
-      if (selected !== "system" && selected !== "light" && selected !== "dark") return;
+    const updateButton = () => {
+      const next = nextTheme();
+      const label = `Switch to ${next} theme`;
+      icon.textContent = next === "dark" ? "☾" : "☼";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+    };
 
-      preference = selected;
-      applyTheme();
-      updateControl();
-      control.open = false;
-      trigger.focus();
+    button.addEventListener("click", () => {
+      const next = nextTheme();
+      root.dataset.theme = next;
+      updateButton();
 
       try {
-        if (preference === "system") {
-          localStorage.removeItem(storageKey);
-        } else {
-          localStorage.setItem(storageKey, preference);
-        }
+        localStorage.setItem(storageKey, next);
       } catch {
-        // Keep the current preference when storage is disabled.
+        // Keep the selected theme for the current page.
       }
     });
 
-    control.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || !control.open) return;
-      event.preventDefault();
-      control.open = false;
-      trigger.focus();
-    });
-
-    document.addEventListener("click", (event) => {
-      if (event.target instanceof Node && !control.contains(event.target)) control.open = false;
-    });
-
-    updateControl();
-    control.hidden = false;
+    systemTheme.addEventListener("change", updateButton);
+    updateButton();
+    button.hidden = false;
   });
 })();

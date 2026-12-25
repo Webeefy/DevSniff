@@ -2,7 +2,7 @@
 
 - [x] Restore the saved landing page draft from the local stash.
 - [x] Keep the dark design and bring the light palette in line with its hierarchy and component styling. Check contrast and mobile layouts in both themes.
-- [x] Follow the system theme by default. Offer System, Light, and Dark, persist the choice across pages, and apply it before first paint. Follow OS changes while System is selected.
+- [x] Follow the system theme until the first manual choice. Toggle between light and dark with one button, persist the choice across pages, and apply it before first paint.
 - [x] Update the popup preview to match the README and store example. Include Angular and jQuery versions, Express and nginx with their source headers, and the connection IP.
 - [x] Replace the landing page’s source-install instructions with store availability. Prefer Chrome Web Store in desktop Chromium browsers and Firefox Add-ons in desktop Firefox. Keep both stores available through a manual choice. Show a pending state while each listing is unavailable. Keep store URLs and browser selection together so Edge can be added later.
 - [x] Give `/privacy/` the site’s shared header, footer, typography, and theme controls. Render the existing policy from `PRIVACY.md` at the current URL. Reuse the layout for the future checker.

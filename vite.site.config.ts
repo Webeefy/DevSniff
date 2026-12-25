@@ -15,14 +15,7 @@ const header = `<header class="topbar">
     <nav aria-label="Main navigation">
       <a href="/#detects">What it detects</a>
       <a href="/#stores">Browser stores</a>
-      <details class="theme-control" hidden>
-        <summary aria-label="Theme" title="Change theme"><span aria-hidden="true">◐</span></summary>
-        <div class="theme-options" role="group" aria-label="Theme">
-          <button type="button" value="system" aria-pressed="true"><span aria-hidden="true">◐</span> System</button>
-          <button type="button" value="light" aria-pressed="false"><span aria-hidden="true">☼</span> Light</button>
-          <button type="button" value="dark" aria-pressed="false"><span aria-hidden="true">☾</span> Dark</button>
-        </div>
-      </details>
+      <button class="theme-control" type="button" hidden><span aria-hidden="true"></span></button>
     </nav>
   </div>
 </header>`;
@@ -71,7 +64,7 @@ export default defineConfig({
         }).outputText;
         const head = `<script>${theme}</script>
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
-  <link rel="stylesheet" href="/style.css">`;
+  <link rel="stylesheet" href="/style.scss">`;
         const page = html
           .replace("<!-- site:head -->", () => head)
           .replace("<!-- site:header -->", () => header)
