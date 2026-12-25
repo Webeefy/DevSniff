@@ -2,9 +2,7 @@
 
 DevSniff is a browser extension that identifies frameworks, CMSs, libraries, analytics tags, and server or hosting technologies on the page you’re viewing. Open the popup to see detected technologies, available versions, and the headers used for server and hosting results.
 
-<img src="docs/store-badges/chrome.png" alt="Chrome Web Store" width="158" height="52">
-<img src="docs/store-badges/firefox.png" alt="Firefox Add-ons" width="158" height="52">
-<img src="docs/store-badges/edge.png" alt="Microsoft Edge Add-ons" width="158" height="52">
+<p><img src="docs/store-badges/chrome.png" alt="Chrome Web Store" width="158" height="52"> <img src="docs/store-badges/firefox.png" alt="Firefox Add-ons" width="158" height="52"> <img src="docs/store-badges/edge.png" alt="Microsoft Edge Add-ons" width="158" height="52"></p>
 
 ![DevSniff popup showing Angular and jQuery versions, Express and nginx response headers, and the connection IP](docs/chrome-web-store/screenshot.png)
 
