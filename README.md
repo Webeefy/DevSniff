@@ -2,37 +2,11 @@
 
 DevSniff is a browser extension that identifies frameworks, CMSs, libraries, analytics tags, and server or hosting technologies on the page you’re viewing. Open the popup to see detected technologies, available versions, and the headers used for server and hosting results.
 
+<img src="docs/store-badges/chrome.png" alt="Chrome Web Store" width="158" height="52">
+<img src="docs/store-badges/firefox.png" alt="Firefox Add-ons" width="158" height="52">
+<img src="docs/store-badges/edge.png" alt="Microsoft Edge Add-ons" width="158" height="52">
+
 ![DevSniff popup showing Angular and jQuery versions, Express and nginx response headers, and the connection IP](docs/chrome-web-store/screenshot.png)
-
-## Install from a browser store
-
-DevSniff is distributed through the Chrome Web Store, Firefox Add-ons, and Microsoft Edge Add-ons. Visit the [DevSniff website](https://devsniff.webeefy.com/#stores) for the install link and availability for your browser.
-
-## Install from source
-
-The default build targets Chromium-based browsers with extension APIs equivalent to Chromium 106 or later. Use Node.js 24 to install dependencies and build DevSniff.
-
-```bash
-git clone https://github.com/Webeefy/devSniff.git
-cd devSniff
-npm ci
-npm run build
-```
-
-1. Open `chrome://extensions/` in Chrome, `brave://extensions/` in Brave, or `edge://extensions/` in Edge.
-2. Enable **Developer mode** and choose **Load unpacked**.
-3. Select the `dist/` directory.
-4. Open a website and click **DevSniff** in the toolbar. Pin it from the extensions menu if you want its icon to stay visible.
-
-### Firefox
-
-Use Firefox 153 or later. From the repository root run `npm run build:firefox` to build `dist-firefox/` and create `release/firefox-devsniff-<version>.zip`.
-
-1. Open `about:debugging#/runtime/this-firefox` in Firefox.
-2. Choose **Load Temporary Add-on…** and select `dist-firefox/manifest.json` or the Firefox ZIP from `release/`.
-3. Open a website and click **DevSniff** in the toolbar.
-
-The temporary add-on is removed when Firefox restarts.
 
 ## What DevSniff detects
 
@@ -105,6 +79,32 @@ After a production build, reload the unpacked extension on the browser’s exten
 Check the toolbar on Angular, Vue, React, and WordPress pages and on a page where none of them is present. If WordPress and one of these frameworks coexist, the popup should show both and the toolbar should use the framework icon. To verify the React version cache, reopen the popup after the lookup finishes, then reload or navigate to trigger a fresh lookup.
 
 </details>
+
+## Install from source
+
+The default build targets Chromium-based browsers with extension APIs equivalent to Chromium 106 or later. Use Node.js 24 to install dependencies and build DevSniff.
+
+```bash
+git clone https://github.com/Webeefy/devSniff.git
+cd devSniff
+npm ci
+npm run build
+```
+
+1. Open `chrome://extensions/` in Chrome, `brave://extensions/` in Brave, or `edge://extensions/` in Edge.
+2. Enable **Developer mode** and choose **Load unpacked**.
+3. Select the `dist/` directory.
+4. Open a website and click **DevSniff** in the toolbar. Pin it from the extensions menu if you want its icon to stay visible.
+
+### Firefox
+
+Use Firefox 153 or later. From the repository root run `npm run build:firefox` to build `dist-firefox/` and create `release/firefox-devsniff-<version>.zip`.
+
+1. Open `about:debugging#/runtime/this-firefox` in Firefox.
+2. Choose **Load Temporary Add-on…** and select `dist-firefox/manifest.json` or the Firefox ZIP from `release/`.
+3. Open a website and click **DevSniff** in the toolbar.
+
+The temporary add-on is removed when Firefox restarts.
 
 ## License
 
