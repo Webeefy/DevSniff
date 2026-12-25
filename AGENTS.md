@@ -8,6 +8,7 @@
 
 ## Entrypoints & Structure
 
+- **Website:** `site/index.html` and `site/privacy/index.html`, with shared layout and static output from `vite.site.config.ts`. Privacy policy content comes from `PRIVACY.md`.
 - **Popup UI:** `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`
 - **Popup design preview:** `docs/design-preview.html` is a standalone reference with sample states. Update it alongside visible popup changes.
 - **Page detector:** `src/content/detectPage.ts` (executes in the active tab's MAIN world)
@@ -38,7 +39,8 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 
 ## Build Artifacts
 
-- Dev: `npm run dev` → Vite dev server
+- Dev: `npm run dev` → extension Vite dev server
+- Website: `npm run dev:site` → site preview, `npm run build:site` → `dist-site/`
 - Chromium production: `npm run build` → `dist/` and `release/crx-{name}-{version}.zip`
 - Firefox production: `npm run build:firefox` → `dist-firefox/` and `release/firefox-{name}-{version}.zip`
 

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DevSniff shows the frameworks, versions, analytics tags, and server headers behind the page you’re viewing.">
+  <title>DevSniff — See what websites run on</title>
+  <!-- site:head -->
+  <script type="module" src="/landing.ts"></script>
+</head>
+<body>
+  <!-- site:header -->
+  <main>
+    <section class="wrap hero" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="eyebrow">Open-source browser extension</p>
+        <h1 id="headline">See what websites run on.</h1>
+        <p>Inspect frameworks, versions, analytics tags, and server headers in one popup.</p>
+        <div class="actions">
+          <div class="featured-stores" data-featured-stores hidden></div>
+          <a class="store-jump" href="#stores"><span>All browser stores</span><span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+
+      <figure class="demo" data-tilt>
+        <div class="popup">
+          <div class="popup-bar"><img src="/logo.svg" alt="" width="20" height="20"><strong>DevSniff</strong></div>
+          <div class="popup-body">
+            <p class="demo-host">localhost</p>
+            <p class="demo-url">http://localhost:50834/demo</p>
+            <h2>Frameworks</h2>
+            <dl>
+              <div><dt>Angular</dt><dd>v21.0.0</dd></div>
+            </dl>
+            <h2>Libraries</h2>
+            <dl>
+              <div><dt>jQuery</dt><dd>v3.7.1</dd></div>
+            </dl>
+            <h2>Server &amp; Hosting</h2>
+            <dl>
+              <div><dt>Express</dt><dd class="source">X-Powered-By</dd></div>
+              <div><dt>nginx</dt><dd class="source">Server</dd></div>
+              <div><dt>Connection IP</dt><dd>127.0.0.1</dd></div>
+            </dl>
+          </div>
+        </div>
+        <figcaption>Example scan</figcaption>
+      </figure>
+    </section>
+
+    <section class="coverage" id="detects" aria-labelledby="coverage-title">
+      <div class="wrap coverage-layout">
+        <div>
+          <h2 id="coverage-title">What it detects</h2>
+          <p class="section-copy">See multiple technologies on the same page, with exact versions when DevSniff can identify them.</p>
+        </div>
+        <dl class="stack">
+          <div><dt>Frameworks</dt><dd>Vue, Nuxt, React, Next.js, Angular, AngularJS, Astro, SvelteKit</dd></div>
+          <div><dt>Libraries</dt><dd>jQuery, Bootstrap, Alpine.js, htmx, GSAP</dd></div>
+          <div><dt>CMSs</dt><dd>WordPress, Joomla, Drupal, 1C-Bitrix, Ghost</dd></div>
+          <div><dt>E-commerce</dt><dd>Shopify, WooCommerce</dd></div>
+          <div><dt>Page builders</dt><dd>Elementor, Wix, Squarespace, Tilda, Webflow</dd></div>
+          <div><dt>Server &amp; Hosting</dt><dd>Express, PHP, nginx, Apache, Cloudflare, Vercel, Netlify</dd></div>
+          <div><dt>Analytics</dt><dd>Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="stores" id="stores" aria-labelledby="stores-title">
+      <div class="wrap stores-layout">
+        <h2 id="stores-title">Browser stores</h2>
+        <ul class="store-list">
+          <li data-store="chrome">
+            <div class="store-badge" aria-disabled="true">
+              <img src="/assets/chrome.svg" alt="" width="34" height="34">
+              <span class="store-copy">
+                <span class="store-name">Chrome Web Store</span>
+                <span class="store-status">Coming soon</span>
+              </span>
+            </div>
+          </li>
+          <li data-store="firefox">
+            <div class="store-badge" aria-disabled="true">
+              <img src="/assets/firefox.svg" alt="" width="34" height="34">
+              <span class="store-copy">
+                <span class="store-name">Firefox Add-ons</span>
+                <span class="store-status">Coming soon</span>
+              </span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <!-- site:footer -->
+</body>
+</html>
