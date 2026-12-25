@@ -7,6 +7,7 @@
 | Extension package | `release/crx-devsniff-1.0.0.zip` |
 | Store icon | [logo-128.png](../../public/logo-128.png) |
 | Screenshot | [DevSniff in use](screenshot.png) |
+| Small promo tile | [DevSniff promo tile](small-promo-tile.png) |
 | Category | Developer Tools |
 | Language | English |
 | Homepage | https://devsniff.webeefy.com/ |
@@ -49,5 +50,5 @@ Identify and display the technologies used by the current web page, including it
 ## Privacy practices
 
 - **Remote code** — Select **No, I am not using remote code**. All executed detection code is bundled. React assets and WordPress feeds are read as data for version checks.
-- **Data usage** — Disclose **Web history** and **Website content**. DevSniff reads the URL and technology-related page and response data locally, including response headers and the connection IP. It has no off-device upload, telemetry, or external lookup for those results.
+- **Data usage** — Select **Web history** for page URLs, **Website content** for technology signals in the page, and **User activity** for monitoring top-level document responses. DevSniff processes these signals locally and displays the browser-reported connection IP for the site's connection. It has no off-device upload, telemetry, or external lookup for those results.
 - **Limited Use certification** — Data is used only for the disclosed detection feature. DevSniff does not sell or transfer user data for unrelated purposes or use it for lending decisions.

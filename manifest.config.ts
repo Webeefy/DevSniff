@@ -22,7 +22,7 @@ export const createManifest = (firefox: boolean) => defineManifest({
     background: { scripts: ["src/background.ts"] },
     browser_specific_settings: {
       gecko: {
-        id: "devsniff@lekcrg.github.io",
+        id: "devsniff@webeefy.com",
         strict_min_version: "153.0",
         data_collection_permissions: { required: ["none"] },
       },
