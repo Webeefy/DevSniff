@@ -2,13 +2,12 @@
 
 ## Microsoft Edge Add-ons
 
-- [ ] After approval, add and verify the direct Edge Add-ons listing URL.
-- [ ] Recognize Edge before Chrome and show Edge Add-ons as the primary action in Edge. Keep the manual store choice available and verify the fallback for other browsers.
+- [x] Feature the Microsoft Edge Add-ons Coming soon card in desktop Edge. Check for Edge before the generic Chromium match and keep all stores in the list. Verified selection with simulated browser signals.
+- [ ] Wait for Microsoft Edge Add-ons review. The submission is in review.
+- [ ] Add the direct Microsoft Edge Add-ons listing URL once it is live and verify it in desktop Edge.
 
 ## Website technology checker
 
-- [ ] Prototype a TypeScript endpoint that accepts a public site URL and detects technologies without launching a browser. Evaluate Cloudflare Workers and its free-tier limits before choosing a host.
-- [ ] Start with response headers, HTML metadata, and script and stylesheet references. Reuse compatible extension matchers and show the evidence for each match. Explain which runtime-only signals the checker cannot see.
-- [ ] Reuse the landing page and Privacy page layout and theme. Design loading, results, empty, and error states.
-- [ ] Set request limits and restrict outbound fetching to public HTTP(S) destinations, including after redirects.
-- [ ] Define how submitted URLs and diagnostics are handled. Document the checker’s actual data practices on the Privacy page before launch.
+- [x] Build the prototype in `feat/website-technology-checker`. It includes a Cloudflare Pages Function, shared static signatures, evidence for matches, and a checker page using the site layout and theme.
+- [ ] Verify request behavior and quota usage on the deployed Cloudflare endpoint.
+- [ ] Confirm how the deployed checker handles submitted URLs and diagnostics. Verify that the Privacy page describes those practices before launch.

@@ -4,9 +4,13 @@ DevSniff is a browser extension that identifies frameworks, CMSs, libraries, ana
 
 ![DevSniff popup showing Angular and jQuery versions, Express and nginx response headers, and the connection IP](docs/chrome-web-store/screenshot.png)
 
+## Install from a browser store
+
+DevSniff is distributed through the Chrome Web Store, Firefox Add-ons, and Microsoft Edge Add-ons. Visit the [DevSniff website](https://devsniff.webeefy.com/#stores) for the install link and availability for your browser.
+
 ## Install from source
 
-The default build targets Chromium-based browsers with extension APIs equivalent to Chromium 106 or later. Building requires Node.js `^20.19.0` or `>=22.12.0`.
+The default build targets Chromium-based browsers with extension APIs equivalent to Chromium 106 or later. Use Node.js 24 to install dependencies and build DevSniff.
 
 ```bash
 git clone https://github.com/Webeefy/devSniff.git
@@ -15,7 +19,7 @@ npm ci
 npm run build
 ```
 
-1. Open your browser’s extensions page.
+1. Open `chrome://extensions/` in Chrome, `brave://extensions/` in Brave, or `edge://extensions/` in Edge.
 2. Enable **Developer mode** and choose **Load unpacked**.
 3. Select the `dist/` directory.
 4. Open a website and click **DevSniff** in the toolbar. Pin it from the extensions menu if you want its icon to stay visible.
@@ -70,8 +74,10 @@ See the [privacy policy](PRIVACY.md) for how DevSniff handles page data.
 DevSniff uses Manifest V3, Vue 3, TypeScript, Vite, and CRXJS.
 
 ```bash
-npm run dev    # Start the Vite development server with hot reload
-npm run build  # Type-check, build dist/, and create a ZIP in release/
+npm run dev         # Start the extension development server with hot reload
+npm run build       # Type-check, build dist/, and create a ZIP in release/
+npm run dev:site    # Preview the website locally
+npm run build:site  # Build the static website into dist-site/
 ```
 
 After a production build, reload the unpacked extension on the browser’s extensions page before testing. The [design preview](docs/design-preview.html) shows sample popup states. See [AGENTS.md](AGENTS.md) for the project layout and verification checklist.
@@ -97,8 +103,6 @@ After a production build, reload the unpacked extension on the browser’s exten
 | A page changes its URL fragment continuously with `location.replace()` | The popup shows the current URL and completes detection and version lookups |
 
 Check the toolbar on Angular, Vue, React, and WordPress pages and on a page where none of them is present. If WordPress and one of these frameworks coexist, the popup should show both and the toolbar should use the framework icon. To verify the React version cache, reopen the popup after the lookup finishes, then reload or navigate to trigger a fresh lookup.
-
-On November 26, 2026, a spot check of 22 public homepages via HTTPS GET returned 18 successful responses. Twelve exposed a recognized server or hosting header, and none exposed a recognized application framework or runtime header. This was a convenience sample of documentation, developer tools, and general-purpose sites.
 
 </details>
 

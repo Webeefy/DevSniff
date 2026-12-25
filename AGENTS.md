@@ -2,13 +2,13 @@
 
 ## Quick Facts
 
-**Project:** Manifest V3 extension for Chrome, Brave, and Firefox, built with Vue 3, TypeScript, Vite, and CRXJS.
+**Project:** Manifest V3 extension for Chrome, Brave, Edge, and Firefox, built with Vue 3, TypeScript, Vite, and CRXJS.
 
 **Build order matters:** `npm run build` runs `vue-tsc -b && vite build`. TypeScript check must pass first.
 
 ## Entrypoints & Structure
 
-- **Website:** `site/index.html` and `site/privacy/index.html`, with shared layout and static output from `vite.site.config.ts`. Privacy policy content comes from `PRIVACY.md`.
+- **Website:** `site/index.html`, `site/privacy/index.html`, and `site/404.html` use the shared layout from `vite.site.config.ts`. The Privacy page renders `PRIVACY.md`. Store URLs and browser selection live in `site/landing.ts`.
 - **Popup UI:** `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`
 - **Popup design preview:** `docs/design-preview.html` is a standalone reference with sample states. Update it alongside visible popup changes.
 - **Page detector:** `src/content/detectPage.ts` (executes in the active tab's MAIN world)
@@ -44,9 +44,13 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 - Chromium production: `npm run build` → `dist/` and `release/crx-{name}-{version}.zip`
 - Firefox production: `npm run build:firefox` → `dist-firefox/` and `release/firefox-{name}-{version}.zip`
 
-Enable Developer mode and load `dist/` as an unpacked extension at `brave://extensions/` or `chrome://extensions/`.
+Enable Developer mode and load `dist/` as an unpacked extension at `chrome://extensions/`, `brave://extensions/`, or `edge://extensions/`.
 
 In Firefox, open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on**. Select `dist-firefox/manifest.json` or the Firefox ZIP.
+
+## Website deployment
+
+The [website workflow](.github/workflows/deploy-privacy.yml) builds with Node.js 24 and deploys to Cloudflare Pages when a push to `main` changes the site, `PRIVACY.md`, or a build input covered by its path filters. It uses the GitHub Actions repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_PROJECT_NAME`. Use the exact Pages project name from Cloudflare’s Workers & Pages dashboard.
 
 ## Toolbar Icons
 
@@ -55,6 +59,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` and choose **Load Tempo
 
 ## Verification
 
+- Run `npm run build:site` after website changes. Check `/` and `/privacy/`. For store changes, verify the featured store in desktop Chrome, Firefox, and Edge, and check that all store options remain available in the list. On mobile or in an unrecognized browser, verify the website shows all stores.
 - Run `npm run build` after changing detection or popup code. Reload the unpacked extension in Brave after rebuilding.
 - For popup changes, check results, version lookup, scanning, empty results, and restricted pages. Check that long URLs truncate with a full hover title and that long results scroll without hiding the header.
 - For navigation changes, check that frequent fragment updates preserve popup results and that reloads and path or query changes invalidate them.
@@ -81,4 +86,4 @@ Types include Vite, CRXJS, and Chrome APIs (@types/chrome).
 
 1. **TypeScript check blocks build:** If `vue-tsc -b` fails, the entire build fails.
 2. **Browser-restricted pages:** Browsers block script injection on some pages, including their internal pages and the Chrome Web Store.
-3. **No CI, tests, or linting infrastructure.**
+3. **Extension verification is manual.**

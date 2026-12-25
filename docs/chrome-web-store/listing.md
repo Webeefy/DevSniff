@@ -4,7 +4,7 @@
 
 | Field | File or value |
 | --- | --- |
-| Extension package | `release/crx-devsniff-1.0.0.zip` |
+| Extension package | Run `npm run build` and upload `release/crx-devsniff-<version>.zip`. |
 | Store icon | [logo-128.png](../../public/logo-128.png) |
 | Screenshot | [DevSniff in use](screenshot.png) |
 | Small promo tile | [DevSniff promo tile](small-promo-tile.png) |
@@ -16,7 +16,7 @@
 
 Enable the built-in Support hub under **Account → Item support → Visibility** in the Chrome Web Store Developer Dashboard. Once the repository is public, you can use [GitHub Issues](https://github.com/Webeefy/devSniff/issues) as the Support URL. [Chrome Web Store support settings](https://developer.chrome.com/docs/webstore/support-users/)
 
-The [website deployment workflow](../../.github/workflows/deploy-privacy.yml) publishes the landing page and privacy policy to Cloudflare Pages when changes to the site, `PRIVACY.md`, or site build files land in `main`. Before the first automated deployment, set the `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_PROJECT_NAME` repository secrets in GitHub Actions. Use the exact Pages project name shown under Workers & Pages for `CLOUDFLARE_PROJECT_NAME`.
+See [website deployment](../../AGENTS.md#website-deployment) for the workflow that publishes the homepage and privacy policy.
 
 ## Short description
 
@@ -50,5 +50,5 @@ Identify and display the technologies used by the current web page, including it
 ## Privacy practices
 
 - **Remote code** — Select **No, I am not using remote code**. All executed detection code is bundled. React assets and WordPress feeds are read as data for version checks.
-- **Data usage** — Select **Web history** for page URLs, **Website content** for technology signals in the page, and **User activity** for monitoring top-level document responses. DevSniff processes these signals locally and displays the browser-reported connection IP for the site's connection. It has no off-device upload, telemetry, or external lookup for those results.
+- **Data usage** — Review the dashboard definitions for **Web history** (page URLs), **Website content** (technology signals), and **User activity** (top-level navigation and response events). Check how the dashboard classifies the connection IP, which is the browser-reported endpoint for the loaded document and can be a proxy. Detection results stay in the browser. Version checks may request a same-origin React asset or WordPress RSS feed from the site being inspected. [Chrome Web Store user data FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq)
 - **Limited Use certification** — Data is used only for the disclosed detection feature. DevSniff does not sell or transfer user data for unrelated purposes or use it for lending decisions.
