@@ -1,12 +1,18 @@
-name: Deploy privacy policy
+name: Deploy website
 
 on:
   push:
     branches:
       - main
-      - chore/prepare-chrome-web-store-release
     paths:
       - PRIVACY.md
+      - 'site/**'
+      - public/logo.svg
+      - vite.site.config.ts
+      - tsconfig.site.json
+      - tsconfig.json
+      - package.json
+      - package-lock.json
 
 permissions:
   contents: read
