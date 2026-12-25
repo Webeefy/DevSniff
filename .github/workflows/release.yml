@@ -1,0 +1,87 @@
+name: Draft extension release
+
+on:
+  workflow_dispatch:
+  # Temporary trigger for validating the workflow before merging into main.
+  push:
+    branches:
+      - feat/manual-release-workflow
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsniff-release-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.notes.outputs.version }}
+    steps:
+      - name: Require main for manual releases
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: |
+          echo 'Run this workflow from main.' >&2
+          exit 1
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Extract release notes from the changelog
+        id: notes
+        run: |
+          version="$(node scripts/prepare-release.mjs)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build Chromium and Firefox ZIPs
+        env:
+          VERSION: ${{ steps.notes.outputs.version }}
+        run: |
+          npm run build
+          npm run build:firefox
+          test -s "release/crx-devsniff-$VERSION.zip"
+          test -s "release/firefox-devsniff-$VERSION.zip"
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-release
+          path: |
+            release/crx-devsniff-${{ steps.notes.outputs.version }}.zip
+            release/firefox-devsniff-${{ steps.notes.outputs.version }}.zip
+            release/release-notes.md
+          if-no-files-found: error
+          overwrite: true
+
+  draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension-release
+          path: release
+      - name: Create draft release with both ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          tags="$(gh api --paginate "repos/$GH_REPO/tags?per_page=100" --jq '.[].name')"
+          releases="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name')"
+          if grep -Fxq -- "$tag" <<< "$tags" || grep -Fxq -- "$tag" <<< "$releases"; then
+            echo "A tag or release already exists for $tag." >&2
+            exit 1
+          fi
+
+          gh release create "$tag" \
+            "release/crx-devsniff-$VERSION.zip" \
+            "release/firefox-devsniff-$VERSION.zip" \
+            --draft --target "$GITHUB_SHA" --title "DevSniff $VERSION" \
+            --notes-file release/release-notes.md

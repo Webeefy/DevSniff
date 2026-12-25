@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: devsniff-privacy-production
+  group: devsniff-site-production
 
 jobs:
   deploy:

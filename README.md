@@ -54,6 +54,8 @@ npm run build:site  # Build the static website into dist-site/
 
 After a production build, reload the unpacked extension on the browser’s extensions page before testing. The [design preview](docs/design-preview.html) shows sample popup states. See [AGENTS.md](AGENTS.md) for the project layout and verification checklist.
 
+See [Releasing DevSniff](docs/RELEASING.md) for the GitHub release process and [CHANGELOG.md](CHANGELOG.md) for release notes.
+
 <details>
 <summary>Manual detection checks</summary>
 

@@ -48,9 +48,13 @@ Enable Developer mode and load `dist/` as an unpacked extension at `chrome://ext
 
 In Firefox, open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on**. Select `dist-firefox/manifest.json` or the Firefox ZIP.
 
+## Extension releases
+
+Record user-facing changes under `Unreleased` in [CHANGELOG.md](CHANGELOG.md). Follow [Releasing DevSniff](docs/RELEASING.md) to prepare a version, run the draft release workflow from `main`, and publish after review.
+
 ## Website deployment
 
-The [website workflow](.github/workflows/deploy-privacy.yml) builds with Node.js 24 and deploys to Cloudflare Pages when a push to `main` changes the site, `PRIVACY.md`, or a build input covered by its path filters. It uses the GitHub Actions repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_PROJECT_NAME`. Use the exact Pages project name from Cloudflare’s Workers & Pages dashboard.
+The [website workflow](.github/workflows/deploy-site.yml) builds with Node.js 24 and deploys to Cloudflare Pages when a push to `main` changes the site, `PRIVACY.md`, or a build input covered by its path filters. It uses the GitHub Actions repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_PROJECT_NAME`. Use the exact Pages project name from Cloudflare’s Workers & Pages dashboard.
 
 ## Toolbar Icons
 
