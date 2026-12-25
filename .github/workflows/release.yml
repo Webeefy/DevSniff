@@ -2,10 +2,6 @@ name: Draft extension release
 
 on:
   workflow_dispatch:
-  # Temporary trigger for validating the workflow before merging into main.
-  push:
-    branches:
-      - feat/manual-release-workflow
 
 permissions:
   contents: read
