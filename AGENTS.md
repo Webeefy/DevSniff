@@ -2,21 +2,21 @@
 
 ## Quick Facts
 
-**Project:** Manifest V3 extension for Chrome, Brave, Edge, and Firefox, built with Vue 3, TypeScript, Vite, and CRXJS.
+**Project:** Manifest V3 extension for Chrome, Brave, Edge, and Firefox, built with Vue 3, TypeScript, Vite, and WXT.
 
-**Build order matters:** `npm run build` runs `vue-tsc -b && vite build`. TypeScript check must pass first.
+**Build order matters:** `npm run build` runs `vue-tsc -b && wxt zip`. TypeScript check must pass first.
 
 ## Entrypoints & Structure
 
 - **Website:** `site/index.html`, `site/privacy/index.html`, and `site/404.html` use the shared layout from `vite.site.config.ts`. The Privacy page renders `PRIVACY.md`. Store URLs and browser selection live in `site/landing.ts`.
-- **Popup UI:** `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`
+- **Popup UI:** `src/entrypoints/popup/index.html` → `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`
 - **Popup design preview:** `docs/design-preview.html` is a standalone reference with sample states. Update it alongside visible popup changes.
 - **Page detector:** `src/content/detectPage.ts` (executes in the active tab's MAIN world)
 - **Server & Hosting:** `src/serverHosting.ts` matches response headers and reads cached response metadata.
 - **React version fallback:** `src/content/readReactVersion.ts` (executes in the active tab's isolated world)
 - **WordPress version fallback:** `src/content/readWordPressVersion.ts` (executes in the active tab's isolated world)
-- **Background script:** `src/background.ts` (toolbar detection, React version lookups, and main-document response capture). It runs as a service worker in Chromium and an event page in Firefox.
-- **Manifest config:** `manifest.config.ts` (CRXJS generates the final manifest)
+- **Background script:** `src/entrypoints/background.ts` starts `src/background.ts` (toolbar detection, React version lookups, and main-document response capture). It runs as a service worker in Chromium and an event page in Firefox.
+- **Manifest config:** `wxt.config.ts` (WXT generates the final manifest for each browser)
 - **Result types:** `src/types/types.ts`
 
 Path alias: `@/` = `src/` (configured in tsconfig.json)
@@ -39,14 +39,14 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 
 ## Build Artifacts
 
-- Dev: `npm run dev` → extension Vite dev server
+- Dev: `npm run dev` for Chromium and `npm run dev:firefox` for Firefox. See [the README](README.md#development) for choosing Brave or another executable in `.env.local`.
 - Website: `npm run dev:site` → site preview, `npm run build:site` → `dist-site/`
-- Chromium production: `npm run build` → `dist/` and `release/crx-{name}-{version}.zip`
-- Firefox production: `npm run build:firefox` → `dist-firefox/` and `release/firefox-{name}-{version}.zip`
+- Chromium production: `npm run build` → `release/chrome-mv3/` and `release/crx-{name}-{version}.zip`
+- Firefox production: `npm run build:firefox` → `release/firefox-mv3/` and `release/firefox-{name}-{version}.zip`
 
-Enable Developer mode and load `dist/` as an unpacked extension at `chrome://extensions/`, `brave://extensions/`, or `edge://extensions/`.
+Enable Developer mode and load `release/chrome-mv3/` as an unpacked extension at `chrome://extensions/`, `brave://extensions/`, or `edge://extensions/`.
 
-In Firefox, open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on**. Select `dist-firefox/manifest.json` or the Firefox ZIP.
+In Firefox, open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on**. Select `release/firefox-mv3/manifest.json` or the Firefox ZIP.
 
 ## Extension releases
 
@@ -90,7 +90,7 @@ Strict mode enabled:
 - `strictNullChecks: true`
 - `noUnusedLocals: true`
 
-Types include Vite, CRXJS, and Chrome APIs (@types/chrome).
+Types include Vite and Chrome APIs (@types/chrome). Import WXT helpers explicitly.
 
 ## Common Gotchas
 

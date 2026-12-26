@@ -7,7 +7,7 @@ import vueA11y from "eslint-plugin-vuejs-accessibility";
 import globals from "globals";
 
 export default defineConfigWithVueTs(
-  globalIgnores(["dist*/", "release/", ".wrangler/"]),
+  globalIgnores(["dist*/", "release/", ".wrangler/", ".wxt/"]),
   js.configs.recommended,
   vue.configs["flat/recommended"],
   vueTsConfigs.recommended,

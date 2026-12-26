@@ -43,7 +43,7 @@ See the [privacy policy](PRIVACY.md) for how DevSniff handles page data.
 
 ## Development
 
-DevSniff uses Manifest V3, Vue 3, TypeScript, Vite, and CRXJS.
+DevSniff uses Manifest V3, Vue 3, TypeScript, Vite, and WXT.
 
 Use Node.js 24. After cloning, install dependencies and enable the staged checks:
 
@@ -53,8 +53,9 @@ git config core.hooksPath .githooks
 ```
 
 ```bash
-npm run dev         # Start the extension development server with hot reload
-npm run build       # Type-check, build dist/, and create a ZIP in release/
+npm run dev         # Launch Chromium with the dev extension and hot reload
+npm run dev:firefox # Launch Firefox with the MV3 dev extension
+npm run build       # Type-check, build, and package the Chromium extension
 npm run dev:site    # Preview the website locally
 npm run build:site  # Build the static website into dist-site/
 npm run format      # Format files with Oxfmt
@@ -64,6 +65,8 @@ npm run check      # Run formatting and lint checks and all three CI builds
 ```
 
 The pre-commit hook runs check-only commands on staged files. If it reports a problem, fix it and stage the corrected files before committing.
+
+To launch Brave or another browser executable, copy [`.env.example`](.env.example) to `.env.local` and set `DEVSNIFF_CHROMIUM_BINARY` or `DEVSNIFF_FIREFOX_BINARY` to its absolute path. Quote paths containing spaces. For Brave, set `DEVSNIFF_BRAVE_MINIMAL=1` to hide promotional features and disable Leo and Brave VPN in the WXT development profile.
 
 After a production build, reload the unpacked extension on the browser’s extensions page before testing. The [design preview](docs/design-preview.html) shows sample popup states. See [AGENTS.md](AGENTS.md) for the project layout and verification checklist.
 
@@ -106,15 +109,15 @@ npm run build
 
 1. Open `chrome://extensions/` in Chrome, `brave://extensions/` in Brave, or `edge://extensions/` in Edge.
 2. Enable **Developer mode** and choose **Load unpacked**.
-3. Select the `dist/` directory.
+3. Select the `release/chrome-mv3/` directory.
 4. Open a website and click **DevSniff** in the toolbar. Pin it from the extensions menu if you want its icon to stay visible.
 
 ### Firefox
 
-Use Firefox 153 or later. From the repository root run `npm run build:firefox` to build `dist-firefox/` and create `release/firefox-devsniff-<version>.zip`.
+Use Firefox 153 or later. From the repository root run `npm run build:firefox` to build `release/firefox-mv3/` and create `release/firefox-devsniff-<version>.zip`.
 
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
-2. Choose **Load Temporary Add-on…** and select `dist-firefox/manifest.json` or the Firefox ZIP from `release/`.
+2. Choose **Load Temporary Add-on…** and select `release/firefox-mv3/manifest.json` or the Firefox ZIP from `release/`.
 3. Open a website and click **DevSniff** in the toolbar.
 
 The temporary add-on is removed when Firefox restarts.

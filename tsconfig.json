@@ -16,5 +16,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "exclude": ["dist", "dist-firefox", "node_modules"]
+  "exclude": ["dist", "dist-firefox", "dist-site", "release", ".wxt", "node_modules"]
 }
