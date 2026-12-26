@@ -74,6 +74,11 @@ The [website workflow](.github/workflows/deploy-site.yml) builds with Node.js 24
 
 ## Repository Conventions
 
+- Use TypeScript for extension logic, site behavior, and build configuration. Keep existing Node `.mjs` entry points where they fit.
+- Use Vue 3 with `<script setup lang="ts">` for the popup and interactive preview. Use static HTML for public content and simple artwork templates.
+- Use SCSS for first-party stylesheets and Vue style blocks. Prefer CSS custom properties for tokens and component values. Use Sass variables only for build-time needs, such as values in media queries.
+- Use Node.js 24 and `npm ci`. Run `npm run format` to format files and `npm run lint:fix` for linter fixes. Run `npm run check` for the same checks and builds as CI.
+- Enable the tracked pre-commit hook with `git config core.hooksPath .githooks`. It checks staged files with Oxfmt, ESLint, and Stylelint.
 - Write code, comments, documentation, and commits in English.
 - Name new branches `<type>/<short-kebab-case-description>` unless the user specifies a name. Keep commit messages and pull requests free of Codex attribution and session links.
 

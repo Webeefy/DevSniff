@@ -22,6 +22,8 @@ type AppElement = Element & {
   __vue__?: Vue2Instance;
 };
 
+type PageFunction = (...args: never[]) => unknown;
+
 type PageWindow = Window & {
   React?: { version?: unknown };
   next?: { version?: unknown; appDir?: boolean };
@@ -38,7 +40,7 @@ type PageWindow = Window & {
   drupalSettings?: { path?: unknown };
   Drupal?: { attachBehaviors?: unknown; settings?: unknown };
   BX?: { ready?: unknown };
-  bootstrap?: Record<string, Function & { VERSION?: unknown; getInstance?: unknown }>;
+  bootstrap?: Record<string, PageFunction & { VERSION?: unknown; getInstance?: unknown }>;
   Alpine?: { start?: unknown; reactive?: unknown; version?: unknown };
   htmx?: { ajax?: unknown; process?: unknown; version?: unknown };
   gsap?: { to?: unknown; timeline?: unknown; version?: unknown };
@@ -46,8 +48,8 @@ type PageWindow = Window & {
   google_tag_manager?: Record<string, unknown>;
   gtag?: unknown;
   dataLayer?: unknown;
-  ym?: Function & { a?: unknown };
-  fbq?: Function & { queue?: unknown };
+  ym?: PageFunction & { a?: unknown };
+  fbq?: PageFunction & { queue?: unknown };
 };
 
 interface ReactFiber {

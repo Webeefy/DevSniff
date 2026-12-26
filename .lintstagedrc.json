@@ -1,0 +1,5 @@
+{
+  "!(package-lock).{css,html,js,json,jsonc,md,mjs,scss,ts,vue,yaml,yml}": "oxfmt --check",
+  "*.{js,mjs,ts,vue}": "eslint --max-warnings 0",
+  "*.{css,html,scss,vue}": "stylelint --max-warnings 0"
+}

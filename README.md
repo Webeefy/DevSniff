@@ -45,12 +45,25 @@ See the [privacy policy](PRIVACY.md) for how DevSniff handles page data.
 
 DevSniff uses Manifest V3, Vue 3, TypeScript, Vite, and CRXJS.
 
+Use Node.js 24. After cloning, install dependencies and enable the staged checks:
+
+```bash
+npm ci
+git config core.hooksPath .githooks
+```
+
 ```bash
 npm run dev         # Start the extension development server with hot reload
 npm run build       # Type-check, build dist/, and create a ZIP in release/
 npm run dev:site    # Preview the website locally
 npm run build:site  # Build the static website into dist-site/
+npm run format      # Format files with Oxfmt
+npm run lint        # Check scripts, Vue templates, and styles
+npm run lint:fix    # Apply available ESLint and Stylelint fixes
+npm run check      # Run formatting and lint checks and all three CI builds
 ```
+
+The pre-commit hook runs check-only commands on staged files. If it reports a problem, fix it and stage the corrected files before committing.
 
 After a production build, reload the unpacked extension on the browser’s extensions page before testing. The [design preview](docs/design-preview.html) shows sample popup states. See [AGENTS.md](AGENTS.md) for the project layout and verification checklist.
 

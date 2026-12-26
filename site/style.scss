@@ -228,7 +228,7 @@ h1 {
   box-shadow:
     0 1.25rem 2.5rem var(--shadow),
     0 0 0 1px #464449;
-  font: clamp(0.72rem, 2.7vw, 0.9rem)/1.45 var(--mono);
+  font: clamp(0.72rem, 2.7vw, 0.9rem) / 1.45 var(--mono);
 }
 .popup-bar {
   display: flex;
