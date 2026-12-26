@@ -31,6 +31,14 @@ Expose `npm run format`, `npm run format:check`, `npm run lint`, `npm run lint:f
 
 Add the hook alongside the linters. Run Oxfmt in check mode, ESLint for staged scripts and Vue files, and Stylelint for staged styles and Vue style blocks. Use a tracked hook and one-time `core.hooksPath` setup. Use `lint-staged` to run check-only commands from the existing dependencies and leave full builds and type checks to CI. Verify the hook with a partially staged file and a commit containing no matching files.
 
+## Dependency updates and extension tooling
+
+`npm outdated` found updates within our current ranges for Vite, Vue, the Vue plugin, `vue-tsc`, Sass Embedded, and the Chrome and Node types. TypeScript and Sass Embedded also have newer major versions. Keep those separate from the routine updates so any regressions are easier to trace.
+
+The audit dry run proposes updating `immutable` from 5.1.5 to 5.2.1 within Sass Embedded's existing range. The HTML parser dependencies need separate attention. CRXJS brings in `css-what` and `domutils` through `node-html-parser` and `css-select`. The Stylelint setup also reaches `domutils` independently through `postcss-html` and `htmlparser2`. The registry still lists CRXJS 3.0.0 as current. npm's proposed major change for that chain is a downgrade to CRXJS 2.3.0, which we would evaluate as a separate compatibility change. Replacing CRXJS would still leave the Stylelint chain to review. [CRXJS versions](https://www.npmjs.com/package/@crxjs/vite-plugin?activeTab=versions)
+
+WXT is the candidate if we want a better development workflow. It supports Vue, can launch a browser with the extension loaded, and handles browser-specific builds and ZIPs. DevSniff currently has two extension entry points, the popup and background, so the build migration is small in scope. The behavior to verify is more substantial: Firefox MV3 and the existing Gecko ID, permissions and minimum versions, startup event listeners, serialized functions passed to `executeScript()`, and release artifact names. Compare the audit of a WXT prototype as well. A switch is worth considering if automatic dev reload and browser-specific builds improve everyday work enough to justify those checks. [Migrating to WXT](https://wxt.dev/guide/resources/migrate.html#crxjs) · [WXT browser targets](https://wxt.dev/guide/essentials/target-different-browsers.html)
+
 ## Vue design preview
 
 The [current preview](../design-preview.html) has enough state to benefit from Vue. Its embedded script handles palette, appearance, technology icons, popup states, artwork selection, and zoom. Move those controls and the sample popup into Vue when design work resumes. Keep fixed artwork markup simple and keep typed sample scans in one place. Give the preview a Vite entry point so it can be opened locally without loading the extension.
