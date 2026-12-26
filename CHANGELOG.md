@@ -3,6 +3,9 @@
 ## Unreleased
 
 - [Website + GitHub] Created a shared social preview image for the DevSniff website and GitHub repository. The website homepage uses it for link previews.
+- [Development] Switched extension builds to WXT. Development commands can launch Brave or Firefox with hot reload. Unpacked production builds are now in `release/chrome-mv3/` and `release/firefox-mv3/`.
+- [Development + GitHub] Added formatting and lint checks, a pre-commit hook for staged files, and CI builds for Chromium, Firefox, and the website.
+- [Website + GitHub] Moved Wrangler installation into the Cloudflare Pages deployment step.
 
 ## 1.0.0
 
