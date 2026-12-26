@@ -29,7 +29,6 @@ const footer = `<footer class="footer">
 
 export default defineConfig({
   root,
-  publicDir: false,
   build: {
     outDir: resolve(import.meta.dirname, "dist-site"),
     emptyOutDir: true,

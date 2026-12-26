@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Website + GitHub] Created a shared social preview image for the DevSniff website and GitHub repository. The website homepage uses it for link previews.
+
 ## 1.0.0
 
 DevSniff 1.0.0 is the first public release. If you’ve ever wondered what a website is built with, open DevSniff from your browser toolbar to see what it detects on the page, from the frontend framework to the hosting provider. When DevSniff can identify a technology’s version, it shows that too.
