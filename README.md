@@ -8,15 +8,15 @@ DevSniff is a browser extension that identifies frameworks, CMSs, libraries, ana
 
 ## What DevSniff detects
 
-| Category | Technologies |
-| --- | --- |
-| Frameworks | Vue 2–3, Nuxt 2–4, React, Next.js (Pages Router and App Router), Angular, AngularJS, Astro, SvelteKit |
-| Libraries | jQuery, Bootstrap, Alpine.js, htmx, GSAP |
-| CMS | WordPress, Joomla, Drupal, 1C-Bitrix, Ghost |
-| E-commerce | Shopify, WooCommerce |
-| Page builders | Elementor, Wix, Squarespace, Tilda, Webflow |
-| Analytics | Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity |
-| Server & Hosting | Express, PHP, ASP.NET, nginx, Apache, Microsoft IIS, LiteSpeed, Caddy, Cloudflare, Vercel, Netlify |
+| Category         | Technologies                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------- |
+| Frameworks       | Vue 2–3, Nuxt 2–4, React, Next.js (Pages Router and App Router), Angular, AngularJS, Astro, SvelteKit |
+| Libraries        | jQuery, Bootstrap, Alpine.js, htmx, GSAP                                                              |
+| CMS              | WordPress, Joomla, Drupal, 1C-Bitrix, Ghost                                                           |
+| E-commerce       | Shopify, WooCommerce                                                                                  |
+| Page builders    | Elementor, Wix, Squarespace, Tilda, Webflow                                                           |
+| Analytics        | Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity                 |
+| Server & Hosting | Express, PHP, ASP.NET, nginx, Apache, Microsoft IIS, LiteSpeed, Caddy, Cloudflare, Vercel, Netlify    |
 
 The toolbar icon can identify Angular, Vue, React, or WordPress at a glance. When more than one of them is present, the icon follows that priority order. The popup can show multiple technologies on the same page.
 
@@ -34,12 +34,12 @@ See the [privacy policy](PRIVACY.md) for how DevSniff handles page data.
 
 ### Browser permissions
 
-| Permission | Purpose |
-| --- | --- |
-| `activeTab`, `scripting` | Inspect the active page when you open the popup. |
+| Permission                                  | Purpose                                                                                                           |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `activeTab`, `scripting`                    | Inspect the active page when you open the popup.                                                                  |
 | HTTP and HTTPS site access, `webNavigation` | Inspect pages after navigation, update the toolbar icon, and associate response headers with the loaded document. |
-| `webRequest` | Read the main-document response headers and remote IP for Server & Hosting. |
-| `storage` | Cache React version lookups and Server & Hosting results in browser session storage. |
+| `webRequest`                                | Read the main-document response headers and remote IP for Server & Hosting.                                       |
+| `storage`                                   | Cache React version lookups and Server & Hosting results in browser session storage.                              |
 
 ## Development
 
@@ -59,22 +59,22 @@ See [Releasing DevSniff](docs/RELEASING.md) for the GitHub release process and [
 <details>
 <summary>Manual detection checks</summary>
 
-| Scenario | Expected result |
-| --- | --- |
-| Angular app with an `ng-version` host attribute | Angular with the version from the attribute |
-| Angular Material app or an Angular app with a PrimeNG button | Angular |
-| Static page without Angular | No Angular result |
-| Astro page with generator metadata | Astro with an exact version |
-| Astro page with interactive islands, no generator metadata, and a preloaded React module | Astro with **Version unknown** and React with the version from the module |
-| Next.js app | React and Next.js, with their versions when available. No Astro result. |
-| WordPress page exposing core assets and platform signals | WordPress, with a version if the page exposes it |
-| WordPress page exposing theme files, core CSS, and an RSS feed | WordPress with a version from the feed if the generator includes it |
-| Main document with `X-Powered-By: Express`, `Server: nginx`, and `CF-Ray` | Express, nginx, and Cloudflare with their respective header names |
-| [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | Express from `X-Powered-By` and Cloudflare from `CF-Ray` (observed in Brave on November 26, 2026) |
-| Only a redirect response or an iframe exposes one of those headers | No header match from the redirect or iframe |
-| Main document served from a public IP | Connection IP appears when the browser reports it. |
-| Main document served on localhost | Connection IP can be a loopback address. |
-| A page changes its URL fragment continuously with `location.replace()` | The popup shows the current URL and completes detection and version lookups |
+| Scenario                                                                                 | Expected result                                                                                   |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Angular app with an `ng-version` host attribute                                          | Angular with the version from the attribute                                                       |
+| Angular Material app or an Angular app with a PrimeNG button                             | Angular                                                                                           |
+| Static page without Angular                                                              | No Angular result                                                                                 |
+| Astro page with generator metadata                                                       | Astro with an exact version                                                                       |
+| Astro page with interactive islands, no generator metadata, and a preloaded React module | Astro with **Version unknown** and React with the version from the module                         |
+| Next.js app                                                                              | React and Next.js, with their versions when available. No Astro result.                           |
+| WordPress page exposing core assets and platform signals                                 | WordPress, with a version if the page exposes it                                                  |
+| WordPress page exposing theme files, core CSS, and an RSS feed                           | WordPress with a version from the feed if the generator includes it                               |
+| Main document with `X-Powered-By: Express`, `Server: nginx`, and `CF-Ray`                | Express, nginx, and Cloudflare with their respective header names                                 |
+| [JSONPlaceholder](https://jsonplaceholder.typicode.com/)                                 | Express from `X-Powered-By` and Cloudflare from `CF-Ray` (observed in Brave on November 26, 2026) |
+| Only a redirect response or an iframe exposes one of those headers                       | No header match from the redirect or iframe                                                       |
+| Main document served from a public IP                                                    | Connection IP appears when the browser reports it.                                                |
+| Main document served on localhost                                                        | Connection IP can be a loopback address.                                                          |
+| A page changes its URL fragment continuously with `location.replace()`                   | The popup shows the current URL and completes detection and version lookups                       |
 
 Check the toolbar on Angular, Vue, React, and WordPress pages and on a page where none of them is present. If WordPress and one of these frameworks coexist, the popup should show both and the toolbar should use the framework icon. To verify the React version cache, reopen the popup after the lookup finishes, then reload or navigate to trigger a fresh lookup.
 

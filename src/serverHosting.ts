@@ -65,7 +65,10 @@ export interface CachedServerHosting extends ServerHosting {
   documentId: string;
 }
 
-export async function getCachedServerHosting(tabId: number, documentId: string): Promise<CachedServerHosting | undefined> {
+export async function getCachedServerHosting(
+  tabId: number,
+  documentId: string,
+): Promise<CachedServerHosting | undefined> {
   const key = serverHostingKey(tabId);
   const entries = await chrome.storage.session.get<Record<string, CachedServerHosting>>(key);
   const entry = entries[key];

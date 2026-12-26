@@ -9,7 +9,12 @@ import {
   type PageIdentity,
   type ReactVersionLookup,
 } from "@/reactVersionCache";
-import { detectServerHosting, serverHostingKey, type CachedServerHosting, type ServerHosting } from "@/serverHosting";
+import {
+  detectServerHosting,
+  serverHostingKey,
+  type CachedServerHosting,
+  type ServerHosting,
+} from "@/serverHosting";
 
 const toolbarIcons = {
   default: { 16: "logo-16.png", 32: "logo-32.png" },
@@ -21,10 +26,13 @@ const toolbarIcons = {
 const toolbarIconPriority = ["angular", "vue", "react", "wordpress", "default"] as const;
 const toolbarScans = new Map<number, PageIdentity>();
 const fragmentScans = new Map<number, ReturnType<typeof setTimeout>>();
-const reactLookups = new Map<number, {
-  page: PageIdentity;
-  result: Promise<string | null>;
-}>();
+const reactLookups = new Map<
+  number,
+  {
+    page: PageIdentity;
+    result: Promise<string | null>;
+  }
+>();
 const retryWindowMs = 1200;
 const retryDelayMs = 200;
 const fragmentSettleMs = 300;
@@ -32,11 +40,17 @@ const documentRequests: chrome.webRequest.RequestFilter = {
   urls: ["http://*/*", "https://*/*"],
   types: ["main_frame"],
 };
-const pendingServerHosting = new Map<number, {
-  requestId: string;
-  response?: ServerHosting & { url: string; timeStamp: number };
-}>();
-const committedServerPages = new Map<number, PageIdentity & { timeStamp: number; previousCommit: number }>();
+const pendingServerHosting = new Map<
+  number,
+  {
+    requestId: string;
+    response?: ServerHosting & { url: string; timeStamp: number };
+  }
+>();
+const committedServerPages = new Map<
+  number,
+  PageIdentity & { timeStamp: number; previousCommit: number }
+>();
 
 function saveServerHosting(tabId: number): boolean {
   const page = committedServerPages.get(tabId);
@@ -44,10 +58,18 @@ function saveServerHosting(tabId: number): boolean {
   if (!page || !response || response.timeStamp > page.timeStamp) return false;
 
   pendingServerHosting.delete(tabId);
-  if (response.timeStamp <= page.previousCommit || withoutFragment(response.url) !== withoutFragment(page.url) ||
-    (!response.items.length && !response.ip)) return false;
+  if (
+    response.timeStamp <= page.previousCommit ||
+    withoutFragment(response.url) !== withoutFragment(page.url) ||
+    (!response.items.length && !response.ip)
+  )
+    return false;
 
-  const entry: CachedServerHosting = { documentId: page.documentId, items: response.items, ip: response.ip };
+  const entry: CachedServerHosting = {
+    documentId: page.documentId,
+    items: response.items,
+    ip: response.ip,
+  };
   void chrome.storage.session.set({ [serverHostingKey(tabId)]: entry }).catch(() => {});
   return true;
 }
@@ -57,15 +79,27 @@ chrome.webRequest.onBeforeRequest.addListener(({ tabId, requestId }) => {
   return undefined;
 }, documentRequests);
 
-chrome.webRequest.onResponseStarted.addListener(({ tabId, requestId, url, statusCode, responseHeaders, ip, fromCache, timeStamp }) => {
-  const pending = pendingServerHosting.get(tabId);
-  // Redirects and provisional responses do not describe the document that commits.
-  if (pending?.requestId === requestId && (statusCode >= 400 || (statusCode >= 200 && statusCode < 300))) {
-    pending.response = { url, timeStamp, items: detectServerHosting(responseHeaders ?? []), ip: fromCache ? undefined : ip };
-    // Navigation and response events can arrive in either order.
-    saveServerHosting(tabId);
-  }
-}, documentRequests, ["responseHeaders"]);
+chrome.webRequest.onResponseStarted.addListener(
+  ({ tabId, requestId, url, statusCode, responseHeaders, ip, fromCache, timeStamp }) => {
+    const pending = pendingServerHosting.get(tabId);
+    // Redirects and provisional responses do not describe the document that commits.
+    if (
+      pending?.requestId === requestId &&
+      (statusCode >= 400 || (statusCode >= 200 && statusCode < 300))
+    ) {
+      pending.response = {
+        url,
+        timeStamp,
+        items: detectServerHosting(responseHeaders ?? []),
+        ip: fromCache ? undefined : ip,
+      };
+      // Navigation and response events can arrive in either order.
+      saveServerHosting(tabId);
+    }
+  },
+  documentRequests,
+  ["responseHeaders"],
+);
 
 chrome.webRequest.onErrorOccurred.addListener(({ tabId, requestId }) => {
   if (pendingServerHosting.get(tabId)?.requestId === requestId) pendingServerHosting.delete(tabId);
@@ -91,11 +125,16 @@ async function scanToolbar(page: PageIdentity, clearIfEmpty: boolean) {
         func: detectPage,
         args: [true],
       });
-      if (toolbarScans.get(tabId) !== page || !injection?.result ||
-        withoutFragment(injection.result.url) !== scanUrl) return;
+      if (
+        toolbarScans.get(tabId) !== page ||
+        !injection?.result ||
+        withoutFragment(injection.result.url) !== scanUrl
+      )
+        return;
 
       const { stack } = injection.result;
-      const icon = toolbarIconPriority.find((item) => item === "default" || stack[item]) ?? "default";
+      const icon =
+        toolbarIconPriority.find((item) => item === "default" || stack[item]) ?? "default";
       if (toolbarIconPriority.indexOf(icon) < toolbarIconPriority.indexOf(shownIcon)) {
         shownIcon = icon;
         await setToolbarIcon(tabId, shownIcon);
@@ -116,12 +155,21 @@ async function scanToolbar(page: PageIdentity, clearIfEmpty: boolean) {
   }
 }
 
-function isActiveTopLevelFrame({ frameId, documentLifecycle }: { frameId: number; documentLifecycle?: string }) {
+function isActiveTopLevelFrame({
+  frameId,
+  documentLifecycle,
+}: {
+  frameId: number;
+  documentLifecycle?: string;
+}) {
   // Firefox does not expose the document lifecycle on navigation events.
   return frameId === 0 && (documentLifecycle === undefined || documentLifecycle === "active");
 }
 
-function startToolbarScan(page: PageIdentity & Parameters<typeof isActiveTopLevelFrame>[0], clearIfEmpty = false) {
+function startToolbarScan(
+  page: PageIdentity & Parameters<typeof isActiveTopLevelFrame>[0],
+  clearIfEmpty = false,
+) {
   if (!isActiveTopLevelFrame(page) || !/^https?:\/\//.test(page.url)) return;
   const current = toolbarScans.get(page.tabId);
   if (clearIfEmpty || !current || !isSamePage(current, page)) void scanToolbar(page, clearIfEmpty);
@@ -165,10 +213,13 @@ chrome.webNavigation.onReferenceFragmentUpdated.addListener((page) => {
   const { tabId } = page;
   clearTimeout(fragmentScans.get(tabId));
   // Hash routers can change the page after a fragment update. Wait for the URL to settle.
-  fragmentScans.set(tabId, setTimeout(() => {
-    fragmentScans.delete(tabId);
-    startToolbarScan(page, true);
-  }, fragmentSettleMs));
+  fragmentScans.set(
+    tabId,
+    setTimeout(() => {
+      fragmentScans.delete(tabId);
+      startToolbarScan(page, true);
+    }, fragmentSettleMs),
+  );
 });
 
 function discardTab(tabId: number) {
@@ -181,18 +232,23 @@ function discardTab(tabId: number) {
 chrome.tabs.onRemoved.addListener(discardTab);
 chrome.tabs.onReplaced?.addListener((tabId, removedTabId) => {
   discardTab(removedTabId);
-  chrome.webNavigation.getFrame({ tabId, frameId: 0 }).then((frame) => {
-    if (frame) startToolbarScan({ ...frame, tabId, frameId: 0 });
-  }).catch(() => {});
+  chrome.webNavigation
+    .getFrame({ tabId, frameId: 0 })
+    .then((frame) => {
+      if (frame) startToolbarScan({ ...frame, tabId, frameId: 0 });
+    })
+    .catch(() => {});
 });
 
 async function findReactVersion(page: ReactVersionLookup) {
   const { tabId, documentId, url } = page;
   const current = await chrome.webNavigation.getFrame({ tabId, frameId: 0 });
   if (
-    current?.documentId !== documentId || withoutFragment(current.url) !== withoutFragment(url) ||
+    current?.documentId !== documentId ||
+    withoutFragment(current.url) !== withoutFragment(url) ||
     reactLookups.get(tabId)?.page !== page
-  ) return null;
+  )
+    return null;
 
   const cached = await getCachedReactVersion(page);
   if (cached) return cached.version;
@@ -216,7 +272,8 @@ async function findReactVersion(page: ReactVersionLookup) {
 }
 
 chrome.runtime.onMessage.addListener((message: ReactVersionLookup, sender, respond) => {
-  if (sender.id !== chrome.runtime.id || sender.tab || message?.type !== "lookupReactVersion") return;
+  if (sender.id !== chrome.runtime.id || sender.tab || message?.type !== "lookupReactVersion")
+    return;
 
   const current = reactLookups.get(message.tabId);
   if (current) {
@@ -229,9 +286,11 @@ chrome.runtime.onMessage.addListener((message: ReactVersionLookup, sender, respo
     return true;
   }
 
-  const result = findReactVersion(message).catch(() => null).finally(() => {
-    if (reactLookups.get(message.tabId)?.page === message) reactLookups.delete(message.tabId);
-  });
+  const result = findReactVersion(message)
+    .catch(() => null)
+    .finally(() => {
+      if (reactLookups.get(message.tabId)?.page === message) reactLookups.delete(message.tabId);
+    });
   reactLookups.set(message.tabId, { page: message, result });
   void result.then(respond);
   return true;

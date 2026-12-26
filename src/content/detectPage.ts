@@ -64,12 +64,36 @@ export function detectPage(toolbarOnly = false): PageDetection {
   const url = window.location.href;
   const page = window as PageWindow;
   const stack: DevStack = {
-    vue: false, nuxt: false, react: false, next: false, angular: false, astro: false,
-    jquery: false, wordpress: false, shopify: false, woocommerce: false, elementor: false,
-    wix: false, squarespace: false, tilda: false, webflow: false,
-    joomla: false, drupal: false, bitrix: false, ghost: false,
-    bootstrap: false, alpine: false, htmx: false, gsap: false, angularjs: false, sveltekit: false,
-    gtm: false, ga4: false, metrica: false, metaPixel: false, clarity: false,
+    vue: false,
+    nuxt: false,
+    react: false,
+    next: false,
+    angular: false,
+    astro: false,
+    jquery: false,
+    wordpress: false,
+    shopify: false,
+    woocommerce: false,
+    elementor: false,
+    wix: false,
+    squarespace: false,
+    tilda: false,
+    webflow: false,
+    joomla: false,
+    drupal: false,
+    bitrix: false,
+    ghost: false,
+    bootstrap: false,
+    alpine: false,
+    htmx: false,
+    gsap: false,
+    angularjs: false,
+    sveltekit: false,
+    gtm: false,
+    ga4: false,
+    metrica: false,
+    metaPixel: false,
+    clarity: false,
   };
 
   function versioned(version: unknown): StackItem {
@@ -106,52 +130,82 @@ export function detectPage(toolbarOnly = false): PageDetection {
       stack.squarespace ||= /^Squarespace$/i.test(generator);
       stack.tilda ||= /^Tilda(?: Publishing)?$/i.test(generator);
 
-      const joomla = /^Joomla!?(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?(?:\s+-\s+Open Source Content Management(?: System)?)?$/i.exec(generator);
+      const joomla =
+        /^Joomla!?(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?(?:\s+-\s+Open Source Content Management(?: System)?)?$/i.exec(
+          generator,
+        );
       if (joomla && typeof stack.joomla !== "object") stack.joomla = versioned(joomla[1]);
 
-      const drupal = /^Drupal(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?(?:\s+\(https?:\/\/(?:www\.)?drupal\.org\/?\))?$/i.exec(generator);
+      const drupal =
+        /^Drupal(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?(?:\s+\(https?:\/\/(?:www\.)?drupal\.org\/?\))?$/i.exec(
+          generator,
+        );
       if (drupal && typeof stack.drupal !== "object") stack.drupal = versioned(drupal[1]);
 
       const ghost = /^Ghost(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?$/i.exec(generator);
       if (ghost && typeof stack.ghost !== "object") {
         const version = ghost[1];
-        stack.ghost = /^\d+\.\d+$/.test(version ?? "") && version.length <= 64
-          ? { version }
-          : versioned(version);
+        stack.ghost =
+          /^\d+\.\d+$/.test(version ?? "") && version.length <= 64
+            ? { version }
+            : versioned(version);
       }
     }
 
-    const wixBootstrap = !stack.wix && !!document.querySelector('script#wix-viewer-model[type="application/json"]');
-    const squarespaceContext = !stack.squarespace &&
-      readPageSignal(() => !!page.Static?.SQUARESPACE_CONTEXT?.website);
-    const tildaPage = !stack.tilda &&
-      !!document.querySelector('#allrecords[data-tilda-project-id]:not([data-tilda-project-id=""])[data-tilda-page-id]:not([data-tilda-page-id=""])');
+    const wixBootstrap =
+      !stack.wix && !!document.querySelector('script#wix-viewer-model[type="application/json"]');
+    const squarespaceContext =
+      !stack.squarespace && readPageSignal(() => !!page.Static?.SQUARESPACE_CONTEXT?.website);
+    const tildaPage =
+      !stack.tilda &&
+      !!document.querySelector(
+        '#allrecords[data-tilda-project-id]:not([data-tilda-project-id=""])[data-tilda-page-id]:not([data-tilda-page-id=""])',
+      );
     const webflowPage = document.documentElement.getAttribute("data-wf-page");
     const webflowSite = document.documentElement.getAttribute("data-wf-site");
-    const joomlaOptions = !stack.joomla &&
+    const joomlaOptions =
+      !stack.joomla &&
       (!!document.querySelector('script.joomla-script-options[type="application/json"]') ||
         readPageSignal(() => typeof page.Joomla?.getOptions === "function"));
-    const drupalRuntime = !stack.drupal &&
-      readPageSignal(() => typeof page.Drupal?.attachBehaviors === "function");
-    const drupalSettings = !stack.drupal &&
-      (!!document.querySelector('script[data-drupal-selector="drupal-settings-json"][type="application/json"]') ||
+    const drupalRuntime =
+      !stack.drupal && readPageSignal(() => typeof page.Drupal?.attachBehaviors === "function");
+    const drupalSettings =
+      !stack.drupal &&
+      (!!document.querySelector(
+        'script[data-drupal-selector="drupal-settings-json"][type="application/json"]',
+      ) ||
         readPageSignal(() => !!(page.drupalSettings?.path || page.Drupal?.settings)));
     const bitrixRuntime = readPageSignal(() => typeof page.BX?.ready === "function");
     if (drupalRuntime && drupalSettings) stack.drupal = true;
 
-    if (!(wixBootstrap || squarespaceContext || tildaPage || (webflowPage && webflowSite) ||
-      joomlaOptions || (drupalSettings && !stack.drupal) || bitrixRuntime)) return;
+    if (!(
+      wixBootstrap ||
+      squarespaceContext ||
+      tildaPage ||
+      (webflowPage && webflowSite) ||
+      joomlaOptions ||
+      (drupalSettings && !stack.drupal) ||
+      bitrixRuntime
+    ))
+      return;
 
     for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]"))) {
       const asset = httpAsset(script.src);
       if (!asset) continue;
       const { hostname, pathname } = asset;
 
-      if (wixBootstrap && hostname === "static.parastorage.com" && pathname.startsWith("/services/wix-thunderbolt/")) {
+      if (
+        wixBootstrap &&
+        hostname === "static.parastorage.com" &&
+        pathname.startsWith("/services/wix-thunderbolt/")
+      ) {
         stack.wix = true;
       }
-      if (squarespaceContext && /^(?:assets|static\d*)\.squarespace\.com$/.test(hostname) &&
-        /\/(?:universal|static)\/.*\.js$/.test(pathname)) {
+      if (
+        squarespaceContext &&
+        /^(?:assets|static\d*)\.squarespace\.com$/.test(hostname) &&
+        /\/(?:universal|static)\/.*\.js$/.test(pathname)
+      ) {
         stack.squarespace = true;
       }
       if (tildaPage && /\/tilda-(?:scripts-[\d.]+|blocks-page\d+)(?:\.min)?\.js$/.test(pathname)) {
@@ -164,26 +218,51 @@ export function detectPage(toolbarOnly = false): PageDetection {
           : filename;
         if (/^webflow(?:[.-][\w.-]+)?\.js$/.test(runtime)) stack.webflow = true;
       }
-      if (joomlaOptions && /\/media\/system\/js\/core(?:\.min)?\.js$/.test(pathname)) stack.joomla = true;
-      if (drupalSettings && /\/(?:core\/)?misc\/(?:drupal|drupalSettingsLoader)\.js$/.test(pathname)) stack.drupal = true;
+      if (joomlaOptions && /\/media\/system\/js\/core(?:\.min)?\.js$/.test(pathname))
+        stack.joomla = true;
+      if (
+        drupalSettings &&
+        /\/(?:core\/)?misc\/(?:drupal|drupalSettingsLoader)\.js$/.test(pathname)
+      )
+        stack.drupal = true;
       if (bitrixRuntime && pathname.includes("/bitrix/js/")) stack.bitrix = true;
     }
   }
 
   function isJavaScript(script: HTMLScriptElement): boolean {
-    return !script.type || script.type === "module" || /^(?:application|text)\/javascript$/.test(script.type);
+    return (
+      !script.type ||
+      script.type === "module" ||
+      /^(?:application|text)\/javascript$/.test(script.type)
+    );
   }
 
   function detectFrontendLibraries(): void {
     try {
       const jquery = typeof page.jQuery === "function" ? page.jQuery : page.$;
-      const plugins = typeof jquery === "function"
-        ? (jquery as { fn?: Record<string, { Constructor?: { VERSION?: unknown } }> }).fn
-        : undefined;
-      for (const component of ["Alert", "Button", "Carousel", "Collapse", "Dropdown", "Modal",
-        "Offcanvas", "Popover", "ScrollSpy", "Tab", "Toast", "Tooltip"]) {
+      const plugins =
+        typeof jquery === "function"
+          ? (jquery as { fn?: Record<string, { Constructor?: { VERSION?: unknown } }> }).fn
+          : undefined;
+      for (const component of [
+        "Alert",
+        "Button",
+        "Carousel",
+        "Collapse",
+        "Dropdown",
+        "Modal",
+        "Offcanvas",
+        "Popover",
+        "ScrollSpy",
+        "Tab",
+        "Toast",
+        "Tooltip",
+      ]) {
         const constructor = page.bootstrap?.[component];
-        const version = [constructor?.VERSION, plugins?.[component.toLowerCase()]?.Constructor?.VERSION]
+        const version = [
+          constructor?.VERSION,
+          plugins?.[component.toLowerCase()]?.Constructor?.VERSION,
+        ]
           .map(versioned)
           .find((item) => typeof item === "object");
         if (typeof version === "object") {
@@ -232,20 +311,23 @@ export function detectPage(toolbarOnly = false): PageDetection {
     }
 
     if (typeof stack.bootstrap !== "object") {
-      for (const link of Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href*="bootstrap"]'))) {
+      for (const link of Array.from(
+        document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href*="bootstrap"]'),
+      )) {
         const asset = httpAsset(link.href);
         if (!asset) continue;
 
         const { hostname, pathname } = asset;
-        const pattern = hostname === "cdn.jsdelivr.net"
-          ? /^\/npm\/bootstrap(?:@([^/]+))?\/dist\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
-          : hostname === "unpkg.com"
-            ? /^\/bootstrap(?:@([^/]+))?\/dist\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
-            : hostname === "cdnjs.cloudflare.com"
-              ? /^\/ajax\/libs\/twitter-bootstrap\/([^/]+)\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
-              : /^(?:maxcdn|stackpath)\.bootstrapcdn\.com$/.test(hostname)
-                ? /^\/bootstrap\/([^/]+)\/css\/bootstrap(?:\.min)?\.css$/
-                : undefined;
+        const pattern =
+          hostname === "cdn.jsdelivr.net"
+            ? /^\/npm\/bootstrap(?:@([^/]+))?\/dist\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
+            : hostname === "unpkg.com"
+              ? /^\/bootstrap(?:@([^/]+))?\/dist\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
+              : hostname === "cdnjs.cloudflare.com"
+                ? /^\/ajax\/libs\/twitter-bootstrap\/([^/]+)\/css\/bootstrap(?:\.rtl)?(?:\.min)?\.css$/
+                : /^(?:maxcdn|stackpath)\.bootstrapcdn\.com$/.test(hostname)
+                  ? /^\/bootstrap\/([^/]+)\/css\/bootstrap(?:\.min)?\.css$/
+                  : undefined;
         const match = pattern?.exec(pathname);
         if (match) stack.bootstrap = versioned(match[1]);
         if (typeof stack.bootstrap === "object") break;
@@ -253,33 +335,45 @@ export function detectPage(toolbarOnly = false): PageDetection {
     }
 
     if (typeof stack.htmx !== "object") {
-      for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>('script[src*="htmx"]'))) {
+      for (const script of Array.from(
+        document.querySelectorAll<HTMLScriptElement>('script[src*="htmx"]'),
+      )) {
         const asset = httpAsset(script.src);
         if (!asset) continue;
 
         const { hostname, pathname } = asset;
-        const pattern = hostname === "cdn.jsdelivr.net" || hostname === "unpkg.com"
-          ? /^\/(?:npm\/)?htmx\.org(?:@([^/]+))?(?:\/dist\/htmx(?:\.esm)?(?:\.min)?\.js|\/?)$/
-          : hostname === "cdnjs.cloudflare.com"
-            ? /^\/ajax\/libs\/htmx\/([^/]+)\/htmx(?:\.min)?\.js$/
-            : undefined;
+        const pattern =
+          hostname === "cdn.jsdelivr.net" || hostname === "unpkg.com"
+            ? /^\/(?:npm\/)?htmx\.org(?:@([^/]+))?(?:\/dist\/htmx(?:\.esm)?(?:\.min)?\.js|\/?)$/
+            : hostname === "cdnjs.cloudflare.com"
+              ? /^\/ajax\/libs\/htmx\/([^/]+)\/htmx(?:\.min)?\.js$/
+              : undefined;
         const match = pattern?.exec(pathname);
         if (match) stack.htmx = versioned(match[1]);
         if (typeof stack.htmx === "object") break;
       }
     }
 
-    stack.sveltekit = Array.from(document.querySelectorAll<HTMLScriptElement>("script:not([src])")).some((script) => {
+    stack.sveltekit = Array.from(
+      document.querySelectorAll<HTMLScriptElement>("script:not([src])"),
+    ).some((script) => {
       if (!isJavaScript(script)) return false;
       const source = script.textContent ?? "";
       if (!/\b__sveltekit_[\w]+\s*=\s*\{/.test(source)) return false;
 
       // Split builds import both entries. A single-bundle build starts through its only entry.
-      const startEntry = /\bimport\(\s*["'][^"'\s]+\/immutable\/(?:entry\/)?start[.-][\w-]+\.js["']\s*\)/.test(source);
-      const appEntry = /\bimport\(\s*["'][^"'\s]+\/immutable\/(?:entry\/)?app[.-][\w-]+\.js["']\s*\)/.test(source);
-      return (startEntry && ((appEntry && /\bkit\.start\(/.test(source)) ||
-        /\.then\(\s*\(app\)\s*=>\s*\{[\s\S]*?\bapp\.start\(/.test(source))) ||
-        (appEntry && /\b__sveltekit_[\w]+\.app\.start\(/.test(source));
+      const startEntry =
+        /\bimport\(\s*["'][^"'\s]+\/immutable\/(?:entry\/)?start[.-][\w-]+\.js["']\s*\)/.test(
+          source,
+        );
+      const appEntry =
+        /\bimport\(\s*["'][^"'\s]+\/immutable\/(?:entry\/)?app[.-][\w-]+\.js["']\s*\)/.test(source);
+      return (
+        (startEntry &&
+          ((appEntry && /\bkit\.start\(/.test(source)) ||
+            /\.then\(\s*\(app\)\s*=>\s*\{[\s\S]*?\bapp\.start\(/.test(source))) ||
+        (appEntry && /\b__sveltekit_[\w]+\.app\.start\(/.test(source))
+      );
     });
   }
 
@@ -310,7 +404,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
     const resources = performance.getEntriesByType("resource").map((resource) => resource.name);
     let hasMetaScript = false;
     for (const source of new Set([...scripts, ...resources])) {
-      if (!/(?:googletagmanager|google-analytics|yandex|facebook|clarity)\./i.test(source)) continue;
+      if (!/(?:googletagmanager|google-analytics|yandex|facebook|clarity)\./i.test(source))
+        continue;
       const asset = httpAsset(source);
       if (!asset) continue;
 
@@ -324,7 +419,9 @@ export function detectPage(toolbarOnly = false): PageDetection {
         stack.ga4 ||= isMeasurementId(searchParams.get("tid"));
       }
       if (/^mc\.yandex\.(?:ru|com)$/.test(hostname)) {
-        stack.metrica ||= /^\/(?:metrika\/(?:tag(?:_[\w-]+)?|watch)\.js|watch\/\d+)$/.test(pathname);
+        stack.metrica ||= /^\/(?:metrika\/(?:tag(?:_[\w-]+)?|watch)\.js|watch\/\d+)$/.test(
+          pathname,
+        );
       }
       if (hostname === "connect.facebook.net") {
         hasMetaScript ||= /\/fbevents\.js$/.test(pathname);
@@ -342,22 +439,29 @@ export function detectPage(toolbarOnly = false): PageDetection {
       stack.metrica = readPageSignal(() => {
         const metrica = page.ym;
         const queue = metrica?.a;
-        return typeof metrica === "function" && Array.isArray(queue) &&
-          queue.some((entry) => /^\d+$/.test(String(entry?.[0])) && entry?.[1] === "init");
+        return (
+          typeof metrica === "function" &&
+          Array.isArray(queue) &&
+          queue.some((entry) => /^\d+$/.test(String(entry?.[0])) && entry?.[1] === "init")
+        );
       });
     }
     const hasMetaRuntime = !stack.metaPixel && readPageSignal(() => typeof page.fbq === "function");
     if (hasMetaRuntime) {
       stack.metaPixel = readPageSignal(() => {
         const queue = page.fbq?.queue;
-        return Array.isArray(queue) &&
-          queue.some((entry) => entry?.[0] === "init" && /^\d+$/.test(String(entry[1])));
+        return (
+          Array.isArray(queue) &&
+          queue.some((entry) => entry?.[0] === "init" && /^\d+$/.test(String(entry[1])))
+        );
       });
     }
     const hasMetaLoader = hasMetaRuntime || hasMetaScript;
     if (stack.clarity && (stack.metaPixel || !hasMetaLoader)) return;
 
-    for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>("script:not([src])"))) {
+    for (const script of Array.from(
+      document.querySelectorAll<HTMLScriptElement>("script:not([src])"),
+    )) {
       if (!isJavaScript(script)) continue;
       const source = script.textContent ?? "";
       if (hasMetaLoader && !stack.metaPixel) {
@@ -365,8 +469,11 @@ export function detectPage(toolbarOnly = false): PageDetection {
       }
       if (!stack.clarity) {
         // The installed bootstrap can expose its project before the tag request is visible.
-        stack.clarity = /https:\/\/(?:www\.)?clarity\.ms\/tag\//.test(source) &&
-          /\(\s*window\s*,\s*document\s*,\s*["']clarity["']\s*,\s*["']script["']\s*,\s*["'][a-z\d]+["']/i.test(source);
+        stack.clarity =
+          /https:\/\/(?:www\.)?clarity\.ms\/tag\//.test(source) &&
+          /\(\s*window\s*,\s*document\s*,\s*["']clarity["']\s*,\s*["']script["']\s*,\s*["'][a-z\d]+["']/i.test(
+            source,
+          );
       }
       if (stack.clarity && (stack.metaPixel || !hasMetaLoader)) break;
     }
@@ -376,8 +483,10 @@ export function detectPage(toolbarOnly = false): PageDetection {
     let hasShopifyStore = false;
     try {
       const shop = page.Shopify?.shop;
-      hasShopifyStore = typeof shop === "string" && /^[a-z\d][a-z\d-]*\.myshopify\.com$/i.test(shop);
-      stack.shopify = hasShopifyStore && !!document.querySelector('.shopify-section[id^="shopify-section-"]');
+      hasShopifyStore =
+        typeof shop === "string" && /^[a-z\d][a-z\d-]*\.myshopify\.com$/i.test(shop);
+      stack.shopify =
+        hasShopifyStore && !!document.querySelector('.shopify-section[id^="shopify-section-"]');
     } catch {
       // The page can expose globals through inaccessible getters.
     }
@@ -386,7 +495,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
     if (stack.wordpress) {
       try {
         const ajaxUrl = page.woocommerce_params?.wc_ajax_url;
-        stack.woocommerce = (typeof ajaxUrl === "string" && /[?&]wc-ajax=/.test(ajaxUrl)) ||
+        stack.woocommerce =
+          (typeof ajaxUrl === "string" && /[?&]wc-ajax=/.test(ajaxUrl)) ||
           typeof page.wc?.wcSettings?.getSetting === "function";
       } catch {
         // Plugin assets can still identify WooCommerce.
@@ -396,20 +506,25 @@ export function detectPage(toolbarOnly = false): PageDetection {
         const frontend = page.elementorFrontend;
         if (typeof frontend?.init === "function") {
           stack.elementor = true;
-          stack.elementor = versioned(frontend.config?.version ?? page.elementorFrontendConfig?.version);
+          stack.elementor = versioned(
+            frontend.config?.version ?? page.elementorFrontendConfig?.version,
+          );
         }
       } catch {
         // Keep the runtime match if its version is inaccessible.
       }
-      hasElementorMarkup = !stack.elementor &&
-        !!document.querySelector("[data-elementor-type][data-elementor-id], .elementor-element[data-element_type][data-id]");
+      hasElementorMarkup =
+        !stack.elementor &&
+        !!document.querySelector(
+          "[data-elementor-type][data-elementor-id], .elementor-element[data-element_type][data-id]",
+        );
     }
 
     if (!stack.wordpress && (!hasShopifyStore || stack.shopify)) return;
 
     const assets = document.querySelectorAll(
       'script:is([src*="/cdn/shop/"], [src*="cdn.shopify.com/"], [src*="wp-content/plugins/"]), ' +
-      'link[rel~="stylesheet"]:is([href*="/cdn/shop/"], [href*="cdn.shopify.com/"], [href*="wp-content/plugins/"])',
+        'link[rel~="stylesheet"]:is([href*="/cdn/shop/"], [href*="cdn.shopify.com/"], [href*="wp-content/plugins/"])',
     );
     for (const element of Array.from(assets)) {
       const source = element.getAttribute("src") ?? element.getAttribute("href") ?? "";
@@ -418,19 +533,28 @@ export function detectPage(toolbarOnly = false): PageDetection {
 
       const path = asset.pathname;
       if (hasShopifyStore && !stack.shopify) {
-        stack.shopify = (asset.origin === window.location.origin && path.startsWith("/cdn/shop/")) ||
-          (asset.hostname === "cdn.shopify.com" && /^\/s\/files\/(?:\d+\/)+t\/\d+\/assets\//.test(path));
+        stack.shopify =
+          (asset.origin === window.location.origin && path.startsWith("/cdn/shop/")) ||
+          (asset.hostname === "cdn.shopify.com" &&
+            /^\/s\/files\/(?:\d+\/)+t\/\d+\/assets\//.test(path));
       }
       if (!stack.wordpress) continue;
 
       if (path.includes("/wp-content/plugins/woocommerce/")) {
         stack.woocommerce ||= true;
         // WooCommerce registers its main frontend script using the plugin version.
-        if (typeof stack.woocommerce !== "object" && /\/woocommerce\/assets\/js\/frontend\/woocommerce(?:\.min)?\.js$/.test(path)) {
+        if (
+          typeof stack.woocommerce !== "object" &&
+          /\/woocommerce\/assets\/js\/frontend\/woocommerce(?:\.min)?\.js$/.test(path)
+        ) {
           stack.woocommerce = versioned(asset.searchParams.get("ver"));
         }
       }
-      if (hasElementorMarkup && !stack.elementor && /\/wp-content\/plugins\/elementor(?:-pro)?\//.test(path)) {
+      if (
+        hasElementorMarkup &&
+        !stack.elementor &&
+        /\/wp-content\/plugins\/elementor(?:-pro)?\//.test(path)
+      ) {
         stack.elementor = true;
       }
     }
@@ -444,13 +568,16 @@ export function detectPage(toolbarOnly = false): PageDetection {
           !isContainer &&
           !key.startsWith("__reactFiber$") &&
           !key.startsWith("__reactInternalInstance$")
-        ) return false;
+        )
+          return false;
 
         const fiber = Object.getOwnPropertyDescriptor(node, key)?.value as ReactFiber | undefined;
         const stateNode = fiber?.stateNode;
         return isContainer
-          ? !!stateNode && typeof stateNode === "object" &&
-              "containerInfo" in stateNode && stateNode.containerInfo === node
+          ? !!stateNode &&
+              typeof stateNode === "object" &&
+              "containerInfo" in stateNode &&
+              stateNode.containerInfo === node
           : stateNode === node;
       });
     } catch {
@@ -512,7 +639,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
 
     if (!stack.angular && "__ngContext__" in element) {
       const context: unknown = Object.getOwnPropertyDescriptor(element, "__ngContext__")?.value;
-      stack.angular = (typeof context === "number" && Number.isInteger(context) && context >= 0) ||
+      stack.angular =
+        (typeof context === "number" && Number.isInteger(context) && context >= 0) ||
         (Array.isArray(context) && context.length > 0);
     }
 
@@ -526,7 +654,8 @@ export function detectPage(toolbarOnly = false): PageDetection {
           if (!toolbarOnly) stack.vue = versioned(vueApp.version);
         } else if (vue2?.$el === element && vue2.$options) {
           stack.vue = true;
-          if (!toolbarOnly) stack.vue = versioned(vue2.$options._base?.version ?? vue2.constructor?.version);
+          if (!toolbarOnly)
+            stack.vue = versioned(vue2.$options._base?.version ?? vue2.constructor?.version);
         }
       }
     } catch {
@@ -549,10 +678,20 @@ export function detectPage(toolbarOnly = false): PageDetection {
     }
 
     if (toolbarOnly && stack.angular) break;
-    if (mountedReact && stack.angular && typeof stack.vue === "object" && typeof stack.nuxt === "object") break;
+    if (
+      mountedReact &&
+      stack.angular &&
+      typeof stack.vue === "object" &&
+      typeof stack.nuxt === "object"
+    )
+      break;
   }
 
-  if (!toolbarOnly && !stack.nuxt && document.querySelector("script[data-nuxt-data], script#__NUXT_DATA__")) {
+  if (
+    !toolbarOnly &&
+    !stack.nuxt &&
+    document.querySelector("script[data-nuxt-data], script#__NUXT_DATA__")
+  ) {
     stack.nuxt = true;
   }
 
@@ -581,10 +720,10 @@ export function detectPage(toolbarOnly = false): PageDetection {
         if (wordpress) {
           const version = wordpress[1];
           // WordPress also publishes versions with two components, such as 6.9.
-          stack.wordpress = version && version.length <= 64 &&
-            /^\d+\.\d+(?:\.\d+)?(?:-[\w.-]+)?$/.test(version)
-            ? { version }
-            : true;
+          stack.wordpress =
+            version && version.length <= 64 && /^\d+\.\d+(?:\.\d+)?(?:-[\w.-]+)?$/.test(version)
+              ? { version }
+              : true;
         }
       }
     }
@@ -595,7 +734,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
       const hasRestLink = !!document.querySelector('head link[rel="https://api.w.org/"][href]');
       const resources = document.querySelectorAll(
         'script:is([src*="wp-content/"], [src*="wp-includes/"]), ' +
-        'link[rel~="stylesheet"]:is([href*="wp-content/"], [href*="wp-includes/"])',
+          'link[rel~="stylesheet"]:is([href*="wp-content/"], [href*="wp-includes/"])',
       );
       let hasThemeAsset = false;
       let hasCoreAsset = false;
@@ -619,9 +758,13 @@ export function detectPage(toolbarOnly = false): PageDetection {
 
       if (!stack.wordpress && hasThemeAsset) {
         // WordPress can inline a core stylesheet and annotate it with its original path.
-        stack.wordpress = hasCoreAsset || Array.from(document.querySelectorAll("style")).some(
-          (style) => /\/\*#\s*sourceURL=\/(?:[^/\s]+\/)*wp-includes\/css\/[^\s]+\.css\s*\*\//.test(style.textContent ?? ""),
-        );
+        stack.wordpress =
+          hasCoreAsset ||
+          Array.from(document.querySelectorAll("style")).some((style) =>
+            /\/\*#\s*sourceURL=\/(?:[^/\s]+\/)*wp-includes\/css\/[^\s]+\.css\s*\*\//.test(
+              style.textContent ?? "",
+            ),
+          );
       }
     }
   }

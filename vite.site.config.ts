@@ -40,39 +40,41 @@ export default defineConfig({
       ],
     },
   },
-  plugins: [{
-    name: "devsniff-site",
-    configureServer(server) {
-      server.middlewares.use("/logo.svg", async (_request, response, next) => {
-        try {
-          response.setHeader("Content-Type", "image/svg+xml");
-          response.end(await readFile(logoPath));
-        } catch (error) {
-          next(error);
-        }
-      });
-    },
-    async generateBundle() {
-      this.emitFile({ type: "asset", fileName: "logo.svg", source: await readFile(logoPath) });
-    },
-    transformIndexHtml: {
-      order: "pre",
-      async handler(html) {
-        const theme = ts.transpileModule(await readFile(themePath, "utf8"), {
-          compilerOptions: { target: ts.ScriptTarget.ES2020, removeComments: true },
-        }).outputText;
-        const head = `<script>${theme}</script>
+  plugins: [
+    {
+      name: "devsniff-site",
+      configureServer(server) {
+        server.middlewares.use("/logo.svg", async (_request, response, next) => {
+          try {
+            response.setHeader("Content-Type", "image/svg+xml");
+            response.end(await readFile(logoPath));
+          } catch (error) {
+            next(error);
+          }
+        });
+      },
+      async generateBundle() {
+        this.emitFile({ type: "asset", fileName: "logo.svg", source: await readFile(logoPath) });
+      },
+      transformIndexHtml: {
+        order: "pre",
+        async handler(html) {
+          const theme = ts.transpileModule(await readFile(themePath, "utf8"), {
+            compilerOptions: { target: ts.ScriptTarget.ES2020, removeComments: true },
+          }).outputText;
+          const head = `<script>${theme}</script>
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link rel="stylesheet" href="/style.scss">`;
-        const page = html
-          .replace("<!-- site:head -->", () => head)
-          .replace("<!-- site:header -->", () => header)
-          .replace("<!-- site:footer -->", () => footer);
+          const page = html
+            .replace("<!-- site:head -->", () => head)
+            .replace("<!-- site:header -->", () => header)
+            .replace("<!-- site:footer -->", () => footer);
 
-        if (!page.includes("<!-- site:policy -->")) return page;
-        const policy = await marked.parse(await readFile(policyPath, "utf8"), { gfm: false });
-        return page.replace("<!-- site:policy -->", () => policy.trimEnd());
+          if (!page.includes("<!-- site:policy -->")) return page;
+          const policy = await marked.parse(await readFile(policyPath, "utf8"), { gfm: false });
+          return page.replace("<!-- site:policy -->", () => policy.trimEnd());
+        },
       },
     },
-  }],
+  ],
 });

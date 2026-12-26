@@ -2,22 +2,79 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { detectPage } from "@/content/detectPage";
 import { readWordPressVersion } from "@/content/readWordPressVersion";
-import { getCachedReactVersion, withoutFragment, type ReactVersionLookup } from "@/reactVersionCache";
-import { getCachedServerHosting, serverHostingKey, type CachedServerHosting, type ServerHosting } from "@/serverHosting";
+import {
+  getCachedReactVersion,
+  withoutFragment,
+  type ReactVersionLookup,
+} from "@/reactVersionCache";
+import {
+  getCachedServerHosting,
+  serverHostingKey,
+  type CachedServerHosting,
+  type ServerHosting,
+} from "@/serverHosting";
 import type { DevStack } from "@/types/types";
 
 const technologyGroups = [
   {
     label: "Frameworks",
-    items: [["vue", "Vue"], ["nuxt", "Nuxt"], ["react", "React"], ["next", "Next.js"], ["angular", "Angular"], ["angularjs", "AngularJS"], ["astro", "Astro"], ["sveltekit", "SvelteKit"]],
+    items: [
+      ["vue", "Vue"],
+      ["nuxt", "Nuxt"],
+      ["react", "React"],
+      ["next", "Next.js"],
+      ["angular", "Angular"],
+      ["angularjs", "AngularJS"],
+      ["astro", "Astro"],
+      ["sveltekit", "SvelteKit"],
+    ],
   },
-  { label: "Libraries", items: [["jquery", "jQuery"], ["bootstrap", "Bootstrap"], ["alpine", "Alpine.js"], ["htmx", "htmx"], ["gsap", "GSAP"]] },
-  { label: "CMS", items: [["wordpress", "WordPress"], ["joomla", "Joomla"], ["drupal", "Drupal"], ["bitrix", "1C-Bitrix"], ["ghost", "Ghost"]] },
-  { label: "E-commerce", items: [["shopify", "Shopify"], ["woocommerce", "WooCommerce"]] },
-  { label: "Page builders", items: [["elementor", "Elementor"], ["wix", "Wix"], ["squarespace", "Squarespace"], ["tilda", "Tilda"], ["webflow", "Webflow"]] },
+  {
+    label: "Libraries",
+    items: [
+      ["jquery", "jQuery"],
+      ["bootstrap", "Bootstrap"],
+      ["alpine", "Alpine.js"],
+      ["htmx", "htmx"],
+      ["gsap", "GSAP"],
+    ],
+  },
+  {
+    label: "CMS",
+    items: [
+      ["wordpress", "WordPress"],
+      ["joomla", "Joomla"],
+      ["drupal", "Drupal"],
+      ["bitrix", "1C-Bitrix"],
+      ["ghost", "Ghost"],
+    ],
+  },
+  {
+    label: "E-commerce",
+    items: [
+      ["shopify", "Shopify"],
+      ["woocommerce", "WooCommerce"],
+    ],
+  },
+  {
+    label: "Page builders",
+    items: [
+      ["elementor", "Elementor"],
+      ["wix", "Wix"],
+      ["squarespace", "Squarespace"],
+      ["tilda", "Tilda"],
+      ["webflow", "Webflow"],
+    ],
+  },
   {
     label: "Analytics",
-    items: [["gtm", "Google Tag Manager"], ["ga4", "Google Analytics 4"], ["metrica", "Yandex.Metrica"], ["metaPixel", "Meta Pixel"], ["clarity", "Microsoft Clarity"]],
+    items: [
+      ["gtm", "Google Tag Manager"],
+      ["ga4", "Google Analytics 4"],
+      ["metrica", "Yandex.Metrica"],
+      ["metaPixel", "Meta Pixel"],
+      ["clarity", "Microsoft Clarity"],
+    ],
   },
 ] as const;
 
@@ -81,17 +138,23 @@ const detectedGroups = computed(() => {
       items: items.flatMap(([id, name]) => {
         const item = stack[id];
         if (!item) return [];
-        const fallback = id === "react"
-          ? { version: reactFallbackVersion.value, checking: checkingReactVersion.value }
-          : id === "wordpress"
-            ? { version: wordPressFallbackVersion.value, checking: checkingWordPressVersion.value }
-            : undefined;
-        return [{
-          id,
-          name,
-          version: typeof item === "object" ? item.version : fallback?.version,
-          checkingVersion: item === true && fallback?.checking,
-        }];
+        const fallback =
+          id === "react"
+            ? { version: reactFallbackVersion.value, checking: checkingReactVersion.value }
+            : id === "wordpress"
+              ? {
+                  version: wordPressFallbackVersion.value,
+                  checking: checkingWordPressVersion.value,
+                }
+              : undefined;
+        return [
+          {
+            id,
+            name,
+            version: typeof item === "object" ? item.version : fallback?.version,
+            checkingVersion: item === true && fallback?.checking,
+          },
+        ];
       }),
     }))
     .filter(({ items }) => items.length > 0);
@@ -121,9 +184,19 @@ function showServerHosting(server: CachedServerHosting | undefined) {
   if ((server.items.length || server.ip) && devStack.value) loading.value = false;
 }
 
-const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, area) => {
-  if (area === "session" && tabId !== undefined && documentId && serverHostingKey(tabId) in changes) {
-    void getCachedServerHosting(tabId, documentId).then(showServerHosting).catch(() => {});
+const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (
+  changes,
+  area,
+) => {
+  if (
+    area === "session" &&
+    tabId !== undefined &&
+    documentId &&
+    serverHostingKey(tabId) in changes
+  ) {
+    void getCachedServerHosting(tabId, documentId)
+      .then(showServerHosting)
+      .catch(() => {});
   }
 };
 
@@ -147,10 +220,15 @@ const onTabUpdated: Parameters<typeof chrome.tabs.onUpdated.addListener>[0] = (
   }
 };
 
-const onNavigationCommitted: Parameters<typeof chrome.webNavigation.onCommitted.addListener>[0] = (page) => {
+const onNavigationCommitted: Parameters<typeof chrome.webNavigation.onCommitted.addListener>[0] = (
+  page,
+) => {
   // Chromium can report "loading" for fragment changes too. A commit identifies a new document.
-  if (page.tabId === tabId && page.frameId === 0 &&
-    (page.documentLifecycle === undefined || page.documentLifecycle === "active")) {
+  if (
+    page.tabId === tabId &&
+    page.frameId === 0 &&
+    (page.documentLifecycle === undefined || page.documentLifecycle === "active")
+  ) {
     markPageChanged();
   }
 };
@@ -177,7 +255,9 @@ onMounted(async () => {
     currentUrl.value = pageUrl.href;
     currentDomain.value = pageUrl.hostname || pageUrl.protocol;
     if (pageUrl.protocol !== "http:" && pageUrl.protocol !== "https:") {
-      error.value = ["chrome:", "brave:", "about:", "chrome-extension:", "devtools:"].includes(pageUrl.protocol)
+      error.value = ["chrome:", "brave:", "about:", "chrome-extension:", "devtools:"].includes(
+        pageUrl.protocol,
+      )
         ? "restricted"
         : "unavailable";
       return;
@@ -212,21 +292,27 @@ onMounted(async () => {
       documentId = injection.documentId;
       if (documentId && !checkedServerHosting) {
         checkedServerHosting = true;
-        void getCachedServerHosting(tabId, documentId).then(showServerHosting).catch(() => {});
+        void getCachedServerHosting(tabId, documentId)
+          .then(showServerHosting)
+          .catch(() => {});
       }
       if (stack.wordpress === true && !requestedWordPressVersion && documentId) {
         requestedWordPressVersion = true;
         checkingWordPressVersion.value = true;
-        void chrome.scripting.executeScript({
-          target: { tabId, documentIds: [documentId] },
-          injectImmediately: true,
-          func: readWordPressVersion,
-          args: [scanUrl],
-        }).then(([lookup]) => {
-          if (!pageChanged) wordPressFallbackVersion.value = lookup?.result ?? null;
-        }).catch(() => {}).finally(() => {
-          checkingWordPressVersion.value = false;
-        });
+        void chrome.scripting
+          .executeScript({
+            target: { tabId, documentIds: [documentId] },
+            injectImmediately: true,
+            func: readWordPressVersion,
+            args: [scanUrl],
+          })
+          .then(([lookup]) => {
+            if (!pageChanged) wordPressFallbackVersion.value = lookup?.result ?? null;
+          })
+          .catch(() => {})
+          .finally(() => {
+            checkingWordPressVersion.value = false;
+          });
       }
 
       if (stack.react === true && !requestedReactVersion && documentId) {
@@ -244,7 +330,8 @@ onMounted(async () => {
           reactFallbackVersion.value = cached.version;
         } else {
           checkingReactVersion.value = true;
-          void chrome.runtime.sendMessage<ReactVersionLookup, string | null>(request)
+          void chrome.runtime
+            .sendMessage<ReactVersionLookup, string | null>(request)
             .then((version) => {
               reactFallbackVersion.value = version;
             })
@@ -262,7 +349,6 @@ onMounted(async () => {
 
       await new Promise((resolve) => setTimeout(resolve, Math.min(retryDelayMs, remaining)));
     }
-
   } catch {
     if (!pageChanged) error.value = "failed";
   } finally {
@@ -302,20 +388,32 @@ onUnmounted(() => {
         <div v-if="loading" class="status-meter" aria-hidden="true"></div>
       </div>
 
-      <div v-else class="technology-groups" role="region" aria-label="Detected technologies" tabindex="0">
+      <div
+        v-else
+        class="technology-groups"
+        role="region"
+        aria-label="Detected technologies"
+        tabindex="0"
+      >
         <section v-for="group in detectedGroups" :key="group.label" class="technology-group">
           <h2>{{ group.label }}</h2>
           <ul class="technology-list">
             <li v-for="item in group.items" :key="item.id" class="technology-item">
               <span class="technology-name">{{ item.name }}</span>
               <span v-if="item.source" class="version">{{ item.source }}</span>
-              <span v-else-if="item.checkingVersion" class="version pending">Checking version…</span>
+              <span v-else-if="item.checkingVersion" class="version pending"
+                >Checking version…</span
+              >
               <span v-else class="version" :class="{ exact: item.version }">
                 {{ item.version ? `v${item.version}` : "Version unknown" }}
               </span>
             </li>
             <li v-if="group.remoteIp" class="technology-item">
-              <span class="technology-name" title="IP reported by the browser for the connection, which may be a proxy.">Connection IP</span>
+              <span
+                class="technology-name"
+                title="IP reported by the browser for the connection, which may be a proxy."
+                >Connection IP</span
+              >
               <span class="version exact">{{ group.remoteIp }}</span>
             </li>
           </ul>

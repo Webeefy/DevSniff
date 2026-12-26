@@ -10,12 +10,12 @@ Merging the design branch into `main` now would put the current draft on the def
 
 ## Development conventions
 
-| Area | Agreed default |
-| --- | --- |
-| Popup and interactive design preview | Vue 3 single-file components using `<script setup lang="ts">`. Use modules for logic that can be shared or tested independently. |
-| Extension logic, website behavior, and build configuration | TypeScript. Keep the existing Node `.mjs` scripts where that entry point is simpler. |
-| First-party styles | SCSS for stylesheets and Vue style blocks. Prefer CSS custom properties for design tokens and component values. Use Sass variables only when a value must be available at build time, such as a breakpoint in a media query. Keep plain CSS where a tool or asset expects it. |
-| Website and artwork | Static HTML for public content and simple artwork templates. Use Vue where state or reusable UI warrants it. |
+| Area                                                       | Agreed default                                                                                                                                                                                                                                                                |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Popup and interactive design preview                       | Vue 3 single-file components using `<script setup lang="ts">`. Use modules for logic that can be shared or tested independently.                                                                                                                                              |
+| Extension logic, website behavior, and build configuration | TypeScript. Keep the existing Node `.mjs` scripts where that entry point is simpler.                                                                                                                                                                                          |
+| First-party styles                                         | SCSS for stylesheets and Vue style blocks. Prefer CSS custom properties for design tokens and component values. Use Sass variables only when a value must be available at build time, such as a breakpoint in a media query. Keep plain CSS where a tool or asset expects it. |
+| Website and artwork                                        | Static HTML for public content and simple artwork templates. Use Vue where state or reusable UI warrants it.                                                                                                                                                                  |
 
 During the tooling work, put the durable rules and everyday commands in [AGENTS.md](../../AGENTS.md), with onboarding steps discoverable from the README. Keep this file as the record of decisions. Preserve the rule that functions passed to `executeScript()` must be self-contained. Their imports and helpers need particular care during cleanup.
 
@@ -51,10 +51,10 @@ A public `/demo/` would let visitors try the popup before installing. Start with
 
 The goal is to enter a link and get results resembling the popup. Running a server-side browser is outside the current budget. The extension sees the live document after scripts run, along with signals available in the user's browser session. A lookup can reuse the result presentation and some detection rules while showing where the results came from.
 
-| Approach | What visitors get | Cost and limits |
-| --- | --- | --- |
-| On-demand HTML and header check | Fresh matches from the response, such as generator tags, script URLs, and recognized headers. The existing prototype already shares static signatures with the extension. | No browser runtime. Client-side signals can be missing. Describe a lack of matches as a limited scan result. |
-| Lookup of contributed scans | Technologies actually observed by the extension on a site, with an observation date. | No live scan for a lookup. It needs storage and enough contributions for coverage. A result can be stale or vary by page on the same host. |
+| Approach                        | What visitors get                                                                                                                                                         | Cost and limits                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| On-demand HTML and header check | Fresh matches from the response, such as generator tags, script URLs, and recognized headers. The existing prototype already shares static signatures with the extension. | No browser runtime. Client-side signals can be missing. Describe a lack of matches as a limited scan result.                               |
+| Lookup of contributed scans     | Technologies actually observed by the extension on a site, with an observation date.                                                                                      | No live scan for a lookup. It needs storage and enough contributions for coverage. A result can be stale or vary by page on the same host. |
 
 Evaluate the existing HTML checker first. Compare it with the extension on a small set of public pages and record which technologies and versions each one finds. Use that comparison to decide whether the static scan is useful on its own. A future lookup could display saved observations and offer a fresh HTML check when no recent observation is available.
 

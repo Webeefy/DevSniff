@@ -80,6 +80,7 @@ The [website workflow](.github/workflows/deploy-site.yml) builds with Node.js 24
 ## TypeScript Config
 
 Strict mode enabled:
+
 - `strict: true`
 - `strictNullChecks: true`
 - `noUnusedLocals: true`

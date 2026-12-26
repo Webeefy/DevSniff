@@ -2,9 +2,11 @@
 export async function readWordPressVersion(pageUrl: string): Promise<string | null> {
   if (location.href.split("#", 1)[0] !== pageUrl) return null;
 
-  let feedUrl = Array.from(document.querySelectorAll<HTMLLinkElement>(
-    'head link[rel~="alternate"][type="application/rss+xml" i][href]',
-  )).find(({ href }) => href.startsWith(`${location.origin}/`))?.href;
+  let feedUrl = Array.from(
+    document.querySelectorAll<HTMLLinkElement>(
+      'head link[rel~="alternate"][type="application/rss+xml" i][href]',
+    ),
+  ).find(({ href }) => href.startsWith(`${location.origin}/`))?.href;
 
   if (!feedUrl) {
     // Some themes advertise the feed only on the homepage. Locate the
@@ -34,7 +36,8 @@ export async function readWordPressVersion(pageUrl: string): Promise<string | nu
       credentials: "omit",
       signal: controller.signal,
     });
-    if (!response.ok || !response.body || new URL(response.url).origin !== location.origin) return null;
+    if (!response.ok || !response.body || new URL(response.url).origin !== location.origin)
+      return null;
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -51,7 +54,8 @@ export async function readWordPressVersion(pageUrl: string): Promise<string | nu
       // Only the channel metadata is needed. Stop before downloading the posts.
       const boundary = /<\/generator\s*>|<item\b/.exec(header);
       if (!boundary) continue;
-      if (!boundary[0].startsWith("</generator") || location.href.split("#", 1)[0] !== pageUrl) return null;
+      if (!boundary[0].startsWith("</generator") || location.href.split("#", 1)[0] !== pageUrl)
+        return null;
 
       const xml = new DOMParser().parseFromString(
         header.slice(0, boundary.index + boundary[0].length) + "</channel></rss>",
@@ -61,7 +65,12 @@ export async function readWordPressVersion(pageUrl: string): Promise<string | nu
       if (!generator) return null;
 
       const source = new URL(generator);
-      if (!/^https?:$/.test(source.protocol) || source.hostname !== "wordpress.org" || source.pathname !== "/") return null;
+      if (
+        !/^https?:$/.test(source.protocol) ||
+        source.hostname !== "wordpress.org" ||
+        source.pathname !== "/"
+      )
+        return null;
       const version = source.searchParams.get("v");
       return version && version.length <= 64 && /^\d+\.\d+(?:\.\d+)?(?:-[\w.-]+)?$/.test(version)
         ? version

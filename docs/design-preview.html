@@ -1,458 +1,514 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>DevSniff Console Preview</title>
-  <style>
-    * { box-sizing: border-box; }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>DevSniff Console Preview</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
 
-    :root {
-      font-family: system-ui, -apple-system, sans-serif;
-      color: #212521;
-      background: #f0f0eb;
-      font-synthesis: none;
-      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
-    }
+      :root {
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #212521;
+        background: #f0f0eb;
+        font-synthesis: none;
+        --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
 
-    body { margin: 0; }
-    button { font: inherit; }
-    [hidden] { display: none !important; }
+      body {
+        margin: 0;
+      }
+      button {
+        font: inherit;
+      }
+      [hidden] {
+        display: none !important;
+      }
 
-    .board {
-      max-width: 560px;
-      margin: auto;
-      padding: 54px 36px 64px;
-    }
+      .board {
+        max-width: 560px;
+        margin: auto;
+        padding: 54px 36px 64px;
+      }
 
-    .board-header {
-      display: flex;
-      flex-direction: column;
-      align-items: start;
-      gap: 24px;
-      margin-bottom: 33px;
-      padding-bottom: 26px;
-      border-bottom: 1px solid #cdcec5;
-    }
+      .board-header {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: 24px;
+        margin-bottom: 33px;
+        padding-bottom: 26px;
+        border-bottom: 1px solid #cdcec5;
+      }
 
-    h1, h2, p { margin: 0; }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
 
-    h1 {
-      font-size: clamp(30px, 4vw, 49px);
-      font-weight: 680;
-      line-height: 1.05;
-      letter-spacing: -.055em;
-    }
+      h1 {
+        font-size: clamp(30px, 4vw, 49px);
+        font-weight: 680;
+        line-height: 1.05;
+        letter-spacing: -0.055em;
+      }
 
-    .board-header p {
-      color: #52584f;
-      margin-top: 11px;
-      font-size: 14px;
-    }
+      .board-header p {
+        color: #52584f;
+        margin-top: 11px;
+        font-size: 14px;
+      }
 
-    .state-picker {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-    }
+      .state-picker {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+      }
 
-    .state-picker button {
-      border: 1px solid transparent;
-      border-radius: 5px;
-      padding: 7px 9px;
-      background: transparent;
-      color: #484d45;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-    }
+      .state-picker button {
+        border: 1px solid transparent;
+        border-radius: 5px;
+        padding: 7px 9px;
+        background: transparent;
+        color: #484d45;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+      }
 
-    .state-picker button:hover { background: #e2e3db; }
+      .state-picker button:hover {
+        background: #e2e3db;
+      }
 
-    .state-picker button[aria-pressed="true"] {
-      color: #f7f8f1;
-      background: #282d27;
-      border-color: #282d27;
-    }
+      .state-picker button[aria-pressed="true"] {
+        color: #f7f8f1;
+        background: #282d27;
+        border-color: #282d27;
+      }
 
-    button:focus-visible {
-      outline: 2px solid #345eab;
-      outline-offset: 3px;
-    }
+      button:focus-visible {
+        outline: 2px solid #345eab;
+        outline-offset: 3px;
+      }
 
-    .popup {
-      width: 100%;
-      max-width: 328px;
-      overflow: hidden;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--edge);
-      border-radius: var(--radius, 8px);
-      line-height: 1.4;
-    }
+      .popup {
+        width: 100%;
+        max-width: 328px;
+        overflow: hidden;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--edge);
+        border-radius: var(--radius, 8px);
+        line-height: 1.4;
+      }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 700;
-    }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+      }
 
-    .brand svg {
-      width: 16px;
-      height: 16px;
-      flex: none;
-    }
+      .brand svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
 
-    .page { min-width: 0; }
+      .page {
+        min-width: 0;
+      }
 
-    .domain, .url {
-      display: block;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
+      .domain,
+      .url {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
 
-    .domain {
-      font-size: 16px;
-      font-weight: 650;
-    }
+      .domain {
+        font-size: 16px;
+        font-weight: 650;
+      }
 
-    .url {
-      margin-top: 3px;
-      color: var(--muted);
-      font: 13px/1.5 var(--mono);
-    }
+      .url {
+        margin-top: 3px;
+        color: var(--muted);
+        font: 13px/1.5 var(--mono);
+      }
 
-    .group ul {
-      padding: 0;
-      margin: 0;
-      list-style: none;
-    }
+      .group ul {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
 
-    .row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 9px;
-      padding-block: 5px;
-    }
+      .row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 9px;
+        padding-block: 5px;
+      }
 
-    .row span:first-child {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
+      .row span:first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
 
-    .version {
-      flex: none;
-      max-width: 55%;
-      color: var(--muted);
-      font: 13px/1.4 var(--mono);
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
+      .version {
+        flex: none;
+        max-width: 55%;
+        color: var(--muted);
+        font: 13px/1.4 var(--mono);
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
 
-    .version.exact { color: var(--ink); }
-    .version.pending { color: var(--accent); }
+      .version.exact {
+        color: var(--ink);
+      }
+      .version.pending {
+        color: var(--accent);
+      }
 
-    .status {
-      display: grid;
-      align-content: center;
-      gap: 4px;
-      min-height: 76px;
-      padding: 12px 14px;
-    }
+      .status {
+        display: grid;
+        align-content: center;
+        gap: 4px;
+        min-height: 76px;
+        padding: 12px 14px;
+      }
 
-    .status-title { font-weight: 650; }
+      .status-title {
+        font-weight: 650;
+      }
 
-    .status-detail {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
+      .status-detail {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
 
-    .status-meter {
-      height: 2px;
-      overflow: hidden;
-      background: var(--line);
-      margin-top: 5px;
-    }
+      .status-meter {
+        height: 2px;
+        overflow: hidden;
+        background: var(--line);
+        margin-top: 5px;
+      }
 
-    .status-meter::before {
-      content: "";
-      display: block;
-      width: 25%;
-      height: 100%;
-      background: var(--accent);
-      animation: scan 1.5s ease-in-out infinite alternate;
-    }
+      .status-meter::before {
+        content: "";
+        display: block;
+        width: 25%;
+        height: 100%;
+        background: var(--accent);
+        animation: scan 1.5s ease-in-out infinite alternate;
+      }
 
-    @keyframes scan {
-      from { transform: translateX(0); }
-      to { transform: translateX(300%); }
-    }
+      @keyframes scan {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(300%);
+        }
+      }
 
-    @media (prefers-reduced-motion: reduce) {
-      .status-meter::before { animation: none; }
-    }
+      @media (prefers-reduced-motion: reduce) {
+        .status-meter::before {
+          animation: none;
+        }
+      }
 
-    .console {
-      --surface: #202021;
-      --edge: #3d3d41;
-      --ink: #f0efec;
-      --muted: #b4b1ad;
-      --accent: #eabc86;
-      --line: #464449;
-      --radius: 5px;
-      font-family: var(--mono);
-      font-size: 14px;
-    }
+      .console {
+        --surface: #202021;
+        --edge: #3d3d41;
+        --ink: #f0efec;
+        --muted: #b4b1ad;
+        --accent: #eabc86;
+        --line: #464449;
+        --radius: 5px;
+        font-family: var(--mono);
+        font-size: 14px;
+      }
 
-    .console .brand {
-      padding: 8px 12px;
-      background: #29292c;
-      color: var(--ink);
-      border-bottom: 1px solid var(--line);
-    }
+      .console .brand {
+        padding: 8px 12px;
+        background: #29292c;
+        color: var(--ink);
+        border-bottom: 1px solid var(--line);
+      }
 
-    .console .page { padding: 11px 12px; }
+      .console .page {
+        padding: 11px 12px;
+      }
 
-    .console .content { padding: 0 12px 11px; }
+      .console .content {
+        padding: 0 12px 11px;
+      }
 
-    .console .group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      margin-top: 4px;
-    }
+      .console .group {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin-top: 4px;
+      }
 
-    .console h2 {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
-    }
+      .console h2 {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+      }
 
-    .console h2::after {
-      content: "";
-      flex: 1;
-      border-top: 1px dashed var(--line);
-    }
+      .console h2::after {
+        content: "";
+        flex: 1;
+        border-top: 1px dashed var(--line);
+      }
 
-    .console .row { padding-block: 4px; }
+      .console .row {
+        padding-block: 4px;
+      }
 
-    .console .status {
-      grid-template-columns: 12px minmax(0, 1fr);
-      gap: 4px 8px;
-      min-height: 65px;
-      padding: 10px 0 6px;
-      border-top: 1px dashed var(--line);
-    }
+      .console .status {
+        grid-template-columns: 12px minmax(0, 1fr);
+        gap: 4px 8px;
+        min-height: 65px;
+        padding: 10px 0 6px;
+        border-top: 1px dashed var(--line);
+      }
 
-    .console .status-title { font-weight: 500; }
+      .console .status-title {
+        font-weight: 500;
+      }
 
-    .console .status-mark {
-      display: block;
-      color: var(--muted);
-    }
+      .console .status-mark {
+        display: block;
+        color: var(--muted);
+      }
 
-    .console .status[data-state="loading"] .status-mark,
-    .console .status[data-state="restricted"] .status-mark {
-      color: var(--accent);
-    }
+      .console .status[data-state="loading"] .status-mark,
+      .console .status[data-state="restricted"] .status-mark {
+        color: var(--accent);
+      }
 
-    .console .status-detail,
-    .console .status-meter {
-      grid-column: 2;
-    }
+      .console .status-detail,
+      .console .status-meter {
+        grid-column: 2;
+      }
 
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
 
-    @media (max-width: 600px) {
-      .board { padding: 30px 16px 42px; }
-      .board-header { gap: 15px; }
-    }
-  </style>
-</head>
-<body>
-  <main class="board">
-    <header class="board-header">
-      <div>
-        <h1>DevSniff Console</h1>
-        <p>Preview the popup with a sample scan.</p>
-      </div>
-      <div class="state-picker" role="group" aria-label="Preview state">
-        <button type="button" data-state="results" aria-pressed="true">Results</button>
-        <button type="button" data-state="version" aria-pressed="false">Version lookup</button>
-        <button type="button" data-state="loading" aria-pressed="false">Scanning</button>
-        <button type="button" data-state="empty" aria-pressed="false">Empty</button>
-        <button type="button" data-state="restricted" aria-pressed="false">Restricted</button>
-      </div>
-    </header>
-
-    <p class="visually-hidden" role="status" id="announcement"></p>
-    <article class="popup console" aria-label="Extension popup preview">
-      <header class="header">
-        <div class="brand">
-          <svg width="16" height="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-            <path fill="#65625d" d="M1 0h14v1h1v14h-1v1H1v-1H0V1h1z"/>
-            <path fill="#242424" d="M1 1h14v3H1z"/>
-            <path fill="#f5f1e4" d="M2 2h1v1H2zM4 2h1v1H4zM1 4h14v11H1z"/>
-            <path fill="#242424" d="M3 7h9v1H3zM3 11h5v1H3z"/>
-          </svg>
-          <span>DevSniff</span>
+      @media (max-width: 600px) {
+        .board {
+          padding: 30px 16px 42px;
+        }
+        .board-header {
+          gap: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="board">
+      <header class="board-header">
+        <div>
+          <h1>DevSniff Console</h1>
+          <p>Preview the popup with a sample scan.</p>
         </div>
-        <div class="page">
-          <p class="domain"></p>
-          <p class="url"></p>
+        <div class="state-picker" role="group" aria-label="Preview state">
+          <button type="button" data-state="results" aria-pressed="true">Results</button>
+          <button type="button" data-state="version" aria-pressed="false">Version lookup</button>
+          <button type="button" data-state="loading" aria-pressed="false">Scanning</button>
+          <button type="button" data-state="empty" aria-pressed="false">Empty</button>
+          <button type="button" data-state="restricted" aria-pressed="false">Restricted</button>
         </div>
       </header>
-      <div class="content">
-        <div class="groups"></div>
-        <div class="status" hidden>
-          <span class="status-mark" aria-hidden="true"></span>
-          <p class="status-title"></p>
-          <p class="status-detail" hidden></p>
-          <div class="status-meter" aria-hidden="true" hidden></div>
+
+      <p class="visually-hidden" role="status" id="announcement"></p>
+      <article class="popup console" aria-label="Extension popup preview">
+        <header class="header">
+          <div class="brand">
+            <svg
+              width="16"
+              height="16"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 16 16"
+              shape-rendering="crispEdges"
+            >
+              <path fill="#65625d" d="M1 0h14v1h1v14h-1v1H1v-1H0V1h1z" />
+              <path fill="#242424" d="M1 1h14v3H1z" />
+              <path fill="#f5f1e4" d="M2 2h1v1H2zM4 2h1v1H4zM1 4h14v11H1z" />
+              <path fill="#242424" d="M3 7h9v1H3zM3 11h5v1H3z" />
+            </svg>
+            <span>DevSniff</span>
+          </div>
+          <div class="page">
+            <p class="domain"></p>
+            <p class="url"></p>
+          </div>
+        </header>
+        <div class="content">
+          <div class="groups"></div>
+          <div class="status" hidden>
+            <span class="status-mark" aria-hidden="true"></span>
+            <p class="status-title"></p>
+            <p class="status-detail" hidden></p>
+            <div class="status-meter" aria-hidden="true" hidden></div>
+          </div>
         </div>
-      </div>
-    </article>
-  </main>
+      </article>
+    </main>
 
-  <script>
-    const sampleGroups = [
-      { name: "Frameworks", items: [
-        { name: "React", version: "19.1.0", lookup: true },
-        { name: "Next.js" },
-      ] },
-      { name: "Libraries", items: [
-        { name: "GSAP", version: "3.13.0" },
-      ] },
-      { name: "Analytics", items: [
-        { name: "Google Tag Manager" },
-        { name: "Google Analytics 4" },
-        { name: "Microsoft Clarity" },
-      ] },
-      { name: "Server & Hosting", ip: "203.0.113.10", items: [
-        { name: "Express", source: "X-Powered-By" },
-        { name: "nginx", source: "Server" },
-        { name: "Cloudflare", source: "CF-Ray" },
-      ] },
-    ];
+    <script>
+      const sampleGroups = [
+        {
+          name: "Frameworks",
+          items: [{ name: "React", version: "19.1.0", lookup: true }, { name: "Next.js" }],
+        },
+        { name: "Libraries", items: [{ name: "GSAP", version: "3.13.0" }] },
+        {
+          name: "Analytics",
+          items: [
+            { name: "Google Tag Manager" },
+            { name: "Google Analytics 4" },
+            { name: "Microsoft Clarity" },
+          ],
+        },
+        {
+          name: "Server & Hosting",
+          ip: "203.0.113.10",
+          items: [
+            { name: "Express", source: "X-Powered-By" },
+            { name: "nginx", source: "Server" },
+            { name: "Cloudflare", source: "CF-Ray" },
+          ],
+        },
+      ];
 
-    const scanStates = {
-      loading: { title: "Scanning page…", mark: ">" },
-      empty: { title: "No supported technologies found", mark: "–" },
-      restricted: {
-        title: "Browser page restricted",
-        mark: "!",
-        detail: "Extensions can’t inspect internal browser pages.",
-      },
-    };
+      const scanStates = {
+        loading: { title: "Scanning page…", mark: ">" },
+        empty: { title: "No supported technologies found", mark: "–" },
+        restricted: {
+          title: "Browser page restricted",
+          mark: "!",
+          detail: "Extensions can’t inspect internal browser pages.",
+        },
+      };
 
-    const samplePage = new URL("https://studio.example/projects/industrial-design/speaker-series");
-    const restrictedPage = new URL("chrome://extensions/");
-    const domain = document.querySelector(".domain");
-    const url = document.querySelector(".url");
-    const groups = document.querySelector(".groups");
-    const status = document.querySelector(".status");
-    const detail = status.querySelector(".status-detail");
-    const stateButtons = document.querySelectorAll("[data-state]");
-    const announcement = document.querySelector("#announcement");
+      const samplePage = new URL(
+        "https://studio.example/projects/industrial-design/speaker-series",
+      );
+      const restrictedPage = new URL("chrome://extensions/");
+      const domain = document.querySelector(".domain");
+      const url = document.querySelector(".url");
+      const groups = document.querySelector(".groups");
+      const status = document.querySelector(".status");
+      const detail = status.querySelector(".status-detail");
+      const stateButtons = document.querySelectorAll("[data-state]");
+      const announcement = document.querySelector("#announcement");
 
-    function renderGroup(group, state) {
-      const section = document.createElement("section");
-      section.className = "group";
-      const heading = document.createElement("h2");
-      heading.textContent = group.name;
-      const list = document.createElement("ul");
-      for (const item of group.items) {
-        const row = document.createElement("li");
-        row.className = "row";
-        const name = document.createElement("span");
-        name.textContent = item.name;
-        const version = document.createElement("span");
-        const pending = state === "version" && item.lookup;
+      function renderGroup(group, state) {
+        const section = document.createElement("section");
+        section.className = "group";
+        const heading = document.createElement("h2");
+        heading.textContent = group.name;
+        const list = document.createElement("ul");
+        for (const item of group.items) {
+          const row = document.createElement("li");
+          row.className = "row";
+          const name = document.createElement("span");
+          name.textContent = item.name;
+          const version = document.createElement("span");
+          const pending = state === "version" && item.lookup;
 
-        version.className = "version";
-        if (item.source) {
-          version.textContent = item.source;
-        } else if (pending) {
-          version.classList.add("pending");
-          version.textContent = "Checking version…";
-        } else if (item.version) {
-          version.classList.add("exact");
-          version.textContent = `v${item.version}`;
+          version.className = "version";
+          if (item.source) {
+            version.textContent = item.source;
+          } else if (pending) {
+            version.classList.add("pending");
+            version.textContent = "Checking version…";
+          } else if (item.version) {
+            version.classList.add("exact");
+            version.textContent = `v${item.version}`;
+          } else {
+            version.textContent = "Version unknown";
+          }
+
+          row.append(name, version);
+          list.append(row);
+        }
+        if (group.ip) {
+          const address = document.createElement("li");
+          address.className = "row";
+          const addressName = document.createElement("span");
+          addressName.textContent = "Connection IP";
+          addressName.title =
+            "IP reported by the browser for the connection, which may be a proxy.";
+          const ip = document.createElement("span");
+          ip.className = "version exact";
+          ip.textContent = group.ip;
+          address.append(addressName, ip);
+
+          list.append(address);
+        }
+        section.append(heading, list);
+        return section;
+      }
+
+      function render(state) {
+        const page = state === "restricted" ? restrictedPage : samplePage;
+        const scan = scanStates[state];
+        domain.textContent = state === "restricted" ? "Extensions" : page.hostname;
+        domain.title = domain.textContent;
+        url.textContent = page.href;
+        url.title = page.href;
+
+        status.hidden = !scan;
+        if (scan) {
+          status.dataset.state = state;
+          status.querySelector(".status-mark").textContent = scan.mark;
+          status.querySelector(".status-title").textContent = scan.title;
+          status.querySelector(".status-meter").hidden = state !== "loading";
+          detail.textContent = scan.detail ?? "";
+          detail.hidden = !scan.detail;
+          groups.replaceChildren();
         } else {
-          version.textContent = "Version unknown";
+          groups.replaceChildren(...sampleGroups.map((group) => renderGroup(group, state)));
         }
 
-        row.append(name, version);
-        list.append(row);
-      }
-      if (group.ip) {
-        const address = document.createElement("li");
-        address.className = "row";
-        const addressName = document.createElement("span");
-        addressName.textContent = "Connection IP";
-        addressName.title = "IP reported by the browser for the connection, which may be a proxy.";
-        const ip = document.createElement("span");
-        ip.className = "version exact";
-        ip.textContent = group.ip;
-        address.append(addressName, ip);
-
-        list.append(address);
-      }
-      section.append(heading, list);
-      return section;
-    }
-
-    function render(state) {
-      const page = state === "restricted" ? restrictedPage : samplePage;
-      const scan = scanStates[state];
-      domain.textContent = state === "restricted" ? "Extensions" : page.hostname;
-      domain.title = domain.textContent;
-      url.textContent = page.href;
-      url.title = page.href;
-
-      status.hidden = !scan;
-      if (scan) {
-        status.dataset.state = state;
-        status.querySelector(".status-mark").textContent = scan.mark;
-        status.querySelector(".status-title").textContent = scan.title;
-        status.querySelector(".status-meter").hidden = state !== "loading";
-        detail.textContent = scan.detail ?? "";
-        detail.hidden = !scan.detail;
-        groups.replaceChildren();
-      } else {
-        groups.replaceChildren(...sampleGroups.map((group) => renderGroup(group, state)));
+        for (const button of stateButtons) {
+          button.setAttribute("aria-pressed", String(button.dataset.state === state));
+        }
       }
 
       for (const button of stateButtons) {
-        button.setAttribute("aria-pressed", String(button.dataset.state === state));
+        button.addEventListener("click", () => {
+          render(button.dataset.state);
+          announcement.textContent = `${button.textContent} shown in the preview.`;
+        });
       }
-    }
 
-    for (const button of stateButtons) {
-      button.addEventListener("click", () => {
-        render(button.dataset.state);
-        announcement.textContent = `${button.textContent} shown in the preview.`;
-      });
-    }
-
-    render("results");
-  </script>
-</body>
+      render("results");
+    </script>
+  </body>
 </html>
