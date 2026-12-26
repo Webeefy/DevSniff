@@ -187,7 +187,38 @@
     }
     .states button[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: #f5f4ed; }
     .states button:hover:not([aria-pressed="true"]) { background: var(--control-hover); }
+    .scheme-picker { align-items: center; margin-bottom: 10px; }
+    .scheme-picker .control-label { margin-right: 4px; }
     .popup-well { display: grid; justify-items: center; min-height: 328px; }
+    .popup-well[data-scheme="light"] {
+      --popup-surface: #f9faf5;
+      --popup-brand: #e9eee2;
+      --popup-ink: #1d281e;
+      --popup-edge: #a7b3a3;
+      --popup-divider: #c6d0c0;
+      --popup-muted: #526250;
+      --popup-group: #4b5c49;
+      --popup-rule: #a1ae9d;
+      --popup-value: #415240;
+      --popup-shadow: #283c2826;
+      --accent: #345c28;
+    }
+
+    :root:is([data-palette="neutral"], [data-palette="amber"]) .popup-well[data-scheme="light"] {
+      --popup-surface: #fafafa;
+      --popup-brand: #ededed;
+      --popup-ink: #242424;
+      --popup-edge: #ababab;
+      --popup-divider: #cdcdcd;
+      --popup-muted: #555555;
+      --popup-group: #505050;
+      --popup-rule: #a7a7a7;
+      --popup-value: #494949;
+      --popup-shadow: #00000022;
+      --accent: #343434;
+    }
+
+    :root[data-palette="amber"] .popup-well[data-scheme="light"] { --accent: #864515; }
 
     .popup {
       width: 328px;
@@ -464,6 +495,11 @@
         <figure class="asset">
           <figcaption class="asset-caption"><h3>Extension popup</h3><span class="asset-meta">328 px</span></figcaption>
           <div class="popup-stage">
+            <div class="states scheme-picker" role="group" aria-labelledby="scheme-label">
+              <span class="control-label" id="scheme-label">Popup appearance</span>
+              <button type="button" data-scheme-choice="dark" aria-pressed="true">Dark</button>
+              <button type="button" data-scheme-choice="light" aria-pressed="false">Light</button>
+            </div>
             <div class="states" role="group" aria-label="Sample popup state">
               <button type="button" data-state="results" aria-pressed="true">Results</button>
               <button type="button" data-state="lookup" aria-pressed="false">Version lookup</button>
@@ -471,7 +507,7 @@
               <button type="button" data-state="empty" aria-pressed="false">Empty</button>
               <button type="button" data-state="restricted" aria-pressed="false">Restricted</button>
             </div>
-            <div class="popup-well" aria-live="polite"></div>
+            <div class="popup-well" data-scheme="dark" aria-live="polite"></div>
           </div>
         </figure>
       </div>
@@ -661,6 +697,12 @@
     });
 
     const popupWell = document.querySelector('.popup-well');
+    const schemeButtons = document.querySelectorAll('[data-scheme-choice]');
+    schemeButtons.forEach(button => button.addEventListener('click', () => {
+      popupWell.dataset.scheme = button.dataset.schemeChoice;
+      schemeButtons.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+    }));
+
     const stateButtons = document.querySelectorAll('[data-state]');
 
     function showState(state) {
