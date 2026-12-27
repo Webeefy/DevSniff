@@ -24,6 +24,7 @@ const technologyGroups = [
       ["htmx", "htmx"],
       ["gsap", "GSAP"],
       ["litElement", "LitElement"],
+      ["polymer", "Polymer"],
     ],
   },
   {

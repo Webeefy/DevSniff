@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- [Extension] Added Polymer detection and exact versions when exposed by the page.
 - [Extension] Added LitElement detection and improved exact React version lookup for Turbopack builds and GitHub.
 - [Website + GitHub] Linked the Chrome Web Store, Firefox Add-ons, and Microsoft Edge Add-ons listings from the website and README.
 - [Website + GitHub] Created a shared social preview image for the DevSniff website and GitHub repository. The website homepage uses it for link previews.

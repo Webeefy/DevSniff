@@ -25,6 +25,7 @@ interface DevStack {
   htmx: StackItem;
   gsap: StackItem;
   litElement: StackItem;
+  polymer: StackItem;
   angularjs: StackItem;
   sveltekit: StackItem;
   gtm: StackItem;

@@ -11,7 +11,7 @@ DevSniff is a browser extension that identifies frameworks, CMSs, libraries, ana
 | Category         | Technologies                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------- |
 | Frameworks       | Vue 2–3, Nuxt 2–4, React, Next.js (Pages Router and App Router), Angular, AngularJS, Astro, SvelteKit |
-| Libraries        | jQuery, Bootstrap, Alpine.js, htmx, GSAP, LitElement                                                  |
+| Libraries        | jQuery, Bootstrap, Alpine.js, htmx, GSAP, LitElement, Polymer                                         |
 | CMS              | WordPress, Joomla, Drupal, 1C-Bitrix, Ghost                                                           |
 | E-commerce       | Shopify, WooCommerce                                                                                  |
 | Page builders    | Elementor, Wix, Squarespace, Tilda, Webflow                                                           |

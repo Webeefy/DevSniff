@@ -45,6 +45,7 @@ type PageWindow = Window & {
   htmx?: { ajax?: unknown; process?: unknown; version?: unknown };
   gsap?: { to?: unknown; timeline?: unknown; version?: unknown };
   litElementVersions?: unknown;
+  Polymer?: { Element?: unknown; dom?: unknown; version?: unknown };
   angular?: { module?: unknown; bootstrap?: unknown; version?: { full?: unknown } };
   google_tag_manager?: Record<string, unknown>;
   gtag?: unknown;
@@ -91,6 +92,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
     htmx: false,
     gsap: false,
     litElement: false,
+    polymer: false,
     angularjs: false,
     sveltekit: false,
     gtm: false,
@@ -321,6 +323,14 @@ export function detectPage(toolbarOnly = false): PageDetection {
               ? { version: [...exactVersions][0] }
               : true;
         }
+      }
+    } catch {
+      // Ignore inaccessible runtime globals.
+    }
+    try {
+      const polymer = page.Polymer;
+      if (typeof polymer?.Element === "function" && typeof polymer.dom === "function") {
+        stack.polymer = versioned(polymer.version);
       }
     } catch {
       // Ignore inaccessible runtime globals.
