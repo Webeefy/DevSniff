@@ -8,15 +8,15 @@ DevSniff is a browser extension that identifies frameworks, CMSs, libraries, ana
 
 ## What DevSniff detects
 
-| Category         | Technologies                                                                                          |
-| ---------------- | ----------------------------------------------------------------------------------------------------- |
-| Frameworks       | Vue 2–3, Nuxt 2–4, React, Next.js (Pages Router and App Router), Angular, AngularJS, Astro, SvelteKit |
-| Libraries        | jQuery, Bootstrap, Alpine.js, htmx, GSAP, LitElement, Polymer                                         |
-| CMS              | WordPress, Joomla, Drupal, 1C-Bitrix, Ghost                                                           |
-| E-commerce       | Shopify, WooCommerce                                                                                  |
-| Page builders    | Elementor, Wix, Squarespace, Tilda, Webflow                                                           |
-| Analytics        | Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity                 |
-| Server & Hosting | Express, PHP, ASP.NET, nginx, Apache, Microsoft IIS, LiteSpeed, Caddy, Cloudflare, Vercel, Netlify    |
+| Category         | Technologies                                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Frameworks       | Vue 2–3, Nuxt 2–4, React, Next.js (Pages Router and App Router), Angular, AngularJS, Astro, SvelteKit                        |
+| Libraries        | jQuery, Bootstrap, Alpine.js, htmx, GSAP, LitElement, Polymer, Emotion                                                       |
+| CMS              | WordPress, Joomla, Drupal, 1C-Bitrix, Ghost, HubSpot CMS                                                                     |
+| E-commerce       | Shopify, WooCommerce                                                                                                         |
+| Page builders    | Elementor, Wix, Squarespace, Tilda, Webflow                                                                                  |
+| Analytics        | Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity                                        |
+| Server & Hosting | Express, PHP, ASP.NET, nginx, Apache, Microsoft IIS, LiteSpeed, Caddy, Envoy, Cloudflare, Vercel, Netlify, Amazon CloudFront |
 
 The toolbar icon can identify Angular, Vue, React, or WordPress at a glance. When more than one of them is present, the icon follows that priority order. The popup can show multiple technologies on the same page.
 
@@ -26,7 +26,7 @@ DevSniff inspects the top-level HTTP or HTTPS page for runtime objects, HTML met
 
 The popup shows **Version unknown** when it can identify a technology but can’t determine its exact version. To check for a React version, DevSniff can read referenced Next.js or React scripts from the same origin. On GitHub it can also read the standalone React script referenced on GitHub’s asset CDN. To check for a WordPress version, it can read the generator metadata in a same-origin RSS feed. Analytics results depend on the resources and tag configuration the page exposes, which can vary with consent and browser settings.
 
-**Server & Hosting** shows recognized main-document response headers and the remote IP reported by the browser when available. Each technology lists its source header, such as `X-Powered-By` for Express or `CF-Ray` for Cloudflare. DevSniff uses the browser’s existing response and keeps these results for the current document in session storage. A tab already open when the extension starts may need a reload.
+**Server & Hosting** shows recognized main-document response headers and the remote IP reported by the browser when available. Each technology lists its source headers, such as `X-Powered-By` for Express or `CF-Ray` for Cloudflare. DevSniff uses the browser’s existing response and keeps these results for the current document in session storage. A tab already open when the extension starts may need a reload.
 
 The **Connection IP** is the address the browser reports for the connection. A local VPN proxy can appear as `127.0.0.1` or `::1`. A CDN or reverse proxy can also be the reported endpoint.
 

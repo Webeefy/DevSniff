@@ -25,6 +25,7 @@ const technologyGroups = [
       ["gsap", "GSAP"],
       ["litElement", "LitElement"],
       ["polymer", "Polymer"],
+      ["emotion", "Emotion"],
     ],
   },
   {
@@ -35,6 +36,7 @@ const technologyGroups = [
       ["drupal", "Drupal"],
       ["bitrix", "1C-Bitrix"],
       ["ghost", "Ghost"],
+      ["hubspot", "HubSpot CMS"],
     ],
   },
   {

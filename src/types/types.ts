@@ -23,6 +23,8 @@ interface SupplementalStack {
   drupal: StackItem;
   bitrix: StackItem;
   ghost: StackItem;
+  hubspot: StackItem;
+  emotion: StackItem;
   bootstrap: StackItem;
   alpine: StackItem;
   htmx: StackItem;

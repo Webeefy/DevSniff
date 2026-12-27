@@ -251,6 +251,11 @@
         padding: 11px 12px;
       }
 
+      .console .groups {
+        max-height: 480px;
+        overflow: auto;
+      }
+
       .console .content {
         padding: 0 12px 11px;
       }
@@ -391,7 +396,12 @@
             { name: "GSAP", version: "3.13.0" },
             { name: "LitElement", version: "3.3.1" },
             { name: "Polymer", version: "3.5.0" },
+            { name: "Emotion" },
           ],
+        },
+        {
+          name: "CMS",
+          items: [{ name: "HubSpot CMS" }],
         },
         {
           name: "Analytics",
@@ -406,7 +416,8 @@
           ip: "203.0.113.10",
           items: [
             { name: "Express", source: "X-Powered-By" },
-            { name: "nginx", source: "Server" },
+            { name: "Envoy", source: "Server" },
+            { name: "Amazon CloudFront", source: "X-Amz-Cf-Id, X-Amz-Cf-Pop" },
             { name: "Cloudflare", source: "CF-Ray" },
           ],
         },

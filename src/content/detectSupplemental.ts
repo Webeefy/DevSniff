@@ -40,6 +40,8 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
     drupal: false,
     bitrix: false,
     ghost: false,
+    hubspot: false,
+    emotion: false,
     bootstrap: false,
     alpine: false,
     htmx: false,
@@ -80,6 +82,7 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
 
   function detectSitePlatforms(generators: string[]): void {
     for (const generator of generators) {
+      stack.hubspot ||= /^HubSpot$/i.test(generator);
       stack.wix ||= /^Wix(?:\.com)?(?: Website Builder)?$/i.test(generator);
       stack.squarespace ||= /^Squarespace$/i.test(generator);
       stack.tilda ||= /^Tilda(?: Publishing)?$/i.test(generator);
@@ -191,7 +194,37 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
     );
   }
 
+  function detectEmotion(): boolean {
+    const styles = document.querySelectorAll<HTMLStyleElement>("style[data-emotion]");
+    for (let i = 0; i < Math.min(styles.length, 16); i++) {
+      const style = styles[i];
+      const [key, ...ids] = (style.dataset.emotion ?? "").trim().split(/\s+/, 9);
+      if (!/^[a-z][a-z-]{0,63}$/.test(key)) continue;
+
+      // Server-rendered tags list serialized IDs. Client-side tags use data-s and CSSOM.
+      if (ids.length) {
+        const css = (style.textContent ?? "").slice(0, 32768);
+        if (
+          ids.some(
+            (id) => /^[\w-]{1,128}$/.test(id) && new RegExp(`\\.${key}-${id}(?![\\w-])`).test(css),
+          )
+        )
+          return true;
+      } else if (style.hasAttribute("data-s")) {
+        const rules = style.sheet?.cssRules;
+        if (!rules) continue;
+        const selector = new RegExp(`\\.${key}-[a-z0-9]+`);
+        for (let j = 0; j < Math.min(rules.length, 8); j++) {
+          const rule = rules[j];
+          if (rule instanceof CSSStyleRule && selector.test(rule.selectorText)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
   function detectFrontendLibraries(): void {
+    stack.emotion = readPageSignal(detectEmotion);
     try {
       const jquery = typeof page.jQuery === "function" ? page.jQuery : page.$;
       const plugins =

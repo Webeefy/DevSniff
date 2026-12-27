@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Extension] Added HubSpot CMS and Emotion detection, plus Amazon CloudFront and Envoy in Server & Hosting.
+
 - [Extension] Added Polymer detection and exact versions when exposed by the page.
 - [Extension] Added LitElement detection and improved exact React version lookup for Turbopack builds and GitHub.
 - [Website + GitHub] Linked the Chrome Web Store, Firefox Add-ons, and Microsoft Edge Add-ons listings from the website and README.
