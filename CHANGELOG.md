@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- [Website + GitHub] Linked the Firefox Add-ons and Microsoft Edge Add-ons listings from the website and README.
+- [Website + GitHub] Linked the Chrome Web Store, Firefox Add-ons, and Microsoft Edge Add-ons listings from the website and README.
 - [Website + GitHub] Created a shared social preview image for the DevSniff website and GitHub repository. The website homepage uses it for link previews.
 - [Development] Switched extension builds to WXT. Development commands can launch Brave or Firefox with hot reload. Unpacked production builds are now in `release/chrome-mv3/` and `release/firefox-mv3/`.
 - [Development + GitHub] Added formatting and lint checks, a pre-commit hook for staged files, and CI builds for Chromium, Firefox, and the website.
