@@ -31,3 +31,9 @@ Improve exact React version detection on modern Next.js builds and on GitHub. Ad
 - Svelte can report its major version even when SvelteKit is absent. Preserve the distinction between an exact version and a major version.
 - Consider MediaWiki under CMS using the generator tag and Fastly under Server & Hosting using provider-specific response headers.
 - Evaluate Cloudflare Web Analytics and React Router separately. Keep Hotwire Turbo, Granian, and standalone lit-html in the backlog.
+
+## Verification on 2026-12-27
+
+- The updated Brave popup showed React 19.3.1 on GitHub, React 19.3.0-canary-a1612768-20261130 on nextjs.org, and React 19.3.0-canary-89d7b2b4-20261123 on openai.com.
+- The updated popup showed LitElement 3.3.1 in a signed-in Reddit session. A local fixture showed LitElement 3.3.1 alongside jQuery 3.7.1. A fixture with two distinct LitElement versions showed Version unknown. A lit-html-only fixture with an invalid LitElement version produced no LitElement result.
+- Isolated lookup checks covered the older webpack and module preload formats, GitHub CDN origin and credentials, conflicting React versions, navigation, request and byte limits, and the timeout.

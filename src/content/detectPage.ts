@@ -44,6 +44,7 @@ type PageWindow = Window & {
   Alpine?: { start?: unknown; reactive?: unknown; version?: unknown };
   htmx?: { ajax?: unknown; process?: unknown; version?: unknown };
   gsap?: { to?: unknown; timeline?: unknown; version?: unknown };
+  litElementVersions?: unknown;
   angular?: { module?: unknown; bootstrap?: unknown; version?: { full?: unknown } };
   google_tag_manager?: Record<string, unknown>;
   gtag?: unknown;
@@ -89,6 +90,7 @@ export function detectPage(toolbarOnly = false): PageDetection {
     alpine: false,
     htmx: false,
     gsap: false,
+    litElement: false,
     angularjs: false,
     sveltekit: false,
     gtm: false,
@@ -299,6 +301,26 @@ export function detectPage(toolbarOnly = false): PageDetection {
       const gsap = page.gsap;
       if (typeof gsap?.to === "function" && typeof gsap.timeline === "function") {
         stack.gsap = versioned(gsap.version);
+      }
+    } catch {
+      // Ignore inaccessible runtime globals.
+    }
+    try {
+      const versions = page.litElementVersions;
+      if (Array.isArray(versions)) {
+        const maxVersions = 32;
+        const exactVersions = new Set(
+          versions
+            .slice(0, maxVersions)
+            .map(versioned)
+            .flatMap((item) => (typeof item === "object" ? [item.version] : [])),
+        );
+        if (exactVersions.size > 0) {
+          stack.litElement =
+            versions.length <= maxVersions && exactVersions.size === 1
+              ? { version: [...exactVersions][0] }
+              : true;
+        }
       }
     } catch {
       // Ignore inaccessible runtime globals.

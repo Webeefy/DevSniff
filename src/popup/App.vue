@@ -37,6 +37,7 @@ const technologyGroups = [
       ["alpine", "Alpine.js"],
       ["htmx", "htmx"],
       ["gsap", "GSAP"],
+      ["litElement", "LitElement"],
     ],
   },
   {

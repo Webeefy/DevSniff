@@ -24,6 +24,7 @@ interface DevStack {
   alpine: StackItem;
   htmx: StackItem;
   gsap: StackItem;
+  litElement: StackItem;
   angularjs: StackItem;
   sveltekit: StackItem;
   gtm: StackItem;

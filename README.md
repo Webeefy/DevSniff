@@ -11,7 +11,7 @@ DevSniff is a browser extension that identifies frameworks, CMSs, libraries, ana
 | Category         | Technologies                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------- |
 | Frameworks       | Vue 2–3, Nuxt 2–4, React, Next.js (Pages Router and App Router), Angular, AngularJS, Astro, SvelteKit |
-| Libraries        | jQuery, Bootstrap, Alpine.js, htmx, GSAP                                                              |
+| Libraries        | jQuery, Bootstrap, Alpine.js, htmx, GSAP, LitElement                                                  |
 | CMS              | WordPress, Joomla, Drupal, 1C-Bitrix, Ghost                                                           |
 | E-commerce       | Shopify, WooCommerce                                                                                  |
 | Page builders    | Elementor, Wix, Squarespace, Tilda, Webflow                                                           |
@@ -24,7 +24,7 @@ The toolbar icon can identify Angular, Vue, React, or WordPress at a glance. Whe
 
 DevSniff inspects the top-level HTTP or HTTPS page for runtime objects, HTML metadata, and asset references. The popup rescans for up to 1.2 seconds to catch technologies that initialize after the first scan. Changes to the URL fragment keep the popup results and version lookups active. The toolbar rescans after the fragment stops changing. Browsers restrict extension access to internal pages and some protected sites.
 
-The popup shows **Version unknown** when it can identify a technology but can’t determine its exact version. To check for a React version, DevSniff can read a same-origin Next.js webpack chunk or preloaded React module that the page references. To check for a WordPress version, it can read the generator metadata in a same-origin RSS feed. Analytics results depend on the resources and tag configuration the page exposes, which can vary with consent and browser settings.
+The popup shows **Version unknown** when it can identify a technology but can’t determine its exact version. To check for a React version, DevSniff can read referenced Next.js or React scripts from the same origin. On GitHub it can also read the standalone React script referenced on GitHub’s asset CDN. To check for a WordPress version, it can read the generator metadata in a same-origin RSS feed. Analytics results depend on the resources and tag configuration the page exposes, which can vary with consent and browser settings.
 
 **Server & Hosting** shows recognized main-document response headers and the remote IP reported by the browser when available. Each technology lists its source header, such as `X-Powered-By` for Express or `CF-Ray` for Cloudflare. DevSniff uses the browser’s existing response and keeps these results for the current document in session storage. A tab already open when the extension starts may need a reload.
 
