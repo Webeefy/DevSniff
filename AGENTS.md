@@ -9,7 +9,7 @@
 ## Entrypoints & Structure
 
 - **Website:** `site/index.html`, `site/privacy/index.html`, and `site/404.html` use the shared layout from `vite.site.config.ts`. The Privacy page renders `PRIVACY.md`. Store URLs live in `site/stores.ts`, and browser selection lives in `site/landing.ts`. The site and README use the same `/install/<store>` redirects.
-- **Popup UI:** `src/entrypoints/popup/index.html` → `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`
+- **Popup UI:** `src/entrypoints/popup/index.html` → `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`. `src/popup/usePageScan.ts` owns the scan lifecycle, and `src/popup/technologyGroups.ts` builds the groups shown in the popup.
 - **Popup design preview:** `docs/design-preview.html` is a standalone reference with sample states. Update it alongside visible popup changes.
 - **Page detector:** `src/content/detectPage.ts` (executes in the active tab's MAIN world)
 - **Server & Hosting:** `src/serverHosting.ts` matches response headers and reads cached response metadata.
@@ -25,7 +25,7 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 
 - Opening the popup grants temporary access through `activeTab`. The popup queries the active tab and uses `chrome.scripting.executeScript()` to inspect its top-level HTTP or HTTPS document.
 - The popup displays results as they appear and rescans for up to 1200ms to catch late initialization. Retries and both version fallbacks target the document ID returned by the first injection. A new top-level document or a change to the URL before the fragment invalidates the result. Fragment changes update the displayed URL and preserve the scan and version lookups.
-- When adding a page detector, update `DevStack` in `src/types/types.ts`, initialize and populate its result in `src/content/detectPage.ts`, and add a display entry in `src/popup/App.vue`. Each result is independent. `false` means no match, `true` means a match without an exact version, and `{ version }` means an exact version is available.
+- When adding a page detector, update `DevStack` in `src/types/types.ts`, initialize and populate its result in `src/content/detectPage.ts`, and add a display entry in `src/popup/technologyGroups.ts`. Each result is independent. `false` means no match, `true` means a match without an exact version, and `{ version }` means an exact version is available.
 - The background script updates the tab's toolbar icon after the top-level page loads and after same-document navigation. For fragment changes, it waits 300ms after the last update and keeps the current icon while it scans. The priority is Angular, Vue, React, then WordPress, including when a higher-priority technology appears during a later retry. A page with none of these technologies uses the default icon.
 - The background script calls `detectPage(true)` for icon scans. Gate popup-only detection behind the `toolbarOnly` check.
 - Analytics detection uses script references, resource timing entries, and exposed tag configuration already present in the document. Consent and browser settings affect what the detector can see.
