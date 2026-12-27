@@ -10,7 +10,7 @@
 
 - **Website:** `site/index.html`, `site/privacy/index.html`, and `site/404.html` use the shared layout from `vite.site.config.ts`. The Privacy page renders `PRIVACY.md`. Store URLs live in `site/stores.ts`, and browser selection lives in `site/landing.ts`. The site and README use the same `/install/<store>` redirects.
 - **Popup UI:** `src/entrypoints/popup/index.html` → `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`. `src/popup/usePageScan.ts` owns the scan lifecycle, and `src/popup/technologyGroups.ts` builds the groups shown in the popup.
-- **Popup design preview:** `docs/design-preview.html` is a standalone reference with sample states. Update it alongside visible popup changes.
+- **Popup design preview:** Run `npm run dev:design` to open `docs/design-preview.html`. The Vue components and typed sample scans live in `docs/design/` and run independently of the extension. Update it alongside visible popup changes.
 - **Page detectors:** `src/content/detectPage.ts` checks the core frameworks and WordPress. `src/content/detectSupplemental.ts` checks libraries, other site platforms, storefronts, and plugins. `src/content/detectAnalytics.ts` checks analytics. All three execute in the active tab's MAIN world.
 - **Server & Hosting:** `src/serverHosting.ts` matches response headers and reads cached response metadata.
 - **React version fallback:** `src/content/readReactVersion.ts` (executes in the active tab's isolated world)

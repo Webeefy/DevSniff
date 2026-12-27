@@ -68,7 +68,7 @@ The pre-commit hook runs check-only commands on staged files. If it reports a pr
 
 To launch Brave or another browser executable, copy [`.env.example`](.env.example) to `.env.local` and set `DEVSNIFF_CHROMIUM_BINARY` or `DEVSNIFF_FIREFOX_BINARY` to its absolute path. Quote paths containing spaces. For Brave, set `DEVSNIFF_BRAVE_MINIMAL=1` to hide promotional features and disable Leo and Brave VPN in the WXT development profile.
 
-After a production build, reload the unpacked extension on the browser’s extensions page before testing. The [design preview](docs/design-preview.html) shows sample popup states. See [AGENTS.md](AGENTS.md) for the project layout and verification checklist.
+After a production build, reload the unpacked extension on the browser’s extensions page before testing. Run `npm run dev:design` to open the [Vue design preview](docs/design/) in a regular browser tab without installing the extension. Use `npm run build:design` to build it into `dist-design/`. See [AGENTS.md](AGENTS.md) for the project layout and verification checklist.
 
 See [Releasing DevSniff](docs/RELEASING.md) for the GitHub release process and [CHANGELOG.md](CHANGELOG.md) for release notes.
 

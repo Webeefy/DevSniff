@@ -9,6 +9,7 @@
     "build": "vue-tsc -b && wxt zip",
     "build:firefox": "vue-tsc -b && wxt zip -b firefox",
     "build:site": "tsc -p tsconfig.site.json && vite build --config vite.site.config.ts",
+    "build:design": "vite build --config vite.design.config.ts",
     "dev:site": "vite --config vite.site.config.ts",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
@@ -17,7 +18,8 @@
     "lint:styles": "stylelint \"**/*.{css,html,scss,vue}\" --max-warnings 0",
     "lint:fix": "npm run lint:scripts -- --fix && npm run lint:styles -- --fix",
     "lint:staged": "lint-staged",
-    "check": "npm run format:check && npm run lint && npm run build && npm run build:firefox && npm run build:site"
+    "check": "npm run format:check && npm run lint && npm run build && npm run build:firefox && npm run build:site",
+    "dev:design": "vite --config vite.design.config.ts --open /design-preview.html"
   },
   "dependencies": {
     "vue": "^3.5.46"
@@ -26,6 +28,7 @@
     "@eslint/js": "^10.0.1",
     "@types/chrome": "^0.3.8",
     "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.0.11",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@wxt-dev/module-vue": "^1.0.3",
     "eslint": "^10.17.0",

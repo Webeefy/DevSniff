@@ -1,0 +1,60 @@
+export const artworks = {
+  link: {
+    title: "Website & GitHub link artwork",
+    size: "1280 × 640",
+    width: 1280,
+    height: 640,
+    classes: "art link-art",
+  },
+  message: { title: "Link card", size: "320 px", width: 320, height: null, classes: "message" },
+  crop: {
+    title: "Centered square crop",
+    size: "1:1",
+    width: 200,
+    height: 200,
+    classes: "square-crop",
+  },
+  screenshot: {
+    title: "Complete scan",
+    size: "1280 × 800",
+    width: 1280,
+    height: 800,
+    classes: "art screenshot light",
+  },
+  supporting: {
+    title: "Versions & response headers",
+    size: "1280 × 800",
+    width: 1280,
+    height: 800,
+    classes: "art screenshot light supporting",
+  },
+  small: {
+    title: "Small promo tile",
+    size: "440 × 280",
+    width: 440,
+    height: 280,
+    classes: "art small-tile light",
+  },
+  large: {
+    title: "Marquee & large promo tile",
+    size: "1400 × 560",
+    width: 1400,
+    height: 560,
+    classes: "art large-tile light",
+  },
+  chrome: {
+    title: "Chrome icon",
+    size: "128 × 128",
+    width: 128,
+    height: 128,
+    classes: "art icon-art",
+  },
+  edge: {
+    title: "Edge icon",
+    size: "300 × 300",
+    width: 300,
+    height: 300,
+    classes: "art icon-art edge-icon light",
+  },
+};
+export type Artwork = keyof typeof artworks;
