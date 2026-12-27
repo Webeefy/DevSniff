@@ -17,11 +17,20 @@
   background: var(--surface);
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-body, h1, h2, p { margin: 0; }
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
 
-body { font: inherit; }
+body {
+  font: inherit;
+}
 
 .popup {
   width: 328px;
@@ -39,16 +48,21 @@ body { font: inherit; }
   border-bottom: 1px solid var(--line);
 }
 
-.brand img { flex: none; }
+.brand img {
+  flex: none;
+}
 
 h1 {
   font-size: 14px;
   font-weight: 700;
 }
 
-.page { padding: 11px 12px; }
+.page {
+  padding: 11px 12px;
+}
 
-.domain, .url {
+.domain,
+.url {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -66,7 +80,9 @@ h1 {
   line-height: 1.5;
 }
 
-.content { padding: 0 12px 11px; }
+.content {
+  padding: 0 12px 11px;
+}
 
 .technology-groups {
   max-height: 480px;
@@ -128,8 +144,12 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-.version.exact { color: var(--ink); }
-.version.pending { color: var(--accent); }
+.version.exact {
+  color: var(--ink);
+}
+.version.pending {
+  color: var(--accent);
+}
 
 .status {
   display: grid;
@@ -141,10 +161,20 @@ h1 {
   border-top: 1px dashed var(--line);
 }
 
-.status-title { font-weight: 500; }
-.status-mark, .status-detail { color: var(--muted); }
-.status-mark.highlighted { color: var(--accent); }
-.status-detail, .status-meter { grid-column: 2; }
+.status-title {
+  font-weight: 500;
+}
+.status-mark,
+.status-detail {
+  color: var(--muted);
+}
+.status-mark.highlighted {
+  color: var(--accent);
+}
+.status-detail,
+.status-meter {
+  grid-column: 2;
+}
 
 .status-detail {
   font-size: 13px;
@@ -167,10 +197,16 @@ h1 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .status-meter::before { animation: scan 1.5s ease-in-out infinite alternate; }
+  .status-meter::before {
+    animation: scan 1.5s ease-in-out infinite alternate;
+  }
 }
 
 @keyframes scan {
-  from { transform: translateX(0); }
-  to { transform: translateX(300%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(300%);
+  }
 }

@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - PRIVACY.md
-      - 'site/**'
+      - "site/**"
       - public/logo.svg
       - vite.site.config.ts
       - tsconfig.site.json

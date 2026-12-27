@@ -1,28 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
-import { detectPage } from "@/content/detectPage";
-import { readWordPressVersion } from "@/content/readWordPressVersion";
-import { getCachedReactVersion, withoutFragment, type ReactVersionLookup } from "@/reactVersionCache";
-import { getCachedServerHosting, serverHostingKey, type CachedServerHosting, type ServerHosting } from "@/serverHosting";
-import type { DevStack } from "@/types/types";
+import { computed } from "vue";
+import { groupTechnologies } from "./technologyGroups";
+import { usePageScan, type ScanError } from "./usePageScan";
 
-const technologyGroups = [
-  {
-    label: "Frameworks",
-    items: [["vue", "Vue"], ["nuxt", "Nuxt"], ["react", "React"], ["next", "Next.js"], ["angular", "Angular"], ["angularjs", "AngularJS"], ["astro", "Astro"], ["sveltekit", "SvelteKit"]],
-  },
-  { label: "Libraries", items: [["jquery", "jQuery"], ["bootstrap", "Bootstrap"], ["alpine", "Alpine.js"], ["htmx", "htmx"], ["gsap", "GSAP"]] },
-  { label: "CMS", items: [["wordpress", "WordPress"], ["joomla", "Joomla"], ["drupal", "Drupal"], ["bitrix", "1C-Bitrix"], ["ghost", "Ghost"]] },
-  { label: "E-commerce", items: [["shopify", "Shopify"], ["woocommerce", "WooCommerce"]] },
-  { label: "Page builders", items: [["elementor", "Elementor"], ["wix", "Wix"], ["squarespace", "Squarespace"], ["tilda", "Tilda"], ["webflow", "Webflow"]] },
-  {
-    label: "Analytics",
-    items: [["gtm", "Google Tag Manager"], ["ga4", "Google Analytics 4"], ["metrica", "Yandex.Metrica"], ["metaPixel", "Meta Pixel"], ["clarity", "Microsoft Clarity"]],
-  },
-] as const;
-
-const scanTimeoutMs = 1200;
-const retryDelayMs = 200;
 const scanStatuses = {
   scanning: { title: "Scanning page…", mark: ">" },
   empty: { title: "No supported technologies found", mark: "–" },
@@ -43,238 +23,21 @@ const scanStatuses = {
     mark: "!",
     detail: "Reopen DevSniff to inspect it.",
   },
-} satisfies Record<string, { title: string; mark: string; detail?: string }>;
-type ScanError = Exclude<keyof typeof scanStatuses, "scanning" | "empty">;
+} satisfies Record<
+  ScanError | "scanning" | "empty",
+  { title: string; mark: string; detail?: string }
+>;
 
-const devStack = ref<DevStack | null>(null);
-const serverHosting = ref<ServerHosting>();
-const loading = ref(true);
-const checkingReactVersion = ref(false);
-const reactFallbackVersion = ref<string | null>(null);
-const checkingWordPressVersion = ref(false);
-const wordPressFallbackVersion = ref<string | null>(null);
-const error = ref<ScanError | null>(null);
-const currentUrl = ref("");
-const currentDomain = ref("");
+const { devStack, serverHosting, versions, loading, error, currentUrl, currentDomain } =
+  usePageScan();
 
-interface TechnologyItem {
-  id: string;
-  name: string;
-  version?: string | null;
-  checkingVersion?: boolean;
-  source?: string;
-}
-
-interface TechnologyGroup {
-  label: string;
-  items: TechnologyItem[];
-  remoteIp?: string;
-}
-
-const detectedGroups = computed(() => {
-  const stack = devStack.value;
-  if (!stack) return [];
-
-  const groups: TechnologyGroup[] = technologyGroups
-    .map(({ label, items }) => ({
-      label,
-      items: items.flatMap(([id, name]) => {
-        const item = stack[id];
-        if (!item) return [];
-        const fallback = id === "react"
-          ? { version: reactFallbackVersion.value, checking: checkingReactVersion.value }
-          : id === "wordpress"
-            ? { version: wordPressFallbackVersion.value, checking: checkingWordPressVersion.value }
-            : undefined;
-        return [{
-          id,
-          name,
-          version: typeof item === "object" ? item.version : fallback?.version,
-          checkingVersion: item === true && fallback?.checking,
-        }];
-      }),
-    }))
-    .filter(({ items }) => items.length > 0);
-  const server = serverHosting.value;
-  if (server && (server.items.length || server.ip)) {
-    groups.push({ label: "Server & Hosting", items: server.items, remoteIp: server.ip });
-  }
-  return groups;
-});
-
-const scanState = computed(() => {
-  if (loading.value) return "scanning";
-  if (error.value) return error.value;
-  return detectedGroups.value.length ? null : "empty";
-});
-const scanStatus = computed<{ title: string; mark: string; detail?: string } | null>(() =>
-  scanState.value ? scanStatuses[scanState.value] : null,
+const detectedGroups = computed(() =>
+  groupTechnologies(devStack.value, serverHosting.value, versions),
 );
-
-let tabId: number | undefined;
-let documentId: string | undefined;
-let pageChanged = false;
-
-function showServerHosting(server: CachedServerHosting | undefined) {
-  if (pageChanged || !server || server.documentId !== documentId) return;
-  serverHosting.value = server;
-  if ((server.items.length || server.ip) && devStack.value) loading.value = false;
-}
-
-const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, area) => {
-  if (area === "session" && tabId !== undefined && documentId && serverHostingKey(tabId) in changes) {
-    void getCachedServerHosting(tabId, documentId).then(showServerHosting).catch(() => {});
-  }
-};
-
-const markPageChanged = () => {
-  pageChanged = true;
-  devStack.value = null;
-  serverHosting.value = undefined;
-  error.value = "changed";
-  loading.value = false;
-};
-
-const onTabUpdated: Parameters<typeof chrome.tabs.onUpdated.addListener>[0] = (
-  updatedTabId,
-  change,
-) => {
-  if (updatedTabId !== tabId || pageChanged || !change.url) return;
-  if (withoutFragment(change.url) !== withoutFragment(currentUrl.value)) {
-    markPageChanged();
-  } else {
-    currentUrl.value = change.url;
-  }
-};
-
-const onNavigationCommitted: Parameters<typeof chrome.webNavigation.onCommitted.addListener>[0] = (page) => {
-  // Chromium can report "loading" for fragment changes too. A commit identifies a new document.
-  if (page.tabId === tabId && page.frameId === 0 &&
-    (page.documentLifecycle === undefined || page.documentLifecycle === "active")) {
-    markPageChanged();
-  }
-};
-
-onMounted(async () => {
-  chrome.tabs.onUpdated.addListener(onTabUpdated);
-  chrome.webNavigation.onCommitted.addListener(onNavigationCommitted);
-  chrome.storage.onChanged.addListener(onStorageChanged);
-
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab?.id === undefined) {
-      error.value = "noTab";
-      return;
-    }
-
-    tabId = tab.id;
-    if (!tab.url) {
-      error.value = "unavailable";
-      return;
-    }
-
-    const pageUrl = new URL(tab.url);
-    currentUrl.value = pageUrl.href;
-    currentDomain.value = pageUrl.hostname || pageUrl.protocol;
-    if (pageUrl.protocol !== "http:" && pageUrl.protocol !== "https:") {
-      error.value = ["chrome:", "brave:", "about:", "chrome-extension:", "devtools:"].includes(pageUrl.protocol)
-        ? "restricted"
-        : "unavailable";
-      return;
-    }
-
-    const scanUrl = withoutFragment(pageUrl.href);
-    const deadline = performance.now() + scanTimeoutMs;
-    let requestedReactVersion = false;
-    let requestedWordPressVersion = false;
-    let checkedServerHosting = false;
-
-    while (!pageChanged) {
-      const [injection] = await chrome.scripting.executeScript({
-        target: documentId ? { tabId, documentIds: [documentId] } : { tabId },
-        world: "MAIN",
-        injectImmediately: true,
-        func: detectPage,
-      });
-
-      if (pageChanged) return;
-      if (!injection?.result) {
-        error.value = "failed";
-        return;
-      }
-
-      const { stack, url } = injection.result;
-      if (withoutFragment(url) !== scanUrl) {
-        markPageChanged();
-        return;
-      }
-
-      documentId = injection.documentId;
-      if (documentId && !checkedServerHosting) {
-        checkedServerHosting = true;
-        void getCachedServerHosting(tabId, documentId).then(showServerHosting).catch(() => {});
-      }
-      if (stack.wordpress === true && !requestedWordPressVersion && documentId) {
-        requestedWordPressVersion = true;
-        checkingWordPressVersion.value = true;
-        void chrome.scripting.executeScript({
-          target: { tabId, documentIds: [documentId] },
-          injectImmediately: true,
-          func: readWordPressVersion,
-          args: [scanUrl],
-        }).then(([lookup]) => {
-          if (!pageChanged) wordPressFallbackVersion.value = lookup?.result ?? null;
-        }).catch(() => {}).finally(() => {
-          checkingWordPressVersion.value = false;
-        });
-      }
-
-      if (stack.react === true && !requestedReactVersion && documentId) {
-        requestedReactVersion = true;
-        const request: ReactVersionLookup = {
-          type: "lookupReactVersion",
-          tabId,
-          documentId,
-          url: scanUrl,
-          delayMs: Math.max(0, deadline - performance.now()),
-        };
-        const cached = await getCachedReactVersion(request).catch(() => undefined);
-        if (pageChanged) return;
-        if (cached) {
-          reactFallbackVersion.value = cached.version;
-        } else {
-          checkingReactVersion.value = true;
-          void chrome.runtime.sendMessage<ReactVersionLookup, string | null>(request)
-            .then((version) => {
-              reactFallbackVersion.value = version;
-            })
-            .catch(() => {})
-            .finally(() => {
-              checkingReactVersion.value = false;
-            });
-        }
-      }
-
-      devStack.value = stack;
-      if (detectedGroups.value.length > 0) loading.value = false;
-      const remaining = deadline - performance.now();
-      if (remaining <= 0) break;
-
-      await new Promise((resolve) => setTimeout(resolve, Math.min(retryDelayMs, remaining)));
-    }
-
-  } catch {
-    if (!pageChanged) error.value = "failed";
-  } finally {
-    loading.value = false;
-  }
-});
-
-onUnmounted(() => {
-  pageChanged = true;
-  chrome.tabs.onUpdated.removeListener(onTabUpdated);
-  chrome.webNavigation.onCommitted.removeListener(onNavigationCommitted);
-  chrome.storage.onChanged.removeListener(onStorageChanged);
+const scanStatus = computed<{ title: string; mark: string; detail?: string } | null>(() => {
+  if (loading.value) return scanStatuses.scanning;
+  if (error.value) return scanStatuses[error.value];
+  return detectedGroups.value.length ? null : scanStatuses.empty;
 });
 </script>
 
@@ -302,20 +65,32 @@ onUnmounted(() => {
         <div v-if="loading" class="status-meter" aria-hidden="true"></div>
       </div>
 
-      <div v-else class="technology-groups" role="region" aria-label="Detected technologies" tabindex="0">
+      <div
+        v-else
+        class="technology-groups"
+        role="region"
+        aria-label="Detected technologies"
+        tabindex="0"
+      >
         <section v-for="group in detectedGroups" :key="group.label" class="technology-group">
           <h2>{{ group.label }}</h2>
           <ul class="technology-list">
             <li v-for="item in group.items" :key="item.id" class="technology-item">
               <span class="technology-name">{{ item.name }}</span>
               <span v-if="item.source" class="version">{{ item.source }}</span>
-              <span v-else-if="item.checkingVersion" class="version pending">Checking version…</span>
+              <span v-else-if="item.checkingVersion" class="version pending"
+                >Checking version…</span
+              >
               <span v-else class="version" :class="{ exact: item.version }">
                 {{ item.version ? `v${item.version}` : "Version unknown" }}
               </span>
             </li>
             <li v-if="group.remoteIp" class="technology-item">
-              <span class="technology-name" title="IP reported by the browser for the connection, which may be a proxy.">Connection IP</span>
+              <span
+                class="technology-name"
+                title="IP reported by the browser for the connection, which may be a proxy."
+                >Connection IP</span
+              >
               <span class="version exact">{{ group.remoteIp }}</span>
             </li>
           </ul>

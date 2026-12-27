@@ -6,7 +6,7 @@ The DevSniff browser extension uses page and network information to identify the
 
 - When a top-level HTTP or HTTPS page loads or navigates, DevSniff uses its URL and page signals to update the toolbar icon. It reads the main document’s response headers and connection IP, when available, for the Server & Hosting section.
 - When you open the popup, DevSniff reads the current page’s URL, technology-related signals in the page, referenced resources, and analytics tag configuration visible to the page. It uses those signals to display detected technologies and available versions.
-- DevSniff may request a same-origin React asset or WordPress RSS feed from the current site to check a version. The site receives the usual information associated with that request. DevSniff reads the resource as data.
+- DevSniff may request a same-origin React asset or WordPress RSS feed from the current site to check a version. On GitHub, DevSniff may also request the public React script that the page references on GitHub’s asset CDN. The CDN request omits credentials and rejects redirects. The destination receives the usual information associated with that request. DevSniff reads the resource as data.
 
 ## Storage and sharing
 

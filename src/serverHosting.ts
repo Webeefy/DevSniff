@@ -16,6 +16,7 @@ const servers = [
   ["microsoft-iis", "Microsoft IIS"],
   ["litespeed", "LiteSpeed"],
   ["caddy", "Caddy"],
+  ["envoy", "Envoy"],
   ["cloudflare", "Cloudflare"],
   ["vercel", "Vercel"],
   ["netlify", "Netlify"],
@@ -51,6 +52,13 @@ export function detectServerHosting(headers: chrome.webRequest.HttpHeader[]): Se
   for (const [id, name, source] of hosting) {
     if (values.has(source.toLowerCase())) items.set(id, { id, name, source });
   }
+  if (values.has("x-amz-cf-id") && values.has("x-amz-cf-pop")) {
+    items.set("cloudfront", {
+      id: "cloudfront",
+      name: "Amazon CloudFront",
+      source: "X-Amz-Cf-Id, X-Amz-Cf-Pop",
+    });
+  }
   return [...items.values()];
 }
 
@@ -65,7 +73,10 @@ export interface CachedServerHosting extends ServerHosting {
   documentId: string;
 }
 
-export async function getCachedServerHosting(tabId: number, documentId: string): Promise<CachedServerHosting | undefined> {
+export async function getCachedServerHosting(
+  tabId: number,
+  documentId: string,
+): Promise<CachedServerHosting | undefined> {
   const key = serverHostingKey(tabId);
   const entries = await chrome.storage.session.get<Record<string, CachedServerHosting>>(key);
   const entry = entries[key];

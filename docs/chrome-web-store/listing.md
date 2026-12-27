@@ -2,17 +2,17 @@
 
 ## Uploads
 
-| Field | File or value |
-| --- | --- |
-| Extension package | Run `npm run build` and upload `release/crx-devsniff-<version>.zip`. |
-| Store icon | [logo-128.png](../../public/logo-128.png) |
-| Screenshot | [DevSniff in use](screenshot.png) |
-| Small promo tile | [DevSniff promo tile](small-promo-tile.png) |
-| Category | Developer Tools |
-| Language | English |
-| Homepage | https://devsniff.webeefy.com/ |
-| Support URL | Leave blank while the repository is private. |
-| Privacy policy URL | https://devsniff.webeefy.com/privacy/ |
+| Field              | File or value                                                        |
+| ------------------ | -------------------------------------------------------------------- |
+| Extension package  | Run `npm run build` and upload `release/crx-devsniff-<version>.zip`. |
+| Store icon         | [logo-128.png](../../public/logo-128.png)                            |
+| Screenshot         | [DevSniff in use](screenshot.png)                                    |
+| Small promo tile   | [DevSniff promo tile](small-promo-tile.png)                          |
+| Category           | Developer Tools                                                      |
+| Language           | English                                                              |
+| Homepage           | https://devsniff.webeefy.com/                                        |
+| Support URL        | Leave blank while the repository is private.                         |
+| Privacy policy URL | https://devsniff.webeefy.com/privacy/                                |
 
 Enable the built-in Support hub under **Account → Item support → Visibility** in the Chrome Web Store Developer Dashboard. Once the repository is public, you can use [GitHub Issues](https://github.com/Webeefy/devSniff/issues) as the Support URL. [Chrome Web Store support settings](https://developer.chrome.com/docs/webstore/support-users/)
 
@@ -38,13 +38,13 @@ Identify and display the technologies used by the current web page, including it
 
 ## Permission justifications
 
-| Dashboard field | Text to paste |
-| --- | --- |
-| `activeTab` | Lets DevSniff inspect the active page after the user clicks its toolbar icon, including when persistent access to that site has been withheld and Chrome grants temporary access on click. |
-| `scripting` | Runs the packaged detector in the top-level page and runs packaged version checks when React or WordPress is detected without an exact version. |
-| `storage` | Stores detected server and hosting results, connection IP, and React version results in local browser session storage so the popup can show them for the correct tab and document. |
-| `webNavigation` | Updates the technology icon when a top-level page loads or navigates and associates response metadata and version results with the correct document. |
-| `webRequest` | Reads response headers and the browser-reported connection IP for top-level HTTP and HTTPS pages so the popup can display Server & Hosting results. |
+| Dashboard field  | Text to paste                                                                                                                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `activeTab`      | Lets DevSniff inspect the active page after the user clicks its toolbar icon, including when persistent access to that site has been withheld and Chrome grants temporary access on click.                                                     |
+| `scripting`      | Runs the packaged detector in the top-level page and runs packaged version checks when React or WordPress is detected without an exact version.                                                                                                |
+| `storage`        | Stores detected server and hosting results, connection IP, and React version results in local browser session storage so the popup can show them for the correct tab and document.                                                             |
+| `webNavigation`  | Updates the technology icon when a top-level page loads or navigates and associates response metadata and version results with the correct document.                                                                                           |
+| `webRequest`     | Reads response headers and the browser-reported connection IP for top-level HTTP and HTTPS pages so the popup can display Server & Hosting results.                                                                                            |
 | Host permissions | HTTP and HTTPS access lets DevSniff update its technology icon as users navigate and read main-document response headers before the popup opens. The request listener is scoped to main documents, and the extension scans the top-level page. |
 
 ## Privacy practices

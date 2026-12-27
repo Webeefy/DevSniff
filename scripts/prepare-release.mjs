@@ -17,7 +17,11 @@ if (releaseSections.length !== 1) {
 
 const start = releaseSections[0].index;
 const end = sections.find(({ index }) => index > start)?.index;
-const notes = tokens.slice(start + 1, end).map(({ raw }) => raw).join("").trim();
+const notes = tokens
+  .slice(start + 1, end)
+  .map(({ raw }) => raw)
+  .join("")
+  .trim();
 if (!notes) {
   throw new Error(`The '${version}' section in CHANGELOG.md is empty.`);
 }

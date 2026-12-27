@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+- [Extension] Added HubSpot CMS and Emotion detection, plus Amazon CloudFront and Envoy in Server & Hosting.
+
+- [Extension] Added Polymer detection and exact versions when exposed by the page.
+- [Extension] Added LitElement detection and improved exact React version lookup for Turbopack builds and GitHub.
+- [Website + GitHub] Linked the Chrome Web Store, Firefox Add-ons, and Microsoft Edge Add-ons listings from the website and README.
 - [Website + GitHub] Created a shared social preview image for the DevSniff website and GitHub repository. The website homepage uses it for link previews.
+- [Development] Switched extension builds to WXT. Development commands can launch Brave or Firefox with hot reload. Unpacked production builds are now in `release/chrome-mv3/` and `release/firefox-mv3/`.
+- [Development + GitHub] Added formatting and lint checks, a pre-commit hook for staged files, and CI builds for Chromium, Firefox, and the website.
+- [Website + GitHub] Moved Wrangler installation into the Cloudflare Pages deployment step.
 
 ## 1.0.0
 

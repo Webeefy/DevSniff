@@ -12,6 +12,10 @@ dist
 dist-firefox
 dist-site
 release
+.wxt
+.env
+.env.*
+!.env.example
 dist-ssr
 *.local
 *.tsbuildinfo

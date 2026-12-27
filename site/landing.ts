@@ -1,12 +1,9 @@
-type Store = "chrome" | "firefox" | "edge";
+import { storeInstallPath, storeUrls, type Store } from "./stores";
 
-const storeUrls: Record<Store, string | null> = {
-  chrome: null,
-  firefox: null,
-  edge: null,
-};
-
-function detectStore(userAgent: string, brands: readonly { brand: string }[] = []): Store | undefined {
+function detectStore(
+  userAgent: string,
+  brands: readonly { brand: string }[] = [],
+): Store | undefined {
   const desktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
   if (!desktop) return;
   if (/Firefox\//i.test(userAgent)) return "firefox";
@@ -15,8 +12,8 @@ function detectStore(userAgent: string, brands: readonly { brand: string }[] = [
   }
 
   if (
-    brands.some(({ brand }) => brand === "Chromium" || brand === "Google Chrome")
-    || /(?:Chrome|Chromium)\//i.test(userAgent)
+    brands.some(({ brand }) => brand === "Chromium" || brand === "Google Chrome") ||
+    /(?:Chrome|Chromium)\//i.test(userAgent)
   ) {
     return "chrome";
   }
@@ -25,7 +22,10 @@ function detectStore(userAgent: string, brands: readonly { brand: string }[] = [
 const browserNavigator = navigator as Navigator & {
   userAgentData?: { brands: readonly { brand: string }[] };
 };
-const preferredStore = detectStore(browserNavigator.userAgent, browserNavigator.userAgentData?.brands);
+const preferredStore = detectStore(
+  browserNavigator.userAgent,
+  browserNavigator.userAgentData?.brands,
+);
 const list = document.querySelector<HTMLUListElement>(".store-list");
 const featuredStores = document.querySelector<HTMLElement>("[data-featured-stores]");
 
@@ -40,10 +40,9 @@ for (const store of Object.keys(storeUrls) as Store[]) {
     item.dataset.preferred = "";
   }
 
-  const url = storeUrls[store];
-  if (url) {
+  if (storeUrls[store]) {
     const link = document.createElement("a");
-    link.href = url;
+    link.href = storeInstallPath(store);
     link.className = badge.className;
     badge.querySelector(".store-status")?.remove();
     link.append(...Array.from(badge.childNodes));
@@ -61,7 +60,9 @@ for (const store of Object.keys(storeUrls) as Store[]) {
 
 const demo = document.querySelector<HTMLElement>("[data-tilt]");
 const popup = demo?.querySelector<HTMLElement>(".popup");
-const tiltAllowed = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+const tiltAllowed = matchMedia(
+  "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+);
 
 if (demo && popup) {
   const reset = () => {
