@@ -7,10 +7,17 @@ import { artworks, type Artwork } from "./artworks";
 import { scans, type ScanState } from "./samples";
 import { vFit } from "./fit";
 
-const palettes = { green: "Green", neutral: "Neutral", amber: "Neutral + amber" };
+const palettes = {
+  green: "Green",
+  graphite: "Neutral + green",
+  neutral: "Neutral",
+  amber: "Neutral + amber",
+};
+const backgrounds = { light: "Light green", dark: "Dark green", mixed: "Mixed" };
+const background = ref<keyof typeof backgrounds>("light");
 const schemes = { dark: "Dark", light: "Light" };
 const zooms = { fit: "Fit", actual: "100%" };
-const palette = ref<keyof typeof palettes>("green");
+const palette = ref<keyof typeof palettes>("graphite");
 const scheme = ref<keyof typeof schemes>("dark");
 const icons = ref(true);
 const state = ref<ScanState>("results");
@@ -19,6 +26,7 @@ const selected = ref<Artwork>("link");
 const dialog = useTemplateRef("dialog");
 
 watchEffect(() => {
+  document.documentElement.dataset.artwork = background.value;
   document.documentElement.dataset.palette = palette.value;
   document.documentElement.dataset.icons = icons.value ? "on" : "off";
 });
@@ -49,7 +57,7 @@ function inspect(art: Artwork) {
       </header>
       <div class="preview-controls">
         <div class="states" role="group" aria-labelledby="palette-label">
-          <span id="palette-label" class="control-label">Palette</span>
+          <span id="palette-label" class="control-label">Popup palette</span>
           <button
             v-for="(option, key) in palettes"
             :key="key"
@@ -63,6 +71,18 @@ function inspect(art: Artwork) {
         <label class="icon-switch"
           ><input v-model="icons" type="checkbox" /> Technology icons</label
         >
+        <div class="states" role="group" aria-labelledby="background-label">
+          <span id="background-label" class="control-label">Artwork background</span>
+          <button
+            v-for="(option, key) in backgrounds"
+            :key="key"
+            type="button"
+            :aria-pressed="background === key"
+            @click="background = key"
+          >
+            {{ option }}
+          </button>
+        </div>
       </div>
       <div class="lead-grid">
         <div>
@@ -114,9 +134,12 @@ function inspect(art: Artwork) {
       <header class="section-head">
         <h2 id="screenshots-title">README &amp; store screenshots</h2>
       </header>
-      <div class="pair-grid">
+      <div class="pair-grid shots">
         <ArtworkPreview art="screenshot" @inspect="inspect" />
-        <ArtworkPreview art="supporting" @inspect="inspect" />
+        <ArtworkPreview art="versions" @inspect="inspect" /><ArtworkPreview
+          art="server"
+          @inspect="inspect"
+        />
       </div>
     </section>
 
@@ -127,8 +150,9 @@ function inspect(art: Artwork) {
       </header>
       <div class="pair-grid tiles">
         <ArtworkPreview art="small" @inspect="inspect" />
-        <ArtworkPreview art="large" @inspect="inspect" />
+        <ArtworkPreview art="tagline" @inspect="inspect" />
       </div>
+      <div class="marquee"><ArtworkPreview art="large" @inspect="inspect" /></div>
       <div class="icon-shelf" aria-label="Store icon size comparison">
         <ArtworkPreview art="chrome" @inspect="inspect" />
         <ArtworkPreview art="edge" @inspect="inspect" />

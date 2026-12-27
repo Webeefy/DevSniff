@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ResultGroup from "./ResultGroup.vue";
 import { computed } from "vue";
 import { scans, type ScanState, type Scan } from "./samples";
 const props = defineProps<{ state?: ScanState }>();
@@ -20,21 +21,7 @@ const scan = computed<Scan>(() => scans[props.state ?? "results"]);
         <p v-if="scan.status.detail" class="status-detail">{{ scan.status.detail }}</p>
         <div v-if="state === 'scanning'" class="status-meter" aria-hidden="true"></div>
       </div>
-      <div v-for="group in scan.groups" :key="group.name" class="group">
-        <h3>{{ group.name }}</h3>
-        <ul>
-          <li v-for="row in group.rows" :key="row.name" class="row">
-            <span class="tech-name"
-              ><svg class="tech-icon" aria-hidden="true">
-                <use v-if="row.icon" :href="'#tech-' + row.icon" /></svg
-              >{{ row.name }}</span
-            >
-            <span class="value" :class="row.style" :data-example="row.example">{{
-              row.value
-            }}</span>
-          </li>
-        </ul>
-      </div>
+      <ResultGroup v-for="group in scan.groups" :key="group.name" :group="group" />
     </div>
   </div>
 </template>

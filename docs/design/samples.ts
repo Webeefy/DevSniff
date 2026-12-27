@@ -1,15 +1,18 @@
 interface Row {
   name: string;
-  value: string;
+  value?: string | null;
   icon?: string;
   style?: "exact" | "pending";
-  example?: "version" | "header";
+}
+export interface Group {
+  name: string;
+  rows: Row[];
 }
 interface Scan {
   label: string;
   domain: string;
   url: string;
-  groups?: { name: string; rows: Row[] }[];
+  groups?: Group[];
   status?: { mark: string; message: string; detail?: string };
 }
 
@@ -18,39 +21,41 @@ const studio = {
   domain: "studio.example",
   url: "https://studio.example/projects/industrial-design/speaker-series",
 };
-const express: Row = { name: "Express", value: "X-Powered-By", icon: "express", example: "header" };
-const next = { name: "Next.js", value: "Version unknown", icon: "nextdotjs" };
+const express: Row = { name: "Express", value: "X-Powered-By", icon: "express" };
+const next = { name: "Next.js", value: null, icon: "nextdotjs" };
 
+export const versionGroups: Group[] = [
+  {
+    name: "Frameworks",
+    rows: [
+      {
+        name: "Angular",
+        value: "v21.0.0",
+        style: "exact",
+        icon: "angular",
+      },
+    ],
+  },
+  {
+    name: "Libraries",
+    rows: [{ name: "jQuery", value: "v3.7.1", style: "exact", icon: "jquery" }],
+  },
+];
+export const serverGroups: Group[] = [
+  {
+    name: "Server & Hosting",
+    rows: [
+      express,
+      { name: "nginx", value: "Server", icon: "nginx" },
+      { name: "Connection IP", icon: "network", value: "127.0.0.1" },
+    ],
+  },
+];
 export const scans = {
   results: {
     label: "Results",
     ...local,
-    groups: [
-      {
-        name: "Frameworks",
-        rows: [
-          {
-            name: "Angular",
-            value: "v21.0.0",
-            style: "exact",
-            icon: "angular",
-            example: "version",
-          },
-        ],
-      },
-      {
-        name: "Libraries",
-        rows: [{ name: "jQuery", value: "v3.7.1", style: "exact", icon: "jquery" }],
-      },
-      {
-        name: "Server & Hosting",
-        rows: [
-          express,
-          { name: "nginx", value: "Server", icon: "nginx" },
-          { name: "Connection IP", value: "127.0.0.1" },
-        ],
-      },
-    ],
+    groups: [...versionGroups, ...serverGroups],
   },
   long: {
     label: "Long results",
@@ -66,15 +71,14 @@ export const scans = {
           { name: "GSAP", value: "v3.13.0", style: "exact" },
           { name: "LitElement", value: "v3.3.1", style: "exact" },
           { name: "Polymer", value: "v3.5.0", style: "exact" },
-          { name: "Emotion", value: "Version unknown" },
+          { name: "Emotion", value: null },
         ],
       },
-      { name: "CMS", rows: [{ name: "HubSpot CMS", value: "Detected" }] },
+      { name: "CMS", rows: [{ name: "HubSpot CMS" }] },
       {
         name: "Analytics",
         rows: ["Google Tag Manager", "Google Analytics 4", "Microsoft Clarity"].map((name) => ({
           name,
-          value: "Detected",
         })),
       },
       {
@@ -84,7 +88,7 @@ export const scans = {
           { name: "Envoy", value: "Server" },
           { name: "Amazon CloudFront", value: "X-Amz-Cf-Id, X-Amz-Cf-Pop" },
           { name: "Cloudflare", value: "CF-Ray" },
-          { name: "Connection IP", value: "203.0.113.10" },
+          { name: "Connection IP", icon: "network", value: "203.0.113.10" },
         ],
       },
     ],
