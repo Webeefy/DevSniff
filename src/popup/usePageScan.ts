@@ -1,4 +1,6 @@
 import { onMounted, onUnmounted, reactive, ref } from "vue";
+import { detectAnalytics } from "@/content/detectAnalytics";
+import { detectSupplemental } from "@/content/detectSupplemental";
 import { detectPage } from "@/content/detectPage";
 import { readWordPressVersion } from "@/content/readWordPressVersion";
 import {
@@ -176,29 +178,64 @@ export function usePageScan() {
         });
 
         if (pageChanged) return;
-        if (!injection?.result) {
+        if (!injection?.result || !injection.documentId) {
           error.value = "failed";
           return;
         }
 
-        const { stack, url } = injection.result;
+        const { stack: core, url } = injection.result;
         if (withoutFragment(url) !== scanUrl) {
           markPageChanged();
           return;
         }
 
         documentId = injection.documentId;
-        if (documentId && !checkedServerHosting) {
+        if (!checkedServerHosting) {
           checkedServerHosting = true;
           void getCachedServerHosting(tabId, documentId)
             .then(showServerHosting)
             .catch(() => {});
         }
-        if (stack.wordpress === true && !requestedWordPressVersion && documentId) {
+        const target = { tabId, documentIds: [documentId] };
+        const [[supplemental], [analytics]] = await Promise.all([
+          chrome.scripting.executeScript({
+            target,
+            world: "MAIN",
+            injectImmediately: true,
+            func: detectSupplemental,
+            args: [Boolean(core.wordpress)],
+          }),
+          chrome.scripting.executeScript({
+            target,
+            world: "MAIN",
+            injectImmediately: true,
+            func: detectAnalytics,
+          }),
+        ]);
+
+        if (pageChanged) return;
+        if (!supplemental?.result || !analytics?.result) {
+          error.value = "failed";
+          return;
+        }
+        if (
+          withoutFragment(supplemental.result.url) !== scanUrl ||
+          withoutFragment(analytics.result.url) !== scanUrl
+        ) {
+          markPageChanged();
+          return;
+        }
+
+        const stack: DevStack = {
+          ...core,
+          ...supplemental.result.stack,
+          ...analytics.result.stack,
+        };
+        if (stack.wordpress === true && !requestedWordPressVersion) {
           requestedWordPressVersion = true;
           lookupWordPressVersion(tabId, documentId, scanUrl);
         }
-        if (stack.react === true && !requestedReactVersion && documentId) {
+        if (stack.react === true && !requestedReactVersion) {
           requestedReactVersion = true;
           await lookupReactVersion({
             type: "lookupReactVersion",

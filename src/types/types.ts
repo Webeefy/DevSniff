@@ -1,14 +1,17 @@
 type StackItem = boolean | { version: string };
 
-interface DevStack {
+interface CoreStack {
   vue: StackItem;
   nuxt: StackItem;
   react: StackItem;
   next: StackItem;
   angular: StackItem;
   astro: StackItem;
-  jquery: StackItem;
   wordpress: StackItem;
+}
+
+interface SupplementalStack {
+  jquery: StackItem;
   shopify: StackItem;
   woocommerce: StackItem;
   elementor: StackItem;
@@ -28,6 +31,9 @@ interface DevStack {
   polymer: StackItem;
   angularjs: StackItem;
   sveltekit: StackItem;
+}
+
+interface AnalyticsStack {
   gtm: StackItem;
   ga4: StackItem;
   metrica: StackItem;
@@ -35,4 +41,11 @@ interface DevStack {
   clarity: StackItem;
 }
 
-export type { StackItem, DevStack };
+type DevStack = CoreStack & SupplementalStack & AnalyticsStack;
+
+interface PageDetection<T> {
+  url: string;
+  stack: T;
+}
+
+export type { AnalyticsStack, CoreStack, DevStack, PageDetection, StackItem, SupplementalStack };
