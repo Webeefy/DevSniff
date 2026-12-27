@@ -8,7 +8,7 @@
 
 ## Entrypoints & Structure
 
-- **Website:** `site/index.html`, `site/privacy/index.html`, and `site/404.html` use the shared layout from `vite.site.config.ts`. The Privacy page renders `PRIVACY.md`. Store URLs and browser selection live in `site/landing.ts`.
+- **Website:** `site/index.html`, `site/privacy/index.html`, and `site/404.html` use the shared layout from `vite.site.config.ts`. The Privacy page renders `PRIVACY.md`. Store URLs live in `site/stores.ts`, and browser selection lives in `site/landing.ts`. The site and README use the same `/install/<store>` redirects.
 - **Popup UI:** `src/entrypoints/popup/index.html` → `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`
 - **Popup design preview:** `docs/design-preview.html` is a standalone reference with sample states. Update it alongside visible popup changes.
 - **Page detector:** `src/content/detectPage.ts` (executes in the active tab's MAIN world)

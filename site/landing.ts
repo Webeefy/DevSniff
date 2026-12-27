@@ -1,10 +1,4 @@
-type Store = "chrome" | "firefox" | "edge";
-
-const storeUrls: Record<Store, string | null> = {
-  chrome: null,
-  firefox: null,
-  edge: null,
-};
+import { storeInstallPath, storeUrls, type Store } from "./stores";
 
 function detectStore(
   userAgent: string,
@@ -46,10 +40,9 @@ for (const store of Object.keys(storeUrls) as Store[]) {
     item.dataset.preferred = "";
   }
 
-  const url = storeUrls[store];
-  if (url) {
+  if (storeUrls[store]) {
     const link = document.createElement("a");
-    link.href = url;
+    link.href = storeInstallPath(store);
     link.className = badge.className;
     badge.querySelector(".store-status")?.remove();
     link.append(...Array.from(badge.childNodes));
