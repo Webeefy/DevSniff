@@ -1,5 +1,7 @@
 <template>
-  <footer class="wrap"><AppBrand small /><a href="/privacy/">Privacy policy</a></footer>
+  <footer class="wrap">
+    <AppBrand small /><a class="nav-link" href="/privacy/">Privacy policy</a>
+  </footer>
 </template>
 <style scoped lang="scss">
 footer {
@@ -8,12 +10,6 @@ footer {
   justify-content: space-between;
   padding-block: 28px;
   font: 600 14px var(--mono);
-}
-a {
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
 }
 @media (max-width: 760px) {
   footer {

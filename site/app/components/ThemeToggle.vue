@@ -27,6 +27,24 @@ button {
   padding: 8px;
   display: grid;
   place-items: center;
+  border-radius: 10px;
+  transition: background-color 150ms ease;
+  @media (hover: hover) {
+    &:hover {
+      background: var(--line);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    svg {
+      transition: transform 200ms ease-out;
+    }
+    &:hover svg {
+      transform: rotate(20deg);
+    }
+    &:active svg {
+      transform: scale(0.86);
+    }
+  }
   .moon {
     display: var(--moon);
   }

@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import DevSniffPopup from "@ui/popup/DevSniffPopup.vue";
 import { forma } from "~/data/forma";
+
+const popupOpen = ref(true);
 </script>
 <template>
   <figure class="frame" aria-label="Example DevSniff scan for Forma">
     <div class="browser">
       <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
-      <DemoToolbar :domain="forma.domain" />
+      <DemoToolbar v-model:open="popupOpen" :domain="forma.domain" />
       <DemoSidebar />
-      <div class="canvas"><DemoForma /><DevSniffPopup :scan="forma" class="scan" /></div>
+      <div class="canvas">
+        <DemoForma :class="{ centered: !popupOpen }" />
+        <Transition name="scan">
+          <DevSniffPopup v-if="popupOpen" :scan="forma" class="scan" />
+        </Transition>
+      </div>
     </div>
   </figure>
 </template>
@@ -69,6 +76,7 @@ import { forma } from "~/data/forma";
   background: #53c35d;
 }
 .canvas {
+  container-type: inline-size;
   background: #f7f5ef;
   position: relative;
   border-radius: 13px;
@@ -77,10 +85,30 @@ import { forma } from "~/data/forma";
 }
 .scan {
   position: absolute;
+  transform-origin: calc(100% - 19px) top;
   top: 6px;
   right: 9px;
   max-width: calc(100% - 18px);
   box-shadow: 0 12px 34px #16201b40;
+}
+.scan-leave-active {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-enter-active,
+  .scan-leave-active {
+    transition:
+      opacity 140ms ease,
+      transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .scan-leave-active {
+    transition-duration: 110ms;
+  }
+  .scan-enter-from,
+  .scan-leave-to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
 }
 @media (max-width: 700px) {
   .frame {
@@ -99,8 +127,9 @@ import { forma } from "~/data/forma";
   }
   .scan {
     top: 160px;
-    right: 50%;
-    transform: translateX(50%);
+    inset-inline: 0;
+    margin-inline: auto;
+    transform-origin: top center;
   }
   .canvas {
     height: 528px;

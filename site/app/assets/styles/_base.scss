@@ -19,6 +19,32 @@ a {
   color: inherit;
   text-underline-offset: 4px;
 }
+.nav-link {
+  text-decoration: none;
+  transition: color 160ms ease-out;
+  @media (hover: hover) {
+    &:hover {
+      color: light-dark(#356537, #c9ef9c);
+    }
+  }
+}
+header,
+footer,
+button {
+  user-select: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a[target="_blank"] svg,
+  a[href="#stores"] svg {
+    transition: transform 160ms ease-out;
+  }
+  a[target="_blank"]:hover svg {
+    transform: translate(2px, -2px);
+  }
+  a[href="#stores"]:hover svg {
+    transform: translateY(3px);
+  }
+}
 a:focus-visible,
 button:focus-visible {
   outline: 3px solid currentColor;

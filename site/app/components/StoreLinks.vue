@@ -22,12 +22,12 @@ const stores = computed(() => {
       rel="noopener noreferrer"
       :class="{ primary: featured && preferred }"
     >
-      <img :src="'/assets/' + store + '.svg'" alt="" width="24" height="24" />
+      <img draggable="false" :src="'/assets/' + store + '.svg'" alt="" width="24" height="24" />
       <span v-if="featured && preferred">Add to {{ names[store] }}</span
       ><span v-else>{{ names[store] }}</span>
       <ArrowUpRight :size="18" aria-hidden="true" />
     </a>
-    <a v-if="featured && preferred" class="other" href="#stores"
+    <a v-if="featured && preferred" class="other nav-link" href="#stores"
       >Other browsers <ArrowDown :size="14" aria-hidden="true"
     /></a>
   </div>
@@ -41,13 +41,10 @@ const stores = computed(() => {
   align-items: center;
 }
 .actions a {
-  text-decoration: none;
+  user-select: none;
 }
 .other {
   gap: 5px;
-}
-.actions .other:hover {
-  text-decoration: underline;
 }
 .actions {
   justify-content: center;
@@ -55,6 +52,7 @@ const stores = computed(() => {
   gap: 14px;
 }
 .install {
+  text-decoration: none;
   justify-content: center;
   gap: 12px;
   padding: 14px 22px;
@@ -62,9 +60,15 @@ const stores = computed(() => {
   border: 1px solid var(--line);
   font-size: 17px;
   font-weight: 650;
-  &:hover {
-    box-shadow: 0 3px 12px #14261325;
-    border-color: var(--secondary);
+  transition:
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    filter 160ms ease;
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 3px 12px #14261325;
+      border-color: var(--secondary);
+    }
   }
   &.primary {
     background: var(--button);
@@ -72,8 +76,18 @@ const stores = computed(() => {
     padding: 16px 25px;
     box-shadow: 0 3px 0 #152c1626;
   }
-  &.primary:hover {
-    filter: brightness(1.13);
+  @media (hover: hover) {
+    &.primary:hover {
+      filter: brightness(1.07);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: box-shadow, border-color, filter, transform;
+    &:active {
+      transform: translateY(2px);
+      box-shadow: none;
+      transition-duration: 70ms;
+    }
   }
 }
 .other {

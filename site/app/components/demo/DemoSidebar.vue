@@ -8,6 +8,7 @@
 </template>
 <style scoped lang="scss">
 .tabs {
+  user-select: none;
   padding: 0 12px;
   font-size: 14px;
   font-weight: 550;
@@ -70,14 +71,16 @@
   .tabs span {
     padding: 7px 5px;
   }
-  .tabs b {
+  .tabs b,
+  .tabs span:nth-child(3) b {
     width: 15px;
     height: 15px;
     font-size: 11px;
   }
 }
 @media (max-width: 392px) {
-  .tabs b {
+  .tabs b,
+  .tabs span:nth-child(3) b {
     display: none;
   }
 }

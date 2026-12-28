@@ -3,13 +3,14 @@ import WindowLogo from "@ui/WindowLogo.vue";
 defineProps<{ small?: boolean }>();
 </script>
 <template>
-  <a class="brand" :class="{ small }" href="/"><WindowLogo :size="small ? 24 : 34" />DevSniff</a>
+  <a class="brand nav-link" :class="{ small }" href="/"
+    ><WindowLogo :size="small ? 24 : 34" />DevSniff</a
+  >
 </template>
 <style scoped lang="scss">
 .brand {
   display: flex;
   align-items: center;
-  text-decoration: none;
   font:
     760 26px/1 system-ui,
     sans-serif;

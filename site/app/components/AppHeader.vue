@@ -5,7 +5,11 @@ import { ArrowUpRight } from "@lucide/vue";
   <header class="wrap">
     <AppBrand />
     <nav aria-label="Main">
-      <a href="https://github.com/Webeefy/devSniff" target="_blank" rel="noopener noreferrer"
+      <a
+        class="nav-link"
+        href="https://github.com/Webeefy/devSniff"
+        target="_blank"
+        rel="noopener noreferrer"
         >GitHub <ArrowUpRight :size="16" aria-hidden="true" /></a
       ><ThemeToggle />
     </nav>
@@ -28,10 +32,6 @@ nav {
 }
 a {
   gap: 5px;
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
 }
 @media (max-width: 760px) {
   header {
