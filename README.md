@@ -57,7 +57,7 @@ npm run dev         # Launch Chromium with the dev extension and hot reload
 npm run dev:firefox # Launch Firefox with the MV3 dev extension
 npm run build       # Type-check, build, and package the Chromium extension
 npm run dev:site    # Preview the website locally
-npm run build:site  # Build the static website into dist-site/
+npm run build:site  # Build the static website into site/.output/public/
 npm run format      # Format files with Oxfmt
 npm run lint        # Check scripts, Vue templates, and styles
 npm run lint:fix    # Apply available ESLint and Stylelint fixes

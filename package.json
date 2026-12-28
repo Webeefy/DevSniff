@@ -8,9 +8,9 @@
     "dev:firefox": "wxt -b firefox",
     "build": "vue-tsc -b && wxt zip",
     "build:firefox": "vue-tsc -b && wxt zip -b firefox",
-    "build:site": "tsc -p tsconfig.site.json && vite build --config vite.site.config.ts",
+    "build:site": "nuxt typecheck site && nuxt generate site",
     "build:design": "vite build --config vite.design.config.ts",
-    "dev:site": "vite --config vite.site.config.ts",
+    "dev:site": "nuxt dev site",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "npm run lint:scripts && npm run lint:styles",
@@ -22,6 +22,7 @@
     "dev:design": "vite --config vite.design.config.ts --open /design-preview.html"
   },
   "dependencies": {
+    "@lucide/vue": "^1.96.0",
     "vue": "^3.5.46"
   },
   "devDependencies": {
@@ -38,6 +39,7 @@
     "globals": "^17.15.1",
     "lint-staged": "^17.7.1",
     "marked": "18.4.4",
+    "nuxt": "^4.7.1",
     "oxfmt": "^0.84.0",
     "postcss-html": "^2.0.1",
     "sass-embedded": "^1.108.2",

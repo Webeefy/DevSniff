@@ -1,0 +1,32 @@
+h1,
+h2 {
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+h1 {
+  font-size: clamp(42px, 8vw, 104px);
+}
+h2 {
+  font-size: clamp(38px, 5vw, 62px);
+  text-align: center;
+}
+.article {
+  width: min(720px, 90%);
+  margin: 60px auto 100px;
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.article h1 {
+  font-size: clamp(40px, 6vw, 68px);
+  margin-bottom: 32px;
+}
+.article h2 {
+  text-align: left;
+  margin: 42px 0 16px;
+  font-size: 30px;
+}
+.article p {
+  margin-block: 16px;
+}

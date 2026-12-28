@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useId } from "vue";
-import { type LogoColor } from "./logos";
-defineProps<{ size: number; color?: LogoColor; src?: string }>();
+
+defineProps<{ size: number; color?: "Green" | "Neutral"; src?: string }>();
 const radius = 2.75;
 const inside = useId();
 </script>

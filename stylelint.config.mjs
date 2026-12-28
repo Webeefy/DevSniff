@@ -4,7 +4,15 @@ export default {
     "stylelint-config-standard-vue/scss",
     "stylelint-config-html/html",
   ],
-  ignoreFiles: ["dist*/**", "release/**", ".wrangler/**", ".wxt/**"],
+  ignoreFiles: [
+    "site/.nuxt/**",
+    "site/.output/**",
+    "site/dist/**",
+    "dist*/**",
+    "release/**",
+    ".wrangler/**",
+    ".wxt/**",
+  ],
   rules: {
     // Oxfmt handles whitespace.
     "at-rule-empty-line-before": null,

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import WindowLogo from "./WindowLogo.vue";
+import WindowLogo from "../../shared/WindowLogo.vue";
 import { computed } from "vue";
 import { artworks, type Artwork } from "./artworks";
-import { palette } from "./themes";
+import { icons, palette } from "./themes";
 import { technologies } from "./logos";
-import ResultGroup from "./ResultGroup.vue";
+import ResultGroup from "../../shared/popup/ResultGroup.vue";
+import PopupSurface from "../../shared/popup/PopupSurface.vue";
+import TechnologyIcon from "../../shared/TechnologyIcon.vue";
 import SamplePopup from "./SamplePopup.vue";
 import { scans, versionGroups, serverGroups } from "./samples";
 const props = defineProps<{ art: Artwork }>();
@@ -25,7 +27,7 @@ const scene = computed(() => artworks[props.art]);
     <template v-else>
       <template v-if="art === 'link'">
         <div
-          v-for="(icons, side) in [
+          v-for="(marks, side) in [
             ['angular', 'react', 'vuedotjs'],
             ['wordpress', 'nextdotjs', 'nginx'],
           ]"
@@ -33,9 +35,7 @@ const scene = computed(() => artworks[props.art]);
           class="signal"
           aria-hidden="true"
         >
-          <svg v-for="icon in icons" :key="icon" :data-tech="icon">
-            <use :href="'#tech-' + icon" />
-          </svg>
+          <TechnologyIcon v-for="icon in marks" :key="icon" :name="icon" :data-tech="icon" />
         </div>
         <div class="art-copy">
           <div class="wordmark"><WindowLogo :size="84" />DevSniff</div>
@@ -97,13 +97,14 @@ const scene = computed(() => artworks[props.art]);
           </p>
         </div>
         <div :data-scheme="art === 'server' ? 'light' : 'dark'">
-          <div class="popup detail" :data-palette="palette">
+          <PopupSurface class="detail" :theme="palette">
             <ResultGroup
               v-for="group in art === 'versions' ? versionGroups : serverGroups"
               :key="group.name"
               :group="group"
+              :icons="icons"
             />
-          </div>
+          </PopupSurface>
         </div>
       </template>
       <template v-else-if="art === 'themes' || art === 'minimal'">
@@ -124,7 +125,10 @@ const scene = computed(() => artworks[props.art]);
             :key="mode"
             :data-scheme="mode"
           >
-            <SamplePopup :theme="art === 'themes' ? 'devsniff' : 'minimal'" />
+            <SamplePopup
+              :hide-icons="art === 'minimal'"
+              :theme="art === 'themes' ? 'devsniff' : 'minimal'"
+            />
           </div>
         </div>
       </template>

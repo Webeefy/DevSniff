@@ -13,12 +13,12 @@ The visual identity is settled. The page composition, section order, responsive 
 - Lead with **See what websites run on.** Show a readable example scan and a clear way to install the extension. The sample should make the technology names and exact versions easy to find at a glance.
 - Show the changing toolbar icon in browser context. **Know before you click** explains a distinctive feature that a popup screenshot alone cannot convey. Angular, Vue, React and WordPress are the four supported toolbar marks.
 - Give both light and dark visitors the same hierarchy. Start with pale green in light mode and forest green in dark mode. A contrasting popup can help the example stand out. The shared link image stays pale green even when the visitor prefers dark mode.
-- Preserve the system preference and saved manual override in [theme.ts](../site/theme.ts), the shared layout in [vite.site.config.ts](../vite.site.config.ts), and browser selection and install redirects in [landing.ts](../site/landing.ts) and [stores.ts](../site/stores.ts).
-- Keep site work scoped to the website and its assets. Use static HTML, SCSS and TypeScript. Reference the preview's SVG geometry and styles without shipping the Vue review board. Check the [privacy page](../site/privacy/index.html) and [404 page](../site/404.html) when changing shared styles.
+- Preserve the system preference and saved manual override in [ThemeToggle.vue](../site/app/components/ThemeToggle.vue), the shared layout in [default.vue](../site/app/layouts/default.vue), and browser selection and install redirects in [landing.ts](../site/landing.ts) and [stores.ts](../site/stores.ts).
+- Keep site work scoped to the website and its assets. Use Nuxt static generation, Vue, SCSS and TypeScript. Reference the preview's SVG geometry and styles without shipping the Vue review board. Check the [privacy page](../site/app/pages/privacy.vue) and [404 page](../site/app/pages/404.vue) when changing shared styles.
 
 ## Visual identity
 
-**Logo.** Follow [WindowLogo.vue](design/WindowLogo.vue). The rounded browser window has a 16 × 16 viewBox, a 2.75 unit corner radius, two left-aligned lines and a cream page (`#f5f1e4`). Green uses a `#50674d` frame, `#233529` bar and `#c9ef9c` indicators. Use Green for the site, toolbar, store icons, artwork and DevSniff popup. Neutral belongs only inside Minimal popups. Keep the toolbar window fixed while the technology mark changes.
+**Logo.** Follow [WindowLogo.vue](../shared/WindowLogo.vue). The rounded browser window has a 16 × 16 viewBox, a 2.75 unit corner radius, two left-aligned lines and a cream page (`#f5f1e4`). Green uses a `#50674d` frame, `#233529` bar and `#c9ef9c` indicators. Use Green for the site, toolbar, store icons, artwork and DevSniff popup. Neutral belongs only inside Minimal popups. Keep the toolbar window fixed while the technology mark changes.
 
 **Color.** Use the [preview stylesheet](design/style.scss) for exact tokens, including borders, grid opacity and muted text. The artwork palette frames the product. The popup has its own surfaces and text colors.
 
@@ -35,7 +35,7 @@ The visual identity is settled. The page composition, section order, responsive 
 
 ## Popup reference
 
-[SamplePopup.vue](design/SamplePopup.vue), [ResultGroup.vue](design/ResultGroup.vue) and [samples.ts](design/samples.ts) define the layout and examples.
+The website and preview share [DevSniffPopup.vue](../shared/popup/DevSniffPopup.vue), [PopupSurface.vue](../shared/popup/PopupSurface.vue) and [ResultGroup.vue](../shared/popup/ResultGroup.vue). The popup inherits the host color scheme and accepts a typed scan, palette and icon preference. [SamplePopup.vue](design/SamplePopup.vue) connects the preview to [samples.ts](design/samples.ts).
 
 - Two palettes, **DevSniff** and **Minimal**, each support Light, Dark and System. Both is a preview comparison. Minimal keeps green version accents on neutral surfaces. The separate Monochrome palette was retired.
 - Use a 328 px window, 8 px corners and 14 px monospace body text. Keep the brand, domain and truncated URL above the scrolling results. Preserve the full URL on hover.

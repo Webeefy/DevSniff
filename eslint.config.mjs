@@ -7,7 +7,7 @@ import vueA11y from "eslint-plugin-vuejs-accessibility";
 import globals from "globals";
 
 export default defineConfigWithVueTs(
-  globalIgnores(["dist*/", "release/", ".wrangler/", ".wxt/"]),
+  globalIgnores(["site/.nuxt/", "site/.output/", "dist*/", "release/", ".wrangler/", ".wxt/"]),
   js.configs.recommended,
   vue.configs["flat/recommended"],
   vueTsConfigs.recommended,
@@ -27,6 +27,10 @@ export default defineConfigWithVueTs(
       "vue/component-api-style": ["error", ["script-setup"]],
       "vuejs-accessibility/label-has-for": ["error", { required: { some: ["nesting", "id"] } }],
     },
+  },
+  {
+    files: ["site/app/pages/**/*.vue", "site/app/layouts/default.vue"],
+    rules: { "vue/multi-word-component-names": "off" },
   },
   skipFormatting,
 );

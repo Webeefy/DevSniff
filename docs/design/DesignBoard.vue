@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import WindowLogo from "./WindowLogo.vue";
+import WindowLogo from "../../shared/WindowLogo.vue";
 import { ref, useTemplateRef, watchEffect } from "vue";
 import LogoReview from "./LogoReview.vue";
 import ArtworkPreview from "./ArtworkPreview.vue";
@@ -8,7 +8,7 @@ import SamplePopup from "./SamplePopup.vue";
 import { artworks, type Artwork } from "./artworks";
 import { scans, type ScanState } from "./samples";
 import { vFit } from "./fit";
-import { palette, palettes } from "./themes";
+import { icons, palette, palettes } from "./themes";
 
 const appearances = { both: "Both", system: "System", light: "Light", dark: "Dark" };
 const appearance = ref<keyof typeof appearances>("both");
@@ -16,7 +16,7 @@ const backgrounds = { light: "Light green", dark: "Dark green", mixed: "Mixed" }
 const background = ref<keyof typeof backgrounds>("mixed");
 const schemes = { dark: "Dark", light: "Light" };
 const zooms = { fit: "Fit", actual: "100%" };
-const icons = ref(true);
+
 const darkChat = ref(true);
 const state = ref<ScanState>("results");
 const zoom = ref<keyof typeof zooms>("fit");
@@ -26,7 +26,6 @@ const dialog = useTemplateRef("dialog");
 watchEffect(() => {
   document.documentElement.dataset.artwork = background.value;
   document.documentElement.dataset.chat = darkChat.value ? "dark" : "light";
-  document.documentElement.dataset.icons = icons.value ? "on" : "off";
 });
 function inspect(art: Artwork) {
   selected.value = art;

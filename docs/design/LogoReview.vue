@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import WindowLogo from "./WindowLogo.vue";
+import WindowLogo from "../../shared/WindowLogo.vue";
 import { colors, technologies } from "./logos";
 </script>
 <template>

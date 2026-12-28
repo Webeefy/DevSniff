@@ -10,7 +10,7 @@
 
 ## Entrypoints & Structure
 
-- **Website:** `site/index.html`, `site/privacy/index.html`, and `site/404.html` use the shared layout from `vite.site.config.ts`. The Privacy page renders `PRIVACY.md`. Store URLs live in `site/stores.ts`, and browser selection lives in `site/landing.ts`. The site and README use the same `/install/<store>` redirects.
+- **Website:** Nuxt prerenders `site/app/pages/` with the shared layout in `site/app/layouts/default.vue`. The website and design preview share the presentation components in `shared/`. The production popup still has its own view. The Privacy page renders `PRIVACY.md`. Store URLs live in `site/stores.ts`, and browser selection lives in `site/landing.ts`. The site and README use the same `/install/<store>` redirects.
 - **Popup UI:** `src/entrypoints/popup/index.html` → `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`. `src/popup/usePageScan.ts` owns the scan lifecycle, and `src/popup/technologyGroups.ts` builds the groups shown in the popup.
 - **Design preview:** Run `npm run dev:design` to open `docs/design-preview.html`. The Vue components and typed sample scans live in `docs/design/` and run independently of the extension. Update it alongside visible popup changes.
 - **Page detectors:** `src/content/detectPage.ts` checks the core frameworks and WordPress. `src/content/detectSupplemental.ts` checks libraries, other site platforms, storefronts, and plugins. `src/content/detectAnalytics.ts` checks analytics. All three execute in the active tab's MAIN world.
@@ -42,7 +42,7 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 ## Build Artifacts
 
 - Dev: `npm run dev` for Chromium and `npm run dev:firefox` for Firefox. See [the README](README.md#development) for choosing Brave or another executable in `.env.local`.
-- Website: `npm run dev:site` → site preview, `npm run build:site` → `dist-site/`
+- Website: `npm run dev:site` → site preview, `npm run build:site` → `site/.output/public/`
 - Chromium production: `npm run build` → `release/chrome-mv3/` and `release/crx-{name}-{version}.zip`
 - Firefox production: `npm run build:firefox` → `release/firefox-mv3/` and `release/firefox-{name}-{version}.zip`
 
@@ -77,7 +77,7 @@ The [website workflow](.github/workflows/deploy-site.yml) builds with Node.js 24
 ## Repository Conventions
 
 - Use TypeScript for extension logic, site behavior, and build configuration. Keep existing Node `.mjs` entry points where they fit.
-- Use Vue 3 with `<script setup lang="ts">` for the popup and interactive preview. Use static HTML for public content and simple artwork templates.
+- Use Vue 3 with `<script setup lang="ts">` for the popup and interactive preview. Use Nuxt SSG for public content and static HTML for simple artwork templates.
 - Use SCSS for first-party stylesheets and Vue style blocks. Prefer CSS custom properties for tokens and component values. Use Sass variables only for build-time needs, such as values in media queries.
 - Use Node.js 24 and `npm ci`. Run `npm run format` to format files and `npm run lint:fix` for linter fixes. Run `npm run check` for the same checks and builds as CI.
 - Enable the tracked pre-commit hook with `git config core.hooksPath .githooks`. It checks staged files with Oxfmt, ESLint, and Stylelint.

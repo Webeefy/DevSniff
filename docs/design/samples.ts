@@ -1,20 +1,4 @@
-interface Row {
-  name: string;
-  value?: string | null;
-  icon?: string;
-  style?: "exact" | "pending";
-}
-export interface Group {
-  name: string;
-  rows: Row[];
-}
-interface Scan {
-  label: string;
-  domain: string;
-  url: string;
-  groups?: Group[];
-  status?: { mark: string; message: string; detail?: string };
-}
+import type { Group, Row, PopupScan } from "../../shared/popup/types";
 
 const local = { domain: "localhost", url: "http://localhost:3000/" };
 const studio = {
@@ -108,22 +92,26 @@ export const scans = {
       },
     ],
   },
-  scanning: { label: "Scanning", ...local, status: { mark: ">", message: "Scanning page…" } },
+  scanning: {
+    label: "Scanning",
+    ...local,
+    status: { kind: "scanning", mark: ">", message: "Scanning page…" },
+  },
   empty: {
     label: "Empty",
     ...local,
-    status: { mark: "–", message: "No supported technologies found" },
+    status: { kind: "empty", mark: "–", message: "No supported technologies found" },
   },
   restricted: {
     label: "Restricted",
     domain: "extensions",
     url: "chrome://extensions/",
     status: {
+      kind: "restricted",
       mark: "!",
       message: "Browser page restricted",
       detail: "Extensions can’t inspect internal browser pages.",
     },
   },
-} satisfies Record<string, Scan>;
+} satisfies Record<string, PopupScan & { label: string }>;
 export type ScanState = keyof typeof scans;
-export type { Scan };

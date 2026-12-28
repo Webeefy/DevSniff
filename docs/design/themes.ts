@@ -1,5 +1,6 @@
 import { ref } from "vue";
 
+export const icons = ref(true);
 export const palettes = {
   devsniff: "DevSniff",
   minimal: "Minimal",

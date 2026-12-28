@@ -1,0 +1,30 @@
+@mixin night {
+  color-scheme: dark;
+  --paper: #223229;
+  --ink: #f7f6ec;
+  --secondary: #d4dfd0;
+  --button: #c9ef9c;
+  --button-text: #202c22;
+  --sun: block;
+  --moon: none;
+}
+:root {
+  color-scheme: light;
+  --paper: #e6eddb;
+  --ink: #202c22;
+  --secondary: #405540;
+  --button: #233529;
+  --button-text: #f9faf5;
+  --line: color-mix(in srgb, var(--secondary) 28%, transparent);
+  --mono: ui-monospace, "SFMono-Regular", menlo, Consolas, monospace;
+  --sun: none;
+  --moon: block;
+}
+:root[data-theme="dark"] {
+  @include night;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include night;
+  }
+}
