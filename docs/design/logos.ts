@@ -1,5 +1,8 @@
-import { ref } from "vue";
-
-export const colors = ["Neutral", "Green"] as const;
+export const colors = ["Green", "Neutral"] as const;
 export type LogoColor = (typeof colors)[number];
-export const selectedColor = ref<LogoColor>("Green");
+export const technologies = {
+  Angular: "/logo-angular.svg",
+  Vue: "/logo-vue.svg",
+  React: "/logo-react.svg",
+  WordPress: "/logo-wordpress.svg",
+};

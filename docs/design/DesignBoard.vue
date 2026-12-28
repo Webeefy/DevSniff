@@ -13,10 +13,11 @@ import { palette, palettes } from "./themes";
 const appearances = { both: "Both", system: "System", light: "Light", dark: "Dark" };
 const appearance = ref<keyof typeof appearances>("both");
 const backgrounds = { light: "Light green", dark: "Dark green", mixed: "Mixed" };
-const background = ref<keyof typeof backgrounds>("light");
+const background = ref<keyof typeof backgrounds>("mixed");
 const schemes = { dark: "Dark", light: "Light" };
 const zooms = { fit: "Fit", actual: "100%" };
 const icons = ref(true);
+const darkChat = ref(true);
 const state = ref<ScanState>("results");
 const zoom = ref<keyof typeof zooms>("fit");
 const selected = ref<Artwork>("link");
@@ -24,6 +25,7 @@ const dialog = useTemplateRef("dialog");
 
 watchEffect(() => {
   document.documentElement.dataset.artwork = background.value;
+  document.documentElement.dataset.chat = darkChat.value ? "dark" : "light";
   document.documentElement.dataset.icons = icons.value ? "on" : "off";
 });
 function inspect(art: Artwork) {
@@ -96,6 +98,9 @@ function inspect(art: Artwork) {
       <div class="lead-grid">
         <div class="link-previews">
           <ArtworkPreview art="link" @inspect="inspect" />
+          <label class="icon-switch chat-switch"
+            ><input v-model="darkChat" type="checkbox" /> Dark chat preview</label
+          >
           <div class="preview-row">
             <ArtworkPreview art="message" @inspect="inspect" />
             <ArtworkPreview art="crop" @inspect="inspect" />
@@ -138,9 +143,11 @@ function inspect(art: Artwork) {
       </header>
       <div class="pair-grid">
         <ArtworkPreview art="screenshot" @inspect="inspect" />
+        <ArtworkPreview art="toolbar" @inspect="inspect" />
         <ArtworkPreview art="versions" @inspect="inspect" />
         <ArtworkPreview art="server" @inspect="inspect" />
         <ArtworkPreview art="themes" @inspect="inspect" />
+        <ArtworkPreview art="minimal" @inspect="inspect" />
       </div>
     </section>
 
@@ -149,15 +156,14 @@ function inspect(art: Artwork) {
         <h2 id="store-title">Store artwork</h2>
         <p>Chrome Web Store &amp; Edge Add-ons</p>
       </header>
-      <div class="pair-grid tiles">
-        <ArtworkPreview art="small" @inspect="inspect" />
+      <div class="tiles">
         <ArtworkPreview art="tagline" @inspect="inspect" />
+        <div class="icon-shelf" aria-label="Store icon size comparison">
+          <ArtworkPreview art="chrome" @inspect="inspect" />
+          <ArtworkPreview art="edge" @inspect="inspect" />
+        </div>
       </div>
       <div class="marquee"><ArtworkPreview art="large" @inspect="inspect" /></div>
-      <div class="icon-shelf" aria-label="Store icon size comparison">
-        <ArtworkPreview art="chrome" @inspect="inspect" />
-        <ArtworkPreview art="edge" @inspect="inspect" />
-      </div>
     </section>
   </main>
 

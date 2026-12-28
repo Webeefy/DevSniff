@@ -1,5 +1,7 @@
 # DevSniff design concept
 
+> Historical design notes. Follow the [DevSniff design guide](../DESIGN.md) for current decisions and implementation guidance.
+
 Generate one coordinated visual proposal for the website's link preview, the browser extension popup, and the screenshots and promotional artwork used in the README and browser stores. Start with a mockup board so the designs can be reviewed together. This task covers visual exploration. Leave the landing page redesign, implementation, and publishing for later.
 
 ## Design direction

@@ -2,7 +2,8 @@
 import WindowLogo from "./WindowLogo.vue";
 import { computed } from "vue";
 import { artworks, type Artwork } from "./artworks";
-import { palette, palettes } from "./themes";
+import { palette } from "./themes";
+import { technologies } from "./logos";
 import ResultGroup from "./ResultGroup.vue";
 import SamplePopup from "./SamplePopup.vue";
 import { scans, versionGroups, serverGroups } from "./samples";
@@ -25,8 +26,8 @@ const scene = computed(() => artworks[props.art]);
       <template v-if="art === 'link'">
         <div
           v-for="(icons, side) in [
-            ['angular', 'react', 'jquery'],
-            ['nginx', 'nextdotjs', 'express'],
+            ['angular', 'react', 'vuedotjs'],
+            ['wordpress', 'nextdotjs', 'nginx'],
           ]"
           :key="side"
           class="signal"
@@ -46,7 +47,7 @@ const scene = computed(() => artworks[props.art]);
         <div class="art-copy">
           <div class="wordmark"><WindowLogo :size="48" /><span>DevSniff</span></div>
           <p class="art-headline">See what<br />websites run on.</p>
-          <p class="art-description">A browser extension for inspecting websites.</p>
+          <p class="art-description">Inspect frameworks, versions, analytics and servers.</p>
         </div>
         <SamplePopup />
       </template>
@@ -66,6 +67,23 @@ const scene = computed(() => artworks[props.art]);
         </div>
         <SamplePopup />
       </template>
+      <template v-else-if="art === 'toolbar'">
+        <div class="detail-copy">
+          <div class="wordmark"><WindowLogo :size="48" />DevSniff</div>
+          <p class="art-headline">{{ scene.title }}</p>
+          <p class="art-description">Spot the technology right in your browser toolbar.</p>
+        </div>
+        <div class="toolbar-examples">
+          <div v-for="(src, name) in technologies" :key="name" class="toolbar-example">
+            <div class="browser-bar">
+              <span class="browser-dots" aria-hidden="true">●●●</span>
+              <span class="address">{{ name.toLowerCase() }}.example</span>
+              <WindowLogo :src="src" :size="60" />
+            </div>
+            <strong>{{ name }}</strong>
+          </div>
+        </div>
+      </template>
       <template v-else-if="art === 'versions' || art === 'server'">
         <div class="detail-copy">
           <div class="wordmark"><WindowLogo :size="48" />DevSniff</div>
@@ -78,33 +96,46 @@ const scene = computed(() => artworks[props.art]);
             }}
           </p>
         </div>
-        <div class="popup detail" :data-palette="palette">
-          <ResultGroup
-            v-for="group in art === 'versions' ? versionGroups : serverGroups"
-            :key="group.name"
-            :group="group"
-          />
-        </div>
-      </template>
-      <template v-else-if="art === 'themes'">
-        <div class="detail-copy">
-          <div class="wordmark"><WindowLogo :size="48" />DevSniff</div>
-          <p class="art-headline">{{ scene.title }}</p>
-          <p class="art-description">Choose a mode or follow your system settings.</p>
-        </div>
-        <div v-for="theme in ['devsniff', 'minimal'] as const" :key="theme" class="theme-column">
-          <strong>{{ palettes[theme] }}</strong>
-          <div v-for="mode in ['light', 'dark']" :key="mode" :data-scheme="mode">
-            <SamplePopup :theme="theme" />
+        <div :data-scheme="art === 'server' ? 'light' : 'dark'">
+          <div class="popup detail" :data-palette="palette">
+            <ResultGroup
+              v-for="group in art === 'versions' ? versionGroups : serverGroups"
+              :key="group.name"
+              :group="group"
+            />
           </div>
         </div>
       </template>
-      <div v-else-if="art === 'small' || art === 'tagline'" class="wordmark">
+      <template v-else-if="art === 'themes' || art === 'minimal'">
+        <div class="detail-copy">
+          <div class="wordmark"><WindowLogo :size="48" />DevSniff</div>
+          <p class="art-headline">{{ scene.title }}</p>
+          <p class="art-description">
+            {{
+              art === "themes"
+                ? "Choose light or dark, or follow your system settings."
+                : "Choose a neutral palette and hide icons for a simpler list."
+            }}
+          </p>
+        </div>
+        <div class="theme-pair">
+          <div
+            v-for="mode in art === 'themes' ? ['light', 'dark'] : ['dark', 'light']"
+            :key="mode"
+            :data-scheme="mode"
+          >
+            <SamplePopup :theme="art === 'themes' ? 'devsniff' : 'minimal'" />
+          </div>
+        </div>
+      </template>
+      <div v-else-if="art === 'tagline'" class="wordmark">
         <WindowLogo :size="80" /><span>DevSniff</span>
-        <p v-if="art === 'tagline'">Website technology detector</p>
+        <p>Website technology detector</p>
       </div>
       <WindowLogo v-else :size="art === 'chrome' ? 96 : 224" />
-      <div class="corners" aria-hidden="true"><span v-for="n in 4" :key="n"></span></div>
+      <div v-if="art !== 'chrome' && art !== 'edge'" class="corners" aria-hidden="true">
+        <span v-for="n in 4" :key="n"></span>
+      </div>
     </template>
   </div>
 </template>

@@ -11,7 +11,7 @@ const scan = computed<Scan>(() => scans[props.state ?? "results"]);
 <template>
   <div class="popup" :data-palette="theme">
     <div class="popup-brand">
-      <WindowLogo :size="16" :color="theme === 'monochrome' ? 'Neutral' : undefined" /><span
+      <WindowLogo :size="16" :color="theme === 'minimal' ? 'Neutral' : undefined" /><span
         >DevSniff</span
       >
     </div>
@@ -20,7 +20,7 @@ const scan = computed<Scan>(() => scans[props.state ?? "results"]);
       <p class="url" :title="scan.url">{{ scan.url }}</p>
     </div>
     <div :key="state" class="results">
-      <div v-if="scan.status" class="status">
+      <div v-if="scan.status" class="status" :class="{ empty: state === 'empty' }">
         <span class="status-mark" aria-hidden="true">{{ scan.status.mark }}</span>
         <p>{{ scan.status.message }}</p>
         <p v-if="scan.status.detail" class="status-detail">{{ scan.status.detail }}</p>

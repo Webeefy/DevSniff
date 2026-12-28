@@ -1,5 +1,7 @@
 # DevSniff design discussion
 
+> Historical design notes. Follow the [DevSniff design guide](../DESIGN.md) for current decisions and implementation guidance.
+
 Run `npm run dev:design` to review the [Vue mockup](../design/) for the [design concept task](design-concept.md). These changes apply to the preview. The extension and landing page remain unchanged.
 
 ## Where to resume

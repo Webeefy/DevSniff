@@ -1,33 +1,21 @@
 <script setup lang="ts">
 import WindowLogo from "./WindowLogo.vue";
-import { colors, selectedColor } from "./logos";
-const technologies = {
-  Angular: "/logo-angular.svg",
-  Vue: "/logo-vue.svg",
-  React: "/logo-react.svg",
-  WordPress: "/logo-wordpress.svg",
-};
+import { colors, technologies } from "./logos";
 </script>
 <template>
   <section id="logos" class="review-section" aria-labelledby="logos-title">
     <header class="section-head">
       <h2 id="logos-title">Rounded browser window</h2>
-      <p>Choose the logo color for the popup and artwork. Monochrome popups always use Neutral.</p>
+      <p>Green for the brand and toolbar. Neutral for the Minimal popup.</p>
     </header>
     <div class="logo-options">
-      <button
-        v-for="tone in colors"
-        :key="tone"
-        type="button"
-        :aria-pressed="selectedColor === tone"
-        @click="selectedColor = tone"
-      >
+      <div v-for="tone in colors" :key="tone" class="logo-option">
         <span class="art"><WindowLogo :color="tone" :size="80" /></span>
         <strong>{{ tone }}</strong>
         <span v-for="theme in ['day', 'night']" :key="theme" class="logo-sizes" :class="theme">
           <WindowLogo v-for="size in [16, 32]" :key="size" :color="tone" :size="size" />
         </span>
-      </button>
+      </div>
     </div>
     <div class="logo-context">
       <div class="wordmark"><WindowLogo :size="48" />DevSniff</div>
@@ -46,7 +34,7 @@ const technologies = {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.logo-options button {
+.logo-option {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
@@ -56,13 +44,6 @@ const technologies = {
   border-radius: 10px;
   padding: 0;
   overflow: hidden;
-}
-.logo-options button:hover {
-  border-color: var(--ink);
-}
-.logo-options button[aria-pressed="true"] {
-  outline: 2px solid #47743b;
-  outline-offset: 1px;
 }
 .art {
   height: 112px;
@@ -113,7 +94,7 @@ figure {
   font: 12px var(--mono);
 }
 @media (max-width: 660px) {
-  .logo-options button {
+  .logo-option {
     grid-template-columns: 1fr;
   }
   .logo-sizes {

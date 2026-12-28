@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useId } from "vue";
-import { selectedColor, type LogoColor } from "./logos";
+import { type LogoColor } from "./logos";
 defineProps<{ size: number; color?: LogoColor; src?: string }>();
 const radius = 2.75;
 const inside = useId();
@@ -8,7 +8,7 @@ const inside = useId();
 <template>
   <svg
     class="window-logo"
-    :class="{ green: (color ?? selectedColor) === 'Green' }"
+    :class="{ green: color !== 'Neutral' }"
     :width="size"
     :height="size"
     viewBox="0 0 16 16"

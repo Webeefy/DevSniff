@@ -68,26 +68,28 @@ export const scans = {
       {
         name: "Libraries",
         rows: [
-          { name: "GSAP", value: "v3.13.0", style: "exact" },
-          { name: "LitElement", value: "v3.3.1", style: "exact" },
-          { name: "Polymer", value: "v3.5.0", style: "exact" },
+          { name: "GSAP", icon: "gsap", value: "v3.13.0", style: "exact" },
+          { name: "LitElement", icon: "lit", value: "v3.3.1", style: "exact" },
+          { name: "Polymer", icon: "polymerproject", value: "v3.5.0", style: "exact" },
           { name: "Emotion", value: null },
         ],
       },
-      { name: "CMS", rows: [{ name: "HubSpot CMS" }] },
+      { name: "CMS", rows: [{ name: "HubSpot CMS", icon: "hubspot" }] },
       {
         name: "Analytics",
-        rows: ["Google Tag Manager", "Google Analytics 4", "Microsoft Clarity"].map((name) => ({
-          name,
-        })),
+        rows: [
+          { name: "Google Tag Manager", icon: "googletagmanager" },
+          { name: "Google Analytics 4", icon: "googleanalytics" },
+          { name: "Microsoft Clarity" },
+        ],
       },
       {
         name: "Server & Hosting",
         rows: [
           express,
-          { name: "Envoy", value: "Server" },
+          { name: "Envoy", icon: "envoyproxy", value: "Server" },
           { name: "Amazon CloudFront", value: "X-Amz-Cf-Id, X-Amz-Cf-Pop" },
-          { name: "Cloudflare", value: "CF-Ray" },
+          { name: "Cloudflare", icon: "cloudflare", value: "CF-Ray" },
           { name: "Connection IP", icon: "network", value: "203.0.113.10" },
         ],
       },
