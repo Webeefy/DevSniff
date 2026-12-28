@@ -608,10 +608,6 @@ img {
   font-weight: 750;
   letter-spacing: -0.03em;
 }
-.pixel {
-  image-rendering: pixelated;
-  flex: none;
-}
 .art-copy {
   display: grid;
   gap: 22px;
@@ -670,15 +666,37 @@ img {
   grid-column: 3;
   direction: rtl;
 }
+.link-weights {
+  align-items: center;
+}
+.link-art[data-weight="Balanced"] {
+  --tile-edge: 4px;
+  --tile-padding: 14px;
+  --logo-size: 84px;
+}
+.link-art[data-weight="Bold"] {
+  --tile-edge: 6px;
+  --tile-padding: 10px;
+  --logo-size: 96px;
+  --tile-color: var(--description);
+}
+.link-art .window-logo {
+  width: var(--logo-size, 72px);
+  height: var(--logo-size, 72px);
+}
 .signal svg {
   width: 100px;
   height: 100px;
-  padding: 20px;
+  padding: var(--tile-padding, 20px);
   fill: var(--description);
-  border: 2px solid var(--marks);
+  border: var(--tile-edge, 2px) solid var(--tile-color, var(--marks));
   border-radius: 20px;
   background: var(--surface);
   margin-inline-start: 84px;
+}
+.link-art[data-weight="Balanced"] .signal svg:is([data-tech="react"], [data-tech="express"]) {
+  padding: 10px;
+  fill: currentColor;
 }
 .signal svg:nth-child(2) {
   margin-inline-start: -84px;

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { linkWeight } from "./logos";
+import WindowLogo from "./WindowLogo.vue";
 import { computed } from "vue";
 import { artworks, type Artwork } from "./artworks";
 import ResultGroup from "./ResultGroup.vue";
@@ -11,6 +13,7 @@ const scene = computed(() => artworks[props.art]);
   <div
     class="scene"
     :class="scene.classes"
+    :data-weight="art === 'link' ? linkWeight : undefined"
     :style="{ width: scene.width + 'px', height: scene.height ? scene.height + 'px' : undefined }"
   >
     <template v-if="art === 'message' || art === 'crop'">
@@ -30,21 +33,19 @@ const scene = computed(() => artworks[props.art]);
           class="signal"
           aria-hidden="true"
         >
-          <svg v-for="icon in icons" :key="icon"><use :href="'#tech-' + icon" /></svg>
+          <svg v-for="icon in icons" :key="icon" :data-tech="icon">
+            <use :href="'#tech-' + icon" />
+          </svg>
         </div>
         <div class="art-copy">
-          <div class="wordmark">
-            <img class="pixel" src="/logo.svg" width="72" height="72" alt="" />DevSniff
-          </div>
+          <div class="wordmark"><WindowLogo :size="72" />DevSniff</div>
           <p class="art-headline">See what<br />websites run on.</p>
           <p class="art-description">Website technology detector</p>
         </div></template
       >
       <template v-else-if="art === 'large'">
         <div class="art-copy">
-          <div class="wordmark">
-            <img class="pixel" src="/logo.svg" width="48" height="48" alt="" /><span>DevSniff</span>
-          </div>
+          <div class="wordmark"><WindowLogo :size="48" /><span>DevSniff</span></div>
           <p class="art-headline">See what<br />websites run on.</p>
           <p class="art-description">A browser extension for inspecting websites.</p>
         </div>
@@ -55,9 +56,7 @@ const scene = computed(() => artworks[props.art]);
           <div class="browser-bar">
             <span class="browser-dots" aria-hidden="true">●●●</span>
             <span class="address">{{ scans.results.url }}</span
-            ><span class="toolbar-logo"
-              ><img class="pixel" src="/logo.svg" width="24" height="24" alt=""
-            /></span>
+            ><span class="toolbar-logo"><WindowLogo src="/logo-angular.svg" :size="24" /></span>
           </div>
           <div class="browser-page">
             <div class="demo-mark"><span aria-hidden="true">◒</span> Field Notes</div>
@@ -70,9 +69,7 @@ const scene = computed(() => artworks[props.art]);
       </template>
       <template v-else-if="art === 'versions' || art === 'server'">
         <div class="detail-copy">
-          <div class="wordmark">
-            <img class="pixel" src="/logo.svg" width="48" height="48" alt="" />DevSniff
-          </div>
+          <div class="wordmark"><WindowLogo :size="48" />DevSniff</div>
           <p class="art-headline">{{ scene.title }}</p>
           <p class="art-description">
             {{
@@ -91,17 +88,10 @@ const scene = computed(() => artworks[props.art]);
         </div>
       </template>
       <div v-else-if="art === 'small' || art === 'tagline'" class="wordmark">
-        <img class="pixel" src="/logo.svg" width="80" height="80" alt="" /><span>DevSniff</span>
+        <WindowLogo :size="80" /><span>DevSniff</span>
         <p v-if="art === 'tagline'">Website technology detector</p>
       </div>
-      <img
-        v-else
-        class="pixel"
-        src="/logo.svg"
-        :width="art === 'chrome' ? 96 : 224"
-        :height="art === 'chrome' ? 96 : 224"
-        alt=""
-      />
+      <WindowLogo v-else :size="art === 'chrome' ? 96 : 224" />
       <div class="corners" aria-hidden="true"><span v-for="n in 4" :key="n"></span></div>
     </template>
   </div>

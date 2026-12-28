@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { linkWeights, linkWeight } from "./logos";
+import WindowLogo from "./WindowLogo.vue";
 import { ref, useTemplateRef, watchEffect } from "vue";
+import LogoReview from "./LogoReview.vue";
 import ArtworkPreview from "./ArtworkPreview.vue";
 import ArtworkScene from "./ArtworkScene.vue";
 import SamplePopup from "./SamplePopup.vue";
@@ -40,16 +43,17 @@ function inspect(art: Artwork) {
   <main class="board">
     <header class="masthead">
       <div class="wordmark">
-        <img class="pixel" src="/logo.svg" width="32" height="32" alt="" />
+        <WindowLogo :size="32" />
         <h1>DevSniff design preview</h1>
       </div>
       <nav class="board-nav" aria-label="On this page">
-        <a href="#popup">Popup &amp; links</a>
+        <a href="#logos">Logos</a><a href="#popup">Popup &amp; links</a>
         <a href="#screenshots">Screenshots</a>
         <a href="#store">Store artwork</a>
       </nav>
     </header>
 
+    <LogoReview />
     <section id="popup" class="review-section" aria-labelledby="popup-title">
       <header class="section-head">
         <h2 id="popup-title">Popup &amp; link preview</h2>
@@ -86,6 +90,18 @@ function inspect(art: Artwork) {
       </div>
       <div class="lead-grid">
         <div>
+          <div class="states link-weights" role="group" aria-label="Link artwork weight">
+            <span class="control-label">Link artwork weight</span>
+            <button
+              v-for="weight in linkWeights"
+              :key="weight"
+              type="button"
+              :aria-pressed="linkWeight === weight"
+              @click="linkWeight = weight"
+            >
+              {{ weight }}
+            </button>
+          </div>
           <ArtworkPreview art="link" @inspect="inspect" />
           <div class="preview-row">
             <ArtworkPreview art="message" @inspect="inspect" />

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WindowLogo from "./WindowLogo.vue";
 import ResultGroup from "./ResultGroup.vue";
 import { computed } from "vue";
 import { scans, type ScanState, type Scan } from "./samples";
@@ -7,9 +8,7 @@ const scan = computed<Scan>(() => scans[props.state ?? "results"]);
 </script>
 <template>
   <div class="popup">
-    <div class="popup-brand">
-      <img class="pixel" src="/logo.svg" width="16" height="16" alt="" /><span>DevSniff</span>
-    </div>
+    <div class="popup-brand"><WindowLogo :size="16" /><span>DevSniff</span></div>
     <div class="page">
       <p class="domain" :title="scan.domain">{{ scan.domain }}</p>
       <p class="url" :title="scan.url">{{ scan.url }}</p>
