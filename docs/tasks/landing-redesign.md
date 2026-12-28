@@ -29,7 +29,13 @@ Give each fictional site a distinct identity. Design only the visible page fragm
 
 - Compare a partially visible open popup showing the first version on arrival with opening the popup as the browser rises. Check both on shorter laptop screens and mobile.
 - Keep appearance controls easy to discover and visually attached to the demo. Try a clearly labeled strip at the bottom of the frame before considering the sidebar. Avoid implying these controls belong to the visitor's browser. Include DevSniff and Minimal, light and dark, and technology icons only as the shipped extension supports them.
-- Choose the implementation separately. A Vue 3 component mounted only inside the demo is a candidate. Preserve static public content, store redirects, shared layout, privacy rendering and the existing deployment where possible.
+
+## Architecture
+
+- Build the entire website in Nuxt with Vue 3, TypeScript and SCSS. Use static site generation via `nuxt generate`. Keep server rendering enabled at build time so the main content and metadata are available in the initial HTML. No runtime server is required.
+- Share the layout across pages. Split the landing sections and interactive demo into focused components. Keep the four sample sites small and visually consistent with DevSniff by sharing styles and implementing only the visible fragments.
+- Keep Cloudflare Pages for this release. Preserve the domain, install redirects, browser selection, theme behavior, Privacy page generated from `PRIVACY.md` and custom 404. Consider GitHub Pages separately after the repository becomes public.
+- Leave the changelog page, technology catalog by domain and online scanning for future work. The redesign introduces no collection of scan results.
 
 ## Review before release
 
