@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { linkWeights, linkWeight } from "./logos";
 import WindowLogo from "./WindowLogo.vue";
 import { ref, useTemplateRef, watchEffect } from "vue";
 import LogoReview from "./LogoReview.vue";
@@ -9,19 +8,14 @@ import SamplePopup from "./SamplePopup.vue";
 import { artworks, type Artwork } from "./artworks";
 import { scans, type ScanState } from "./samples";
 import { vFit } from "./fit";
+import { palette, palettes } from "./themes";
 
-const palettes = {
-  green: "Green",
-  graphite: "Neutral + green",
-  neutral: "Neutral",
-  amber: "Neutral + amber",
-};
+const appearances = { both: "Both", system: "System", light: "Light", dark: "Dark" };
+const appearance = ref<keyof typeof appearances>("both");
 const backgrounds = { light: "Light green", dark: "Dark green", mixed: "Mixed" };
 const background = ref<keyof typeof backgrounds>("light");
 const schemes = { dark: "Dark", light: "Light" };
 const zooms = { fit: "Fit", actual: "100%" };
-const palette = ref<keyof typeof palettes>("graphite");
-const scheme = ref<keyof typeof schemes>("dark");
 const icons = ref(true);
 const state = ref<ScanState>("results");
 const zoom = ref<keyof typeof zooms>("fit");
@@ -30,7 +24,6 @@ const dialog = useTemplateRef("dialog");
 
 watchEffect(() => {
   document.documentElement.dataset.artwork = background.value;
-  document.documentElement.dataset.palette = palette.value;
   document.documentElement.dataset.icons = icons.value ? "on" : "off";
 });
 function inspect(art: Artwork) {
@@ -61,13 +54,25 @@ function inspect(art: Artwork) {
       </header>
       <div class="preview-controls">
         <div class="states" role="group" aria-labelledby="palette-label">
-          <span id="palette-label" class="control-label">Popup palette</span>
+          <span id="palette-label" class="control-label">Theme</span>
           <button
             v-for="(option, key) in palettes"
             :key="key"
             type="button"
             :aria-pressed="palette === key"
             @click="palette = key"
+          >
+            {{ option }}
+          </button>
+        </div>
+        <div class="states" role="group" aria-labelledby="appearance-label">
+          <span id="appearance-label" class="control-label">Appearance</span>
+          <button
+            v-for="(option, key) in appearances"
+            :key="key"
+            type="button"
+            :aria-pressed="appearance === key"
+            @click="appearance = key"
           >
             {{ option }}
           </button>
@@ -89,19 +94,7 @@ function inspect(art: Artwork) {
         </div>
       </div>
       <div class="lead-grid">
-        <div>
-          <div class="states link-weights" role="group" aria-label="Link artwork weight">
-            <span class="control-label">Link artwork weight</span>
-            <button
-              v-for="weight in linkWeights"
-              :key="weight"
-              type="button"
-              :aria-pressed="linkWeight === weight"
-              @click="linkWeight = weight"
-            >
-              {{ weight }}
-            </button>
-          </div>
+        <div class="link-previews">
           <ArtworkPreview art="link" @inspect="inspect" />
           <div class="preview-row">
             <ArtworkPreview art="message" @inspect="inspect" />
@@ -115,18 +108,6 @@ function inspect(art: Artwork) {
             <span class="asset-meta">328 px</span>
           </figcaption>
           <div class="popup-stage">
-            <div class="states scheme-picker" role="group" aria-labelledby="scheme-label">
-              <span id="scheme-label" class="control-label">Popup appearance</span>
-              <button
-                v-for="(option, key) in schemes"
-                :key="key"
-                type="button"
-                :aria-pressed="scheme === key"
-                @click="scheme = key"
-              >
-                {{ option }}
-              </button>
-            </div>
             <div class="states" role="group" aria-label="Sample popup state">
               <button
                 v-for="(option, key) in scans"
@@ -138,8 +119,13 @@ function inspect(art: Artwork) {
                 {{ option.label }}
               </button>
             </div>
-            <div v-fit class="popup-well" :data-scheme="scheme" aria-live="polite">
-              <SamplePopup :state="state" />
+            <div class="popup-pair" :data-appearance="appearance" aria-live="polite">
+              <figure v-for="(label, scheme) in schemes" :key="scheme" :data-mode="scheme">
+                <figcaption class="control-label">{{ label }}</figcaption>
+                <div v-fit class="popup-well" :data-scheme="scheme">
+                  <SamplePopup :state="state" />
+                </div>
+              </figure>
             </div>
           </div>
         </figure>
@@ -150,12 +136,11 @@ function inspect(art: Artwork) {
       <header class="section-head">
         <h2 id="screenshots-title">README &amp; store screenshots</h2>
       </header>
-      <div class="pair-grid shots">
+      <div class="pair-grid">
         <ArtworkPreview art="screenshot" @inspect="inspect" />
-        <ArtworkPreview art="versions" @inspect="inspect" /><ArtworkPreview
-          art="server"
-          @inspect="inspect"
-        />
+        <ArtworkPreview art="versions" @inspect="inspect" />
+        <ArtworkPreview art="server" @inspect="inspect" />
+        <ArtworkPreview art="themes" @inspect="inspect" />
       </div>
     </section>
 

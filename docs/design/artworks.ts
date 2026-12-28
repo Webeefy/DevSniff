@@ -35,6 +35,13 @@ export const artworks = {
     height: 800,
     classes: "art screenshot light server",
   },
+  themes: {
+    title: "Light or dark?",
+    size: "1280 × 800",
+    width: 1280,
+    height: 800,
+    classes: "art screenshot themes",
+  },
   small: {
     title: "Small promo tile",
     size: "440 × 280",

@@ -1,14 +1,20 @@
 <script setup lang="ts">
+import { palette, type palettes } from "./themes";
 import WindowLogo from "./WindowLogo.vue";
 import ResultGroup from "./ResultGroup.vue";
 import { computed } from "vue";
 import { scans, type ScanState, type Scan } from "./samples";
-const props = defineProps<{ state?: ScanState }>();
+const props = defineProps<{ state?: ScanState; theme?: keyof typeof palettes }>();
+const theme = computed(() => props.theme ?? palette.value);
 const scan = computed<Scan>(() => scans[props.state ?? "results"]);
 </script>
 <template>
-  <div class="popup">
-    <div class="popup-brand"><WindowLogo :size="16" /><span>DevSniff</span></div>
+  <div class="popup" :data-palette="theme">
+    <div class="popup-brand">
+      <WindowLogo :size="16" :color="theme === 'monochrome' ? 'Neutral' : undefined" /><span
+        >DevSniff</span
+      >
+    </div>
     <div class="page">
       <p class="domain" :title="scan.domain">{{ scan.domain }}</p>
       <p class="url" :title="scan.url">{{ scan.url }}</p>

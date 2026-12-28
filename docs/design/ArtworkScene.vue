@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { linkWeight } from "./logos";
 import WindowLogo from "./WindowLogo.vue";
 import { computed } from "vue";
 import { artworks, type Artwork } from "./artworks";
+import { palette, palettes } from "./themes";
 import ResultGroup from "./ResultGroup.vue";
 import SamplePopup from "./SamplePopup.vue";
 import { scans, versionGroups, serverGroups } from "./samples";
@@ -13,7 +13,6 @@ const scene = computed(() => artworks[props.art]);
   <div
     class="scene"
     :class="scene.classes"
-    :data-weight="art === 'link' ? linkWeight : undefined"
     :style="{ width: scene.width + 'px', height: scene.height ? scene.height + 'px' : undefined }"
   >
     <template v-if="art === 'message' || art === 'crop'">
@@ -38,7 +37,7 @@ const scene = computed(() => artworks[props.art]);
           </svg>
         </div>
         <div class="art-copy">
-          <div class="wordmark"><WindowLogo :size="72" />DevSniff</div>
+          <div class="wordmark"><WindowLogo :size="84" />DevSniff</div>
           <p class="art-headline">See what<br />websites run on.</p>
           <p class="art-description">Website technology detector</p>
         </div></template
@@ -79,12 +78,25 @@ const scene = computed(() => artworks[props.art]);
             }}
           </p>
         </div>
-        <div class="popup detail">
+        <div class="popup detail" :data-palette="palette">
           <ResultGroup
             v-for="group in art === 'versions' ? versionGroups : serverGroups"
             :key="group.name"
             :group="group"
           />
+        </div>
+      </template>
+      <template v-else-if="art === 'themes'">
+        <div class="detail-copy">
+          <div class="wordmark"><WindowLogo :size="48" />DevSniff</div>
+          <p class="art-headline">{{ scene.title }}</p>
+          <p class="art-description">Choose a mode or follow your system settings.</p>
+        </div>
+        <div v-for="theme in ['devsniff', 'minimal'] as const" :key="theme" class="theme-column">
+          <strong>{{ palettes[theme] }}</strong>
+          <div v-for="mode in ['light', 'dark']" :key="mode" :data-scheme="mode">
+            <SamplePopup :theme="theme" />
+          </div>
         </div>
       </template>
       <div v-else-if="art === 'small' || art === 'tagline'" class="wordmark">

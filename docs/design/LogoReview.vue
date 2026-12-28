@@ -12,7 +12,7 @@ const technologies = {
   <section id="logos" class="review-section" aria-labelledby="logos-title">
     <header class="section-head">
       <h2 id="logos-title">Rounded browser window</h2>
-      <p>Choose the logo color for the popup and artwork.</p>
+      <p>Choose the logo color for the popup and artwork. Monochrome popups always use Neutral.</p>
     </header>
     <div class="logo-options">
       <button
