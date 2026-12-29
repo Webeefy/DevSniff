@@ -1,3 +1,4 @@
+import { serverTechnologies } from "../../shared/serverTechnologies";
 import type { Group, Row, PopupScan } from "../../shared/popup/types";
 
 const local = { domain: "localhost", url: "http://localhost:3000/" };
@@ -70,8 +71,8 @@ export const scans = {
       {
         name: "Server & Hosting",
         rows: [
-          express,
-          { name: "Envoy", icon: "envoyproxy", value: "Server" },
+          { ...serverTechnologies.aspnet, value: "X-Powered-By" },
+          { ...serverTechnologies["microsoft-iis"], value: "Server" },
           { name: "Amazon CloudFront", value: "X-Amz-Cf-Id, X-Amz-Cf-Pop" },
           { name: "Cloudflare", icon: "cloudflare", value: "CF-Ray" },
           { name: "Connection IP", icon: "network", value: "203.0.113.10" },

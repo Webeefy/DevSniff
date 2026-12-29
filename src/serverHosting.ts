@@ -1,31 +1,33 @@
+import { serverTechnologies, type ServerTechnology } from "../shared/serverTechnologies.ts";
+
 export interface ServerHostingItem {
-  id: string;
+  id: ServerTechnology;
   name: string;
   source: string;
 }
 
 const poweredBy = [
-  ["express", "Express", /^express$/i],
-  ["php", "PHP", /^php(?:\/[\w.-]+)?$/i],
-  ["aspnet", "ASP.NET", /^asp\.net$/i],
+  ["express", /^express$/i],
+  ["php", /^php(?:\/[\w.-]+)?$/i],
+  ["aspnet", /^asp\.net$/i],
 ] as const;
 
 const servers = [
-  ["nginx", "nginx"],
-  ["apache", "Apache"],
-  ["microsoft-iis", "Microsoft IIS"],
-  ["litespeed", "LiteSpeed"],
-  ["caddy", "Caddy"],
-  ["envoy", "Envoy"],
-  ["cloudflare", "Cloudflare"],
-  ["vercel", "Vercel"],
-  ["netlify", "Netlify"],
+  "nginx",
+  "apache",
+  "microsoft-iis",
+  "litespeed",
+  "caddy",
+  "envoy",
+  "cloudflare",
+  "vercel",
+  "netlify",
 ] as const;
 
 const hosting = [
-  ["cloudflare", "Cloudflare", "CF-Ray"],
-  ["vercel", "Vercel", "X-Vercel-Id"],
-  ["netlify", "Netlify", "X-Nf-Request-Id"],
+  ["cloudflare", "CF-Ray"],
+  ["vercel", "X-Vercel-Id"],
+  ["netlify", "X-Nf-Request-Id"],
 ] as const;
 
 export function detectServerHosting(headers: chrome.webRequest.HttpHeader[]): ServerHostingItem[] {
@@ -38,26 +40,25 @@ export function detectServerHosting(headers: chrome.webRequest.HttpHeader[]): Se
     values.set(key, previous);
   }
 
-  const items = new Map<string, ServerHostingItem>();
-  for (const [id, name, pattern] of poweredBy) {
+  const items = new Map<ServerTechnology, ServerHostingItem>();
+  function add(id: ServerTechnology, source: string) {
+    items.set(id, { id, name: serverTechnologies[id].name, source });
+  }
+  for (const [id, pattern] of poweredBy) {
     if (values.get("x-powered-by")?.some((value) => pattern.test(value))) {
-      items.set(id, { id, name, source: "X-Powered-By" });
+      add(id, "X-Powered-By");
     }
   }
-  for (const [id, name] of servers) {
+  for (const id of servers) {
     if (values.get("server")?.some((value) => value.toLowerCase().split(/[\s/]/, 1)[0] === id)) {
-      items.set(id, { id, name, source: "Server" });
+      add(id, "Server");
     }
   }
-  for (const [id, name, source] of hosting) {
-    if (values.has(source.toLowerCase())) items.set(id, { id, name, source });
+  for (const [id, source] of hosting) {
+    if (values.has(source.toLowerCase())) add(id, source);
   }
   if (values.has("x-amz-cf-id") && values.has("x-amz-cf-pop")) {
-    items.set("cloudfront", {
-      id: "cloudfront",
-      name: "Amazon CloudFront",
-      source: "X-Amz-Cf-Id, X-Amz-Cf-Pop",
-    });
+    add("cloudfront", "X-Amz-Cf-Id, X-Amz-Cf-Pop");
   }
   return [...items.values()];
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { serverTechnologies } from "@ui/serverTechnologies";
 import TechnologyIcon from "@ui/TechnologyIcon.vue";
 
 const groups = {
@@ -44,17 +45,9 @@ const groups = {
     ["Tilda", "tildapublishing"],
     ["Webflow", "webflow"],
   ],
-  "Server & Hosting": [
-    ["Express", "express"],
-    ["PHP", "php"],
-    ["nginx", "nginx"],
-    ["Apache", "apache"],
-    ["Envoy", "envoyproxy"],
-    ["Cloudflare", "cloudflare"],
-    ["Vercel", "vercel"],
-    ["Netlify", "netlify"],
-    ["Amazon CloudFront", "cloudfront"],
-  ],
+  "Server & Hosting": Object.values(serverTechnologies).map(
+    ({ name, icon }) => [name, icon] as const,
+  ),
   "E-commerce": [
     ["Shopify", "shopify"],
     ["WooCommerce", "woocommerce"],

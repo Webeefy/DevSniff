@@ -1,3 +1,4 @@
+import { serverTechnologies } from "../../shared/serverTechnologies.ts";
 import type { Group, Row } from "../../shared/popup/types";
 import type { ServerHosting } from "@/serverHosting";
 import type { DevStack } from "@/types/types";
@@ -74,18 +75,6 @@ export interface VersionLookup {
   checking: boolean;
 }
 
-const serverIcons: Record<string, string> = {
-  express: "express",
-  php: "php",
-  nginx: "nginx",
-  apache: "apache",
-  envoy: "envoyproxy",
-  cloudflare: "cloudflare",
-  vercel: "vercel",
-  netlify: "netlify",
-  cloudfront: "cloudfront",
-};
-
 export function groupTechnologies(
   stack: DevStack | null,
   server: ServerHosting | undefined,
@@ -116,7 +105,7 @@ export function groupTechnologies(
   if (server && (server.items.length || server.ip)) {
     const rows: Row[] = server.items.map(({ id, name, source }) => ({
       name,
-      icon: serverIcons[id],
+      icon: serverTechnologies[id]?.icon,
       value: source,
     }));
     if (server.ip) {
