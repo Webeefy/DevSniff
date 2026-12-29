@@ -27,22 +27,20 @@
   img {
     display: block;
     width: 100%;
-    height: 330px;
+    --photo-height: clamp(220px, 50svh - 130px, 330px);
+    height: var(--photo-height);
     object-fit: cover;
+
+    // Keep the top of the shade in view as the frame gets shorter.
+    object-position: 50% min(0px, 50% + (330px - var(--photo-height)) / 2);
     margin: 18px 0 13px;
   }
 }
-@media (min-width: 701px) {
-  .centered {
-    translate: calc(50cqw - 50% - 14px);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .forma {
-    transition: translate 220ms ease-out;
-  }
-}
 @media (max-width: 980px) {
+  .forma {
+    min-width: 0;
+    padding-left: 20px;
+  }
   .forma div:first-child span {
     display: none;
   }
@@ -50,17 +48,33 @@
 @media (max-width: 700px) {
   .forma {
     width: 100%;
-    padding: 12px 18px;
+    height: 100%;
+    padding: 12px 16px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 12px;
   }
-  .forma img {
-    height: 165px;
-    object-position: 50% 24%;
-    @media (prefers-reduced-motion: no-preference) {
-      transition: height 220ms ease-out;
+  .forma strong {
+    font-size: 30px;
+  }
+  .forma div:last-child {
+    grid-area: 1 / 2;
+    justify-content: flex-end;
+    font-size: 12px;
+    span:first-child {
+      display: none;
     }
   }
-  .centered img {
-    height: 400px;
+  .forma img {
+    grid-column: 1 / -1;
+
+    // Crop the empty space above the shade on narrow screens.
+    --crop: clamp(0px, 480px - 100vw, 36px);
+    height: calc(100% + var(--crop));
+    margin: calc(-1 * var(--crop)) 0 0;
+    clip-path: inset(var(--crop) 0 0);
+    object-position: 50% 24%;
   }
 }
 </style>

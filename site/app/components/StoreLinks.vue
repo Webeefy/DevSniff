@@ -95,6 +95,15 @@ const stores = computed(() => {
   color: var(--secondary);
   padding: 10px 6px;
 }
+@media (min-width: 761px) and (max-width: 920px) {
+  .install:not(.primary) {
+    padding-inline: 16px;
+    gap: 8px;
+    svg {
+      display: none;
+    }
+  }
+}
 @media (max-width: 760px) {
   .actions {
     gap: 8px;
@@ -112,6 +121,11 @@ const stores = computed(() => {
   }
 }
 @media (max-width: 390px) {
+  .install:not(.primary) {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 359px) {
   .install:not(.primary) {
     flex-direction: column;
     min-width: 28%;

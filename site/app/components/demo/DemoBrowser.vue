@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import DevSniffPopup from "@ui/popup/DevSniffPopup.vue";
+import type { Palette } from "@ui/popup/types";
 import { forma } from "~/data/forma";
 
 const popupOpen = ref(true);
+const palette = ref<Palette>("devsniff");
+const scheme = ref("inherit");
+const icons = ref(true);
+
+watch([palette, scheme, icons], () => {
+  popupOpen.value = true;
+});
 </script>
 <template>
   <figure class="frame" aria-label="Example DevSniff scan for Forma">
@@ -11,12 +19,20 @@ const popupOpen = ref(true);
       <DemoToolbar v-model:open="popupOpen" :domain="forma.domain" />
       <DemoSidebar />
       <div class="canvas">
-        <DemoForma :class="{ centered: !popupOpen }" />
+        <DemoForma />
         <Transition name="scan">
-          <DevSniffPopup v-if="popupOpen" :scan="forma" class="scan" />
+          <DevSniffPopup
+            v-if="popupOpen"
+            :scan="forma"
+            :theme="palette"
+            :icons="icons"
+            :style="{ colorScheme: scheme }"
+            class="scan"
+          />
         </Transition>
       </div>
     </div>
+    <DemoSettings v-model:palette="palette" v-model:scheme="scheme" v-model:icons="icons" />
   </figure>
 </template>
 <style scoped lang="scss">
@@ -24,25 +40,41 @@ const popupOpen = ref(true);
   position: relative;
   margin-inline: auto;
   width: min(1040px, 88%);
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    top: -16px;
-    width: 18px;
-    height: 18px;
-    border-top: 1px solid var(--secondary);
-  }
-  &::before {
-    left: -16px;
-    border-left: 1px solid var(--secondary);
-  }
-  &::after {
-    right: -16px;
-    border-right: 1px solid var(--secondary);
-  }
+}
+.frame::before,
+.frame::after,
+.browser::before,
+.browser::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.frame::before,
+.frame::after {
+  --entry-y: -4vw;
+  top: -16px;
+  border-top: 1px solid var(--secondary);
+}
+.browser::before,
+.browser::after {
+  --entry-y: 4vw;
+  bottom: -17px;
+  border-bottom: 1px solid var(--secondary);
+}
+.frame::before,
+.browser::before {
+  left: -16px;
+  border-left: 1px solid var(--secondary);
+}
+.frame::after,
+.browser::after {
+  right: -16px;
+  border-right: 1px solid var(--secondary);
 }
 .browser {
+  position: relative;
   display: grid;
   grid-template-columns: 18% 1fr;
   grid-template-rows: 64px auto;
@@ -76,7 +108,6 @@ const popupOpen = ref(true);
   background: #53c35d;
 }
 .canvas {
-  container-type: inline-size;
   background: #f7f5ef;
   position: relative;
   border-radius: 13px;
@@ -110,29 +141,76 @@ const popupOpen = ref(true);
     transform: translateY(-6px) scale(0.95);
   }
 }
-@media (max-width: 700px) {
-  .frame {
-    width: 94%;
+@supports (animation-timeline: scroll(root)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .frame:not(:has(.settings :focus-visible)) {
+      &::before,
+      &::after,
+      .browser::before,
+      .browser::after,
+      .settings {
+        animation: reveal ease-in-out both;
+        animation-timeline: scroll(root);
+        animation-range: var(--zoom-end) calc(var(--zoom-end) + 130px);
+      }
+      &::before,
+      .browser::before {
+        --entry-x: -5vw;
+      }
+      &::after,
+      .browser::after {
+        --entry-x: 5vw;
+      }
+      .settings {
+        --entry-y: 10px;
+        @media (max-height: 1000px) {
+          animation: none;
+        }
+      }
+    }
   }
-  .frame::before,
-  .frame::after,
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translate(var(--entry-x, 0), var(--entry-y, 0));
+    pointer-events: none;
+  }
+}
+@media (max-width: 980px) {
   .traffic {
     display: none;
   }
   .browser {
     display: flex;
     flex-direction: column;
+    padding: 9px;
+    border-radius: 18px;
+  }
+}
+@media (max-width: 700px) {
+  .frame {
+    width: 92%;
+  }
+  .frame::before,
+  .frame::after,
+  .browser::before,
+  .browser::after {
+    display: none;
+  }
+  .browser {
+    --scan-top: clamp(125px, 72svh - 432px, 200px);
     padding: 7px;
     border-radius: 16px;
   }
   .scan {
-    top: 160px;
+    top: var(--scan-top);
     inset-inline: 0;
     margin-inline: auto;
     transform-origin: top center;
   }
   .canvas {
-    height: 528px;
+    height: calc(var(--scan-top) + 344px);
   }
 }
 </style>

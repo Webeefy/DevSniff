@@ -51,25 +51,26 @@
 .tabs span:nth-child(4) b {
   background: #465dd1;
 }
-@media (max-width: 850px) {
+@media (max-width: 980px) {
   .tabs {
-    padding-inline: 6px;
+    display: flex;
+    order: -1;
+    gap: 4px;
+    padding: 0;
   }
   .tabs span {
-    padding-inline: 6px;
-    gap: 5px;
+    flex: 1;
+    justify-content: center;
+    padding-block: 9px;
   }
 }
 @media (max-width: 700px) {
   .tabs {
-    display: flex;
-    order: -1;
-    justify-content: space-between;
     font-size: 12px;
-    padding: 0;
   }
   .tabs span {
-    padding: 7px 5px;
+    padding: 7px 2px;
+    gap: 4px;
   }
   .tabs b,
   .tabs span:nth-child(3) b {
@@ -78,7 +79,7 @@
     font-size: 11px;
   }
 }
-@media (max-width: 392px) {
+@media (max-width: 359px) {
   .tabs b,
   .tabs span:nth-child(3) b {
     display: none;

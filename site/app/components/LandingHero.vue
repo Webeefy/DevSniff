@@ -61,14 +61,17 @@ defineProps<{ preferred?: Store }>();
     background: var(--paper);
     &:nth-child(1),
     &:nth-child(4) {
+      --rise: -7vw;
       top: 12%;
     }
     &:nth-child(2),
     &:nth-child(5) {
+      --travel: 15vw;
       top: 41%;
     }
     &:nth-child(3),
     &:nth-child(6) {
+      --rise: 7vw;
       top: 70%;
     }
     &:nth-child(1),
@@ -85,6 +88,28 @@ defineProps<{ preferred?: Store }>();
     &:nth-child(5) {
       right: 3%;
     }
+  }
+}
+@supports (animation-timeline: scroll(root)) {
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+    .hero:not(:has(:focus-visible)) .mark {
+      --side: -1;
+      animation: spread linear both;
+      animation-timeline: scroll(root);
+      animation-range-end: var(--motion-end);
+      &:nth-child(n + 4) {
+        --side: 1;
+      }
+    }
+  }
+}
+@keyframes spread {
+  to {
+    transform: translate(
+        calc(var(--side) * min(var(--travel, 11vw), 220px)),
+        clamp(-100px, var(--rise, 0px), 100px)
+      )
+      rotate(calc(var(--side) * 9deg));
   }
 }
 @media (max-width: 760px) {

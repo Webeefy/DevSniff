@@ -89,6 +89,11 @@ const open = defineModel<boolean>("open", { required: true });
   top: 13px;
   fill: #087ea4;
 }
+@media (min-width: 701px) and (max-width: 980px) {
+  .toolbar {
+    padding: 4px 10px 12px;
+  }
+}
 @media (max-width: 700px) {
   .navigation {
     display: none;

@@ -82,7 +82,7 @@ const groups = {
 <style scoped lang="scss">
 .catalog {
   max-width: 980px;
-  margin: 100px auto;
+  margin: 144px auto 100px;
   padding: 0 30px;
 }
 dl {
@@ -123,7 +123,7 @@ li {
     gap: 24px;
   }
   .catalog {
-    margin: 64px auto;
+    margin: 96px auto 64px;
   }
 }
 .rule {
