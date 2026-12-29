@@ -8,7 +8,7 @@
 
 ## Social preview
 
-- [x] Create a [social preview](../../site/public/social-preview.png) with the DevSniff logo, the popup screenshot, and the homepage tagline “See what websites run on.” Check the project name and popup at link preview size. Use the same image on the homepage.
+- [x] Create a [social preview](../../site/public/social-preview.png) with the DevSniff logo, technology icons, and the homepage tagline “See what websites run on.” Check the wordmark and headline at link preview size. Use the same image on the homepage.
 - [ ] Upload the social preview once the repository is public. GitHub only allows a first upload on a public repository.
 
 ## Backlog

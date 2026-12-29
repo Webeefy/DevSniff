@@ -50,5 +50,5 @@ Use 1280 × 800 px as the shared screenshot canvas for all three stores and the 
 - [Popup styles](../../src/popup/style.scss)
 - [Pixel logo](../../public/logo.svg)
 - [Current website and GitHub link artwork](../../site/public/social-preview.png)
-- [Screenshot shared by the README and Chrome Web Store](../chrome-web-store/screenshot.png)
+- [Screenshot shared by the README and Chrome Web Store](../chrome-web-store/screenshots/01-overview.png)
 - [Chrome Web Store small promo tile](../chrome-web-store/small-promo-tile.png)

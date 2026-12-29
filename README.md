@@ -4,7 +4,7 @@ DevSniff is a browser extension that identifies frameworks, CMSs, libraries, ana
 
 <p><a href="https://devsniff.webeefy.com/install/chrome"><img src="docs/store-badges/chrome.png" alt="Chrome Web Store" width="158" height="52"></a> <a href="https://devsniff.webeefy.com/install/firefox"><img src="docs/store-badges/firefox.png" alt="Firefox Add-ons" width="158" height="52"></a> <a href="https://devsniff.webeefy.com/install/edge"><img src="docs/store-badges/edge.png" alt="Microsoft Edge Add-ons" width="158" height="52"></a></p>
 
-![DevSniff popup showing Angular and jQuery versions, Express and nginx response headers, and the connection IP](docs/chrome-web-store/screenshot.png)
+![DevSniff popup showing Angular and jQuery versions, Express and nginx response headers, and the connection IP](docs/chrome-web-store/screenshots/01-overview.png)
 
 ## What DevSniff detects
 

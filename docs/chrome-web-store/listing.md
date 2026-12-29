@@ -1,22 +1,32 @@
-# Chrome Web Store submission
+# DevSniff for the Chrome Web Store
 
 ## Uploads
 
-| Field              | File or value                                                           |
-| ------------------ | ----------------------------------------------------------------------- |
-| Extension package  | Run `npm run build` and upload `release/crx-devsniff-<version>.zip`.    |
-| Store icon         | [logo-128.png](../../public/logo-128.png)                               |
-| Screenshots        | [DevSniff in use](screenshot.png), [Know before you click](toolbar.png) |
-| Small promo tile   | [DevSniff promo tile](small-promo-tile.png)                             |
-| Category           | Developer Tools                                                         |
-| Language           | English                                                                 |
-| Homepage           | https://devsniff.webeefy.com/                                           |
-| Support URL        | Leave blank while the repository is private.                            |
-| Privacy policy URL | https://devsniff.webeefy.com/privacy/                                   |
+| Field              | File or value                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| Extension package  | Run `npm run build` after the version bump. Upload `release/crx-devsniff-<version>.zip`. |
+| Store icon         | [DevSniff](../../public/logo-128.png) (128 × 128)                                        |
+| Small promo tile   | [Website technology detector](small-promo-tile.png) (440 × 280)                          |
+| Marquee promo tile | [See what websites run on](marquee.png) (1400 × 560)                                     |
+| Category           | Developer Tools                                                                          |
+| Language           | English                                                                                  |
+| Homepage           | https://devsniff.webeefy.com/                                                            |
+| Support URL        | Leave blank while the repository is private.                                             |
+| Privacy policy URL | https://devsniff.webeefy.com/privacy/                                                    |
 
-Enable the built-in Support hub under **Account → Item support → Visibility** in the Chrome Web Store Developer Dashboard. Once the repository is public, you can use [GitHub Issues](https://github.com/Webeefy/devSniff/issues) as the Support URL. [Chrome Web Store support settings](https://developer.chrome.com/docs/webstore/support-users/)
+Enable the built-in [Support hub](https://developer.chrome.com/docs/webstore/support-users/) under **Account → Item support → Visibility**. Use [GitHub Issues](https://github.com/Webeefy/devSniff/issues) as the Support URL once the repository and issue tracker are public.
 
-See [website deployment](../../AGENTS.md#website-deployment) for the workflow that publishes the homepage and privacy policy.
+### Screenshot order
+
+Upload these five 1280 × 800 PNGs in order. The examples use sample results from the [design preview](../design-preview.html).
+
+1. [Identify website technologies](screenshots/01-overview.png)
+2. [Know before you click](screenshots/02-toolbar.png)
+3. [Find exact versions](screenshots/03-versions.png)
+4. [Inspect server details](screenshots/04-server-hosting.png)
+5. [Light or dark?](screenshots/05-themes.png)
+
+The [Chrome Web Store image guide](https://developer.chrome.com/docs/webstore/images) allows up to five screenshots. To refresh the images, run `npm run dev:design`, keep the default DevSniff palette, icons and Mixed backgrounds, and capture each artwork at 100% without the preview controls.
 
 ## Short description
 
@@ -24,13 +34,17 @@ Identify frameworks, CMSs, libraries, analytics tags, and hosting technologies o
 
 ## Detailed description
 
-DevSniff shows you which technologies a website uses. Click its toolbar icon to see detected frameworks, CMSs, libraries, analytics tags, and server or hosting technologies in one popup.
+Curious what a website runs on? Pin DevSniff to spot Angular, Vue, React or WordPress in your toolbar as you browse. Click the icon to see what else the page uses.
 
-- See available versions for technologies such as React, Vue, Angular, and WordPress.
-- See which response header identified a server or hosting technology and the connection IP when the browser provides it.
-- Identify Angular, Vue, React, and WordPress at a glance from the toolbar icon.
+- Check frameworks and libraries such as Next.js, VitePress, React Router and jQuery. Exact versions appear in green when available. A dash means the version is unknown.
+- Identify CMSs such as WordPress and MediaWiki, plus WordPress features like Gutenberg.
+- Spot analytics tags such as Google Analytics 4 and Fathom Analytics. Results depend on which tags load with your consent and browser settings.
+- See which response headers point to servers and hosting providers such as nginx and Cloudflare. Check the connection IP when your browser reports it.
+- Choose the DevSniff or Minimal palette, show or hide technology icons, and use light mode, dark mode or your system setting.
 
-DevSniff inspects HTTP and HTTPS pages. It reads page signals, resource references, and main-document response headers. Technology detection and session caching take place in the browser. Version checks may request a React asset or RSS feed from the site you are viewing. DevSniff has no telemetry or external lookup service.
+On HTTP and HTTPS pages, DevSniff uses the page URL and technology signals to update the toolbar icon. It reads the main document’s response headers and connection IP for the popup. Opening the popup runs a more detailed scan in your browser.
+
+DevSniff saves appearance settings on this device and keeps per-tab results in browser session storage. To check a version, it may request a React script or WordPress RSS feed from the current site. On GitHub it may also request a public React script from GitHub’s asset CDN without credentials. DevSniff has no telemetry, ads or external lookup service.
 
 ## Single purpose
 
@@ -38,17 +52,27 @@ Identify and display the technologies used by the current web page, including it
 
 ## Permission justifications
 
-| Dashboard field  | Text to paste                                                                                                                                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `activeTab`      | Lets DevSniff inspect the active page after the user clicks its toolbar icon, including when persistent access to that site has been withheld and Chrome grants temporary access on click.                                                     |
-| `scripting`      | Runs the packaged detector in the top-level page and runs packaged version checks when React or WordPress is detected without an exact version.                                                                                                |
-| `storage`        | Stores detected server and hosting results, connection IP, and React version results in local browser session storage so the popup can show them for the correct tab and document.                                                             |
-| `webNavigation`  | Updates the technology icon when a top-level page loads or navigates and associates response metadata and version results with the correct document.                                                                                           |
-| `webRequest`     | Reads response headers and the browser-reported connection IP for top-level HTTP and HTTPS pages so the popup can display Server & Hosting results.                                                                                            |
-| Host permissions | HTTP and HTTPS access lets DevSniff update its technology icon as users navigate and read main-document response headers before the popup opens. The request listener is scoped to main documents, and the extension scans the top-level page. |
+| Dashboard field  | Text to paste                                                                                                                                                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `activeTab`      | Lets DevSniff inspect the active page when the user clicks the toolbar icon, including when Chrome grants temporary access to a site where ongoing access was withheld.                                                                                                                           |
+| `scripting`      | Runs bundled detectors in the top-level page to update the toolbar icon and populate the popup. Runs bundled version checks when React or WordPress is detected without an exact version.                                                                                                         |
+| `storage`        | Saves the palette, color scheme and icon preference locally. Session storage keeps the toolbar mark, server and hosting matches, connection IP and React lookup result, including the page URL without its fragment, for the relevant tab and document.                                           |
+| `webNavigation`  | Updates the toolbar icon on top-level navigation and associates response metadata and version lookups with the correct document so results from an earlier page are discarded.                                                                                                                    |
+| `webRequest`     | Reads main-document response headers and the browser-reported connection IP to identify server and hosting technologies and show the source of each match.                                                                                                                                        |
+| Host permissions | Access to HTTP and HTTPS sites lets DevSniff check the top-level page for toolbar marks and read the main document’s response headers as the user browses, before the popup opens. Version checks can read same-origin resources and a public React script referenced by GitHub on its asset CDN. |
 
 ## Privacy practices
 
-- **Remote code** — Select **No, I am not using remote code**. All executed detection code is bundled. React assets and WordPress feeds are read as data for version checks.
-- **Data usage** — Review the dashboard definitions for **Web history** (page URLs), **Website content** (technology signals), and **User activity** (top-level navigation and response events). Check how the dashboard classifies the connection IP, which is the browser-reported endpoint for the loaded document and can be a proxy. Detection results stay in the browser. Version checks may request a same-origin React asset or WordPress RSS feed from the site being inspected. [Chrome Web Store user data FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq)
-- **Limited Use certification** — Data is used only for the disclosed detection feature. DevSniff does not sell or transfer user data for unrelated purposes or use it for lending decisions.
+- **Remote code** — Select **No, I am not using remote code**. All executable extension code ships in the package. The version checks read scripts and RSS feeds as text and never execute the fetched content.
+- **Data usage** — The [published listing](https://chromewebstore.google.com/detail/devsniff/dhghjdpahpjfiemgilpkcincldkcihij) discloses the three categories below. Review them against the [dashboard definitions](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) before submitting.
+- **Limited Use** — DevSniff uses this information only for technology detection and display. It does not sell user data, transfer it for unrelated purposes or use it for credit or lending decisions.
+
+| Category        | What DevSniff handles                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web history     | The current URL identifies the page. A React lookup caches the URL without its fragment, including any query string, for that tab and document.   |
+| User activity   | Top-level navigation and response events trigger toolbar and server updates. DevSniff does not track clicks, keystrokes or scrolling on websites. |
+| Website content | Page markers, resource references, analytics configuration, version signals and main-document response headers identify technologies.             |
+
+The connection IP is the remote endpoint reported by the browser. It may belong to a proxy or CDN. DevSniff does not use it to locate the user.
+
+Before submitting, verify that the [live policy](https://devsniff.webeefy.com/privacy/) matches [PRIVACY.md](../../PRIVACY.md), including appearance settings, session storage and version requests. The [website workflow](../../AGENTS.md#website-deployment) deploys policy changes from `main`. See the [Chrome Web Store user data FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq).
