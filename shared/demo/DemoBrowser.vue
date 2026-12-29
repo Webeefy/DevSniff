@@ -22,7 +22,7 @@ watch([palette, scheme, icons], () => {
   <figure class="frame" :class="{ landing }" aria-label="Example DevSniff scan for Forma">
     <div class="browser">
       <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
-      <DemoToolbar v-model:open="popupOpen" :domain="forma.domain" />
+      <DemoToolbar v-model:open="popupOpen" :palette="palette" :domain="forma.domain" />
       <DemoSidebar />
       <div class="canvas">
         <DemoForma />

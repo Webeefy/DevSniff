@@ -18,7 +18,7 @@ The visual identity is settled. The page composition, section order, responsive 
 
 ## Visual identity
 
-**Logo.** Follow [WindowLogo.vue](../shared/WindowLogo.vue). The rounded browser window has a 16 × 16 viewBox, a 2.75 unit corner radius, two left-aligned lines and a cream page (`#f5f1e4`). Green uses a `#50674d` frame, `#233529` bar and `#c9ef9c` indicators. Use Green for the site, toolbar, store icons, artwork and DevSniff popup. Neutral belongs only inside Minimal popups. Keep the toolbar window fixed while the technology mark changes.
+**Logo.** Follow [WindowLogo.vue](../shared/WindowLogo.vue). The rounded browser window has a 16 × 16 viewBox, a 2.75 unit corner radius, two left-aligned lines and a cream page (`#f5f1e4`). Green uses a `#50674d` frame, `#233529` bar and `#c9ef9c` indicators. Use Green for the site, store icons, artwork and DevSniff popup. The Minimal popup uses Neutral. The toolbar frame follows the popup palette and keeps each technology mark in color. Keep the toolbar window fixed while the technology mark changes.
 
 **Color.** Use the [preview stylesheet](design/style.scss) for exact tokens, including borders, grid opacity and muted text. The artwork palette frames the product. The popup has its own surfaces and text colors.
 

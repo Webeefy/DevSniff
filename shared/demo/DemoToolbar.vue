@@ -2,7 +2,8 @@
 import { ChevronLeft, ChevronRight, RotateCw, LockKeyhole } from "@lucide/vue";
 import TechnologyIcon from "../TechnologyIcon.vue";
 import WindowLogo from "../WindowLogo.vue";
-defineProps<{ domain: string }>();
+import type { Palette } from "../popup/types";
+defineProps<{ domain: string; palette: Palette }>();
 const open = defineModel<boolean>("open", { required: true });
 </script>
 <template>
@@ -18,7 +19,7 @@ const open = defineModel<boolean>("open", { required: true });
       :aria-expanded="open"
       @click="open = !open"
     >
-      <WindowLogo :size="22" />
+      <WindowLogo :size="22" :color="palette === 'minimal' ? 'Neutral' : 'Green'" />
       <TechnologyIcon class="mark" name="react" />
     </button>
   </div>

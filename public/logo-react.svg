@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <g shape-rendering="crispEdges">
-    <path fill="#65625d" d="M1 0h14v1h1v14h-1v1H1v-1H0V1h1z"/>
-    <path fill="#242424" d="M1 1h14v3H1z"/>
-    <path fill="#f5f1e4" d="M2 2h1v1H2zM4 2h1v1H4zM1 4h14v11H1z"/>
+  <rect width="16" height="16" rx="2.75" fill="#50674d"/>
+  <rect x="1" y="1" width="14" height="14" rx="1.75" fill="#233529"/>
+  <g fill="#c9ef9c">
+    <circle cx="3.3" cy="2.5" r=".7"/><circle cx="5.55" cy="2.5" r=".7"/>
+    <rect x="9.75" y="1.95" width="3.6" height="1.1" rx=".55"/>
   </g>
+  <path fill="#f5f1e4" d="M1 4h14v9.25A1.75 1.75 0 0 1 13.25 15H2.75A1.75 1.75 0 0 1 1 13.25Z"/>
   <svg x="2" y="4.1" width="12" height="10.8" viewBox="-120 -108 240 216" preserveAspectRatio="xMidYMid meet">
     <g fill="none" stroke="#087ea4" stroke-width="18">
       <ellipse rx="110" ry="42"/>

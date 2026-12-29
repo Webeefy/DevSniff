@@ -6,7 +6,7 @@ import { colors, technologies } from "./logos";
   <section id="logos" class="review-section" aria-labelledby="logos-title">
     <header class="section-head">
       <h2 id="logos-title">Rounded browser window</h2>
-      <p>Green for the brand and toolbar. Neutral for the Minimal popup.</p>
+      <p>Green for DevSniff and neutral for Minimal, including the toolbar.</p>
     </header>
     <div class="logo-options">
       <div v-for="tone in colors" :key="tone" class="logo-option">
@@ -21,7 +21,16 @@ import { colors, technologies } from "./logos";
       <div class="wordmark"><WindowLogo :size="48" />DevSniff</div>
       <div class="toolbar-series">
         <figure v-for="(src, name) in { Default: undefined, ...technologies }" :key="name">
-          <WindowLogo :src="src" :size="32" />
+          <img
+            v-for="tone in colors"
+            :key="tone"
+            :src="
+              (src ?? '/logo.svg').replace('.svg', tone === 'Green' ? '-32.png' : '-minimal-32.png')
+            "
+            :alt="tone"
+            width="32"
+            height="32"
+          />
           <figcaption>{{ name }}</figcaption>
         </figure>
       </div>

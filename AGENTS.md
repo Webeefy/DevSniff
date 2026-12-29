@@ -60,7 +60,7 @@ The [website workflow](.github/workflows/deploy-site.yml) builds with Node.js 24
 
 ## Toolbar Icons
 
-- `public/logo.svg`, `public/logo-angular.svg`, `public/logo-vue.svg`, `public/logo-react.svg`, and `public/logo-wordpress.svg` are the icon sources. Regenerate the corresponding 16×16 and 32×32 PNGs after editing a source. When editing `public/logo.svg`, also regenerate the 48×48 `public/logo.png` and 128×128 `public/logo-128.png` icons declared in the manifest. The 128×128 icon has 16 pixels of transparent padding on each side.
+- `public/logo.svg`, `public/logo-angular.svg`, `public/logo-vue.svg`, `public/logo-react.svg`, and `public/logo-wordpress.svg` are the icon sources. Run `node scripts/render-icons.ts` with librsvg installed to regenerate both palettes of 16×16 and 32×32 PNGs after editing a source. When editing `public/logo.svg`, also regenerate the 48×48 `public/logo.png` and 128×128 `public/logo-128.png` icons declared in the manifest. The 128×128 icon has 16 pixels of transparent padding on each side.
 - Use the same square pixel window across toolbar variants and preserve each technology mark's original aspect ratio.
 
 ## Verification

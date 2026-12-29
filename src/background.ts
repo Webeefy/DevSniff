@@ -1,3 +1,4 @@
+import { createToolbarIcons, toolbarIconPriority, type ToolbarIcon } from "./toolbarIcons";
 import { announcement } from "./announcements";
 import { detectPage } from "@/content/detectPage";
 import { readReactVersion } from "@/content/readReactVersion";
@@ -27,14 +28,7 @@ export function startBackground() {
     }
   });
 
-  const toolbarIcons = {
-    default: { 16: "logo-16.png", 32: "logo-32.png" },
-    vue: { 16: "logo-vue-16.png", 32: "logo-vue-32.png" },
-    react: { 16: "logo-react-16.png", 32: "logo-react-32.png" },
-    angular: { 16: "logo-angular-16.png", 32: "logo-angular-32.png" },
-    wordpress: { 16: "logo-wordpress-16.png", 32: "logo-wordpress-32.png" },
-  };
-  const toolbarIconPriority = ["angular", "vue", "react", "wordpress", "default"] as const;
+  const toolbarIcons = createToolbarIcons();
   const toolbarScans = new Map<number, PageIdentity>();
   const fragmentScans = new Map<number, ReturnType<typeof setTimeout>>();
   const reactLookups = new Map<
@@ -117,15 +111,11 @@ export function startBackground() {
       pendingServerHosting.delete(tabId);
   }, documentRequests);
 
-  function setToolbarIcon(tabId: number, icon: keyof typeof toolbarIcons) {
-    return chrome.action.setIcon({ tabId, path: toolbarIcons[icon] }).catch(() => {});
-  }
-
   async function scanToolbar(page: PageIdentity, clearIfEmpty: boolean) {
     const { tabId, documentId, url } = page;
     const scanUrl = withoutFragment(url);
     const deadline = performance.now() + retryWindowMs;
-    let shownIcon: keyof typeof toolbarIcons = "default";
+    let shownIcon: ToolbarIcon = "default";
     toolbarScans.set(tabId, page);
 
     try {
@@ -149,7 +139,7 @@ export function startBackground() {
           toolbarIconPriority.find((item) => item === "default" || stack[item]) ?? "default";
         if (toolbarIconPriority.indexOf(icon) < toolbarIconPriority.indexOf(shownIcon)) {
           shownIcon = icon;
-          await setToolbarIcon(tabId, shownIcon);
+          await toolbarIcons.set(tabId, shownIcon);
         }
         if (shownIcon === "angular") return;
 
@@ -158,7 +148,7 @@ export function startBackground() {
         await new Promise((resolve) => setTimeout(resolve, Math.min(retryDelayMs, remaining)));
       }
       if (clearIfEmpty && shownIcon === "default" && toolbarScans.get(tabId) === page) {
-        await setToolbarIcon(tabId, "default");
+        await toolbarIcons.set(tabId, "default");
       }
     } catch {
       // The document can be replaced or inaccessible to the extension.
@@ -207,7 +197,7 @@ export function startBackground() {
       void chrome.storage.session.remove(serverHostingKey(tabId)).catch(() => {});
     }
     discardPage(page.tabId);
-    void setToolbarIcon(page.tabId, "default");
+    void toolbarIcons.set(page.tabId, "default");
     // A page restored from the back-forward cache may already be loaded.
     if (page.transitionQualifiers.includes("forward_back")) startToolbarScan(page);
   });
@@ -216,7 +206,7 @@ export function startBackground() {
   function onSameDocumentNavigation(page: Parameters<typeof startToolbarScan>[0]) {
     if (!isActiveTopLevelFrame(page)) return;
     discardPage(page.tabId);
-    void setToolbarIcon(page.tabId, "default");
+    void toolbarIcons.set(page.tabId, "default");
     startToolbarScan(page);
   }
 
@@ -237,6 +227,7 @@ export function startBackground() {
 
   function discardTab(tabId: number) {
     discardPage(tabId);
+    toolbarIcons.remove(tabId);
     pendingServerHosting.delete(tabId);
     committedServerPages.delete(tabId);
     void chrome.storage.session.remove(serverHostingKey(tabId)).catch(() => {});
