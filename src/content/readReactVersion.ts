@@ -59,14 +59,20 @@ export async function readReactVersion(pageUrl: string): Promise<string | null> 
   let remainingBytes = 1024 * 1024;
   const versions = new Set<string>();
   const versionExport =
-    /([\w$]+)\.version\s*=\s*(["'`])(\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\2/g;
+    /(?:^|[^\w$.])([\w$]+)\.version\s*=\s*(["'`])(\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\2/g;
   const reactElement = /Symbol\.for\(\s*(["'`])react\.(?:transitional\.)?element\1\s*\)/;
 
   function collectVersions(body: string, moduleExports?: string) {
+    const elements = new Set<string>();
+    const hooks = new Set<string>();
+    const methods = /(?:^|[^\w$.])([\w$]+)\.(createElement|useState)\s*=(?!=)/g;
+    for (const [, receiver, method] of body.matchAll(methods)) {
+      if (method === "createElement") elements.add(receiver);
+      else hooks.add(receiver);
+    }
     for (const [, receiver, , version] of body.matchAll(versionExport)) {
       if (moduleExports !== undefined && receiver !== moduleExports) continue;
-      if (!body.includes(`${receiver}.createElement=`) || !body.includes(`${receiver}.useState=`))
-        continue;
+      if (!elements.has(receiver) || !hooks.has(receiver)) continue;
       if (version.length <= 64) versions.add(version);
     }
   }
@@ -109,11 +115,15 @@ export async function readReactVersion(pageUrl: string): Promise<string | null> 
       if (!source) continue;
 
       if (url === framework) {
-        // Match the React package factory and use its own export, not React DOM's version.
-        const reactModule =
-          /[{,]\d+:function\([\w$]+,([\w$]+)(?:,[\w$]+)?\)\{\/\*\*\s*\*\s*@license React\s*\*\s*react\.production(?:\.min)?\.js\b[\s\S]*?\*\/([\s\S]*?)(?=\},\d+:|\}\}\])/g;
-        for (const [, moduleExports, body] of source.matchAll(reactModule)) {
-          collectVersions(body, moduleExports);
+        // Webpack may strip the license banner and emit arrow factories.
+        // Keep all export checks inside one module to exclude React DOM.
+        const factory = /^(?:function)?\([\w$]+,([\w$]+)(?:,[\w$]+)?\)(?:=>)?\{/;
+        const license = /^\/\*\*\s*\*\s*@license React\s*\*\s*react\.production(?:\.min)?\.js\b/;
+        for (const module of source.split(/(?:\{|\},)\d+:/)) {
+          const match = factory.exec(module);
+          if (!match) continue;
+          const body = module.slice(match[0].length);
+          if (license.test(body) || reactElement.test(body)) collectVersions(body, match[1]);
         }
       } else if (reactElement.test(source)) {
         collectVersions(source);

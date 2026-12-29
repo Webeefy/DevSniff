@@ -10,12 +10,12 @@ DevSniff is a browser extension that identifies frameworks, CMSs, libraries, ana
 
 | Category         | Technologies                                                                                                                 |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Frameworks       | Vue 2–3, Nuxt 2–4, React, Next.js (Pages Router and App Router), Angular, AngularJS, Astro, SvelteKit                        |
-| Libraries        | jQuery, Bootstrap, Alpine.js, htmx, GSAP, LitElement, Polymer, Emotion                                                       |
-| CMS              | WordPress, Joomla, Drupal, 1C-Bitrix, Ghost, HubSpot CMS                                                                     |
+| Frameworks       | Vue 2–3, Nuxt 2–4, React, Next.js (Pages Router and App Router), Angular, AngularJS, Astro, SvelteKit, VitePress             |
+| Libraries        | jQuery, React Router, Bootstrap, Alpine.js, htmx, GSAP, LitElement, Polymer, Emotion, WordPress Interactivity API            |
+| CMS              | WordPress, MediaWiki, Joomla, Drupal, 1C-Bitrix, Ghost, HubSpot CMS                                                          |
 | E-commerce       | Shopify, WooCommerce                                                                                                         |
-| Page builders    | Elementor, Wix, Squarespace, Tilda, Webflow                                                                                  |
-| Analytics        | Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity                                        |
+| Page builders    | Elementor, Gutenberg, Wix, Squarespace, Tilda, Webflow                                                                       |
+| Analytics        | Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity, Fathom Analytics                      |
 | Server & Hosting | Express, PHP, ASP.NET, nginx, Apache, Microsoft IIS, LiteSpeed, Caddy, Envoy, Cloudflare, Vercel, Netlify, Amazon CloudFront |
 
 The toolbar icon can identify Angular, Vue, React, or WordPress at a glance. When more than one of them is present, the icon follows that priority order. The popup can show multiple technologies on the same page.

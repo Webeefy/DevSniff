@@ -15,12 +15,14 @@ const technologyGroups = [
       ["angularjs", "AngularJS"],
       ["astro", "Astro"],
       ["sveltekit", "SvelteKit", "svelte"],
+      ["vitepress", "VitePress"],
     ],
   },
   {
     label: "Libraries",
     items: [
       ["jquery", "jQuery"],
+      ["reactrouter", "React Router"],
       ["bootstrap", "Bootstrap"],
       ["alpine", "Alpine.js", "alpinedotjs"],
       ["htmx", "htmx"],
@@ -28,12 +30,14 @@ const technologyGroups = [
       ["litElement", "LitElement", "lit"],
       ["polymer", "Polymer", "polymerproject"],
       ["emotion", "Emotion"],
+      ["wpInteractivity", "WordPress Interactivity API", "wordpress"],
     ],
   },
   {
     label: "CMS",
     items: [
       ["wordpress", "WordPress"],
+      ["mediawiki", "MediaWiki"],
       ["joomla", "Joomla"],
       ["drupal", "Drupal"],
       ["bitrix", "1C-Bitrix"],
@@ -52,6 +56,7 @@ const technologyGroups = [
     label: "Page builders",
     items: [
       ["elementor", "Elementor"],
+      ["gutenberg", "Gutenberg"],
       ["wix", "Wix"],
       ["squarespace", "Squarespace"],
       ["tilda", "Tilda", "tildapublishing"],
@@ -66,6 +71,7 @@ const technologyGroups = [
       ["metrica", "Yandex.Metrica"],
       ["metaPixel", "Meta Pixel", "meta"],
       ["clarity", "Microsoft Clarity"],
+      ["fathom", "Fathom Analytics"],
     ],
   },
 ] as const;

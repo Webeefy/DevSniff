@@ -2,6 +2,20 @@
 
 Open task for `feat/next-release`, based on `feat/redesign` at `921cd36`. Merge individual detector changes into this branch. Keep changes under Unreleased until a version is chosen.
 
+## Verification on 2026-12-29
+
+Checked the production popup in a separate Brave profile on `feat/detection-improvements`. The audit below records the earlier baseline.
+
+| Page                            | Observed together                                                                                                          |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| react.dev                       | React 19.0.0, Next.js 15.1.12 and GA4                                                                                      |
+| github.com/vuejs/core           | React 19.3.1 and React Router with no exact version                                                                        |
+| vuejs.org                       | Vue 3.5.45, VitePress 2.0.0-alpha.17, Fathom Analytics and Netlify. The Fathom script tag was visible without interaction. |
+| wordpress.org                   | WordPress 7.3-alpha-66150, Gutenberg 24.7.0, WordPress Interactivity API, GTM and nginx                                    |
+| en.wikipedia.org/wiki/Main_Page | MediaWiki 1.48.0-wmf.9 and jQuery 3.7.1                                                                                    |
+
+A WordPress fixture with lookalike generator names, a partial VitePress bootstrap, an invalid router marker, a Fathom lookalike host, a similarly named plugin and an unrelated module ID returned only WordPress. Conflicting Gutenberg asset versions retained the match with no version. Run `node --test scripts/readReactVersion.test.ts` for the offline React cases.
+
 ## Audit on 2026-12-29
 
 I checked the installed DevSniff popup in Brave on five pages and separately inspected public HTML, final response headers and selected linked CSS and JavaScript files without authentication. Browser protections, consent, login state and deployment changes can affect the results. A script reference establishes that the page requests a library. Bundled code alone cannot establish that a feature ran on a particular route. These observations describe individual pages on the audit date.
@@ -42,16 +56,17 @@ DevSniff reported jQuery 3.7.1. The generator declares MediaWiki 1.48.0-wmf.9 an
 
 ## First fix: recover the React version on react.dev
 
-- [ ] Reproduce with a minimal synthetic fixture modeled on `/_next/static/chunks/framework-76ad44d61c11f057.js`. Replaying the public chunk as the fetch response for [readReactVersion](../../src/content/readReactVersion.ts) returned `null` on the audit date. Its Webpack factories use arrow functions and omit the React license comment required by the current pattern.
-- [ ] Recognize that factory shape. Verify the React element symbol and the same export object's `createElement`, `useState` and `version` within one module. Expect 19.0.0. Reject React DOM alone, exports split across modules and conflicting React versions.
-- [ ] Retest the existing licensed factory, GitHub standalone export and Turbopack paths. Preserve the document checks, cache, timeout, request and byte limits described in [the earlier task](react-version-and-lit-detection.md). Never execute downloaded code.
+- [x] Reproduce with a minimal synthetic fixture modeled on `/_next/static/chunks/framework-76ad44d61c11f057.js`. Replaying the public chunk as the fetch response for [readReactVersion](../../src/content/readReactVersion.ts) returned `null` on the audit date. Its Webpack factories use arrow functions and omit the React license comment required by the current pattern.
+- [x] Recognize that factory shape. Verify the React element symbol and the same export object's `createElement`, `useState` and `version` within one module. Expect 19.0.0. Reject React DOM alone, exports split across modules and conflicting React versions.
+- [x] Retest the existing licensed factory, GitHub standalone export and Turbopack paths. Preserve the document checks, cache, timeout, request and byte limits described in [the earlier task](react-version-and-lit-detection.md). Never execute downloaded code.
 
 ## Next detectors
 
-- [ ] MediaWiki and VitePress: parse anchored generator names, retain prerelease suffixes and check runtime markers when metadata is missing. Keep Vue visible alongside VitePress.
-- [ ] React Router: verify the runtime marker. Display a major-only value as partial evidence or leave the exact version unknown. Never manufacture 8.0.0.
-- [ ] Fathom: match the analytics script host and path with site configuration. Reject plain links and lookalike domains.
-- [ ] Gutenberg, WordPress themes and Interactivity API: use plugin paths, theme asset paths and module names independently. Validate consistent plugin versions and ignore cache hashes.
+- [x] MediaWiki and VitePress: parse anchored generator names, retain prerelease suffixes and check runtime markers when metadata is missing. Keep Vue visible alongside VitePress.
+- [x] React Router: verify the runtime marker. Display a major-only value as partial evidence or leave the exact version unknown. Never manufacture 8.0.0.
+- [x] Fathom: match the analytics script host and path with site configuration. Reject plain links and lookalike domains.
+- [x] Gutenberg and Interactivity API: check plugin assets and WordPress module markers independently. Validate consistent plugin versions and ignore cache hashes.
+- [ ] WordPress themes: show theme slugs from asset paths without implying which theme is active.
 - [ ] Tailwind CSS: evaluate accessible stylesheet banners and multiple distinctive CSS properties. Reject isolated utility class names. Handle inaccessible stylesheets gracefully.
 - [ ] Algolia DocSearch and Webpack: test live search components and runtime markers respectively. Avoid scanning every bundle or exposing search credentials.
 

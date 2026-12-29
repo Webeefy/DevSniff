@@ -4,6 +4,8 @@
 
 ### Extension
 
+- Fixed React version lookup on Next.js pages with minified Webpack bundles, including react.dev.
+- Added detection for VitePress, MediaWiki, React Router, Gutenberg, the WordPress Interactivity API and Fathom Analytics.
 - Added popup icons for ASP.NET, Microsoft IIS, LiteSpeed and Caddy.
 - Improved lettering and animated tab selection in the Settings and landing page demos.
 - Switch between four example sites in Settings to preview toolbar icons and scan results with your chosen appearance.
@@ -18,6 +20,7 @@
 
 ### Website
 
+- [Website] Added the six new technologies to the detection catalog.
 - [Website] Added ASP.NET, Microsoft IIS, LiteSpeed and Caddy to the Server & Hosting catalog.
 - [Website] The landing page demo now lets you switch between React, Vue, WordPress and Angular sites.
 - [Website + GitHub] Unified the browser frame across the landing page, settings and store screenshots. The README now shows the Field Notes example.

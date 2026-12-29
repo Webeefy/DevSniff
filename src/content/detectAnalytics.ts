@@ -19,6 +19,7 @@ export function detectAnalytics(): PageDetection<AnalyticsStack> {
     metrica: false,
     metaPixel: false,
     clarity: false,
+    fathom: false,
   };
 
   function readPageSignal(read: () => boolean): boolean {
@@ -66,12 +67,17 @@ export function detectAnalytics(): PageDetection<AnalyticsStack> {
     // Tag URLs can still identify Google products.
   }
 
-  const scripts = Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]"))
-    .filter(isJavaScript)
-    .map((script) => script.src);
+  const scripts = Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]")).filter(
+    isJavaScript,
+  );
+  stack.fathom = scripts.some((script) => {
+    if (!script.dataset.site?.trim()) return false;
+    const asset = httpAsset(script.src);
+    return asset?.hostname === "cdn.usefathom.com" && asset.pathname === "/script.js";
+  });
   const resources = performance.getEntriesByType("resource").map((resource) => resource.name);
   let hasMetaScript = false;
-  for (const source of new Set([...scripts, ...resources])) {
+  for (const source of new Set([...scripts.map((script) => script.src), ...resources])) {
     if (!/(?:googletagmanager|google-analytics|yandex|facebook|clarity)\./i.test(source)) continue;
     const asset = httpAsset(source);
     if (!asset) continue;

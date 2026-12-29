@@ -2,6 +2,10 @@ import type { PageDetection, StackItem, SupplementalStack } from "@/types/types"
 
 type PageFunction = (...args: never[]) => unknown;
 type SupplementalWindow = Window & {
+  __reactRouterVersion?: unknown;
+  __VP_SITE_DATA__?: { lang?: unknown };
+  __VP_HASH_MAP__?: unknown;
+  mw?: { config?: { get?: unknown }; loader?: { using?: unknown } };
   jQuery?: unknown;
   $?: unknown;
   Shopify?: { shop?: unknown };
@@ -29,6 +33,11 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
   const page = window as SupplementalWindow;
   const stack: SupplementalStack = {
     jquery: false,
+    vitepress: false,
+    mediawiki: false,
+    reactrouter: false,
+    gutenberg: false,
+    wpInteractivity: false,
     shopify: false,
     woocommerce: false,
     elementor: false,
@@ -81,7 +90,22 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
   }
 
   function detectSitePlatforms(generators: string[]): void {
+    stack.mediawiki = readPageSignal(
+      () =>
+        typeof page.mw?.config?.get === "function" && typeof page.mw.loader?.using === "function",
+    );
+    stack.vitepress = readPageSignal(
+      () =>
+        typeof page.__VP_SITE_DATA__?.lang === "string" &&
+        !!page.__VP_HASH_MAP__ &&
+        typeof page.__VP_HASH_MAP__ === "object",
+    );
     for (const generator of generators) {
+      const wiki = /^MediaWiki(?:\s+(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?$/i.exec(generator);
+      if (wiki && typeof stack.mediawiki !== "object") stack.mediawiki = versioned(wiki[1]);
+      const press = /^VitePress(?:\s+v?(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?))?$/i.exec(generator);
+      if (press && typeof stack.vitepress !== "object") stack.vitepress = versioned(press[1]);
+
       stack.hubspot ||= /^HubSpot$/i.test(generator);
       stack.wix ||= /^Wix(?:\.com)?(?: Website Builder)?$/i.test(generator);
       stack.squarespace ||= /^Squarespace$/i.test(generator);
@@ -224,6 +248,15 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
   }
 
   function detectFrontendLibraries(): void {
+    try {
+      const router = page.__reactRouterVersion;
+      if (typeof router === "string" && /^\d{1,2}(?:\.\d+\.\d+(?:-[\w.-]+)?)?$/.test(router)) {
+        stack.reactrouter = versioned(router);
+      }
+    } catch {
+      // Ignore inaccessible runtime markers.
+    }
+
     stack.emotion = readPageSignal(detectEmotion);
     try {
       const jquery = typeof page.jQuery === "function" ? page.jQuery : page.$;
@@ -406,6 +439,10 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
 
     let hasElementorMarkup = false;
     if (hasWordPress) {
+      stack.wpInteractivity = !!document.querySelector(
+        'link[rel="modulepreload"][id="@wordpress/interactivity-js-modulepreload"][href], ' +
+          'script[type="application/json"][id="wp-script-module-data-@wordpress/interactivity"]',
+      );
       try {
         const ajaxUrl = page.woocommerce_params?.wc_ajax_url;
         stack.woocommerce =
@@ -435,6 +472,7 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
 
     if (!hasWordPress && (!hasShopifyStore || stack.shopify)) return;
 
+    const gutenbergVersions = new Set<string>();
     const assets = document.querySelectorAll(
       'script:is([src*="/cdn/shop/"], [src*="cdn.shopify.com/"], [src*="wp-content/plugins/"]), ' +
         'link[rel~="stylesheet"]:is([href*="/cdn/shop/"], [href*="cdn.shopify.com/"], [href*="wp-content/plugins/"])',
@@ -453,6 +491,11 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
       }
       if (!hasWordPress) continue;
 
+      if (path.includes("/wp-content/plugins/gutenberg/build/")) {
+        stack.gutenberg = true;
+        const version = versioned(asset.searchParams.get("ver"));
+        if (typeof version === "object") gutenbergVersions.add(version.version);
+      }
       if (path.includes("/wp-content/plugins/woocommerce/")) {
         stack.woocommerce ||= true;
         // WooCommerce registers its main frontend script using the plugin version.
@@ -471,6 +514,7 @@ export function detectSupplemental(hasWordPress: boolean): PageDetection<Supplem
         stack.elementor = true;
       }
     }
+    if (gutenbergVersions.size === 1) stack.gutenberg = { version: [...gutenbergVersions][0] };
   }
 
   const generators = Array.from(

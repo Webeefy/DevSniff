@@ -54,6 +54,7 @@ export const scans = {
         name: "Libraries",
         rows: [
           { name: "GSAP", icon: "gsap", value: "v3.13.0", style: "exact" },
+          { name: "React Router", icon: "reactrouter", value: null },
           { name: "LitElement", icon: "lit", value: "v3.3.1", style: "exact" },
           { name: "Polymer", icon: "polymerproject", value: "v3.5.0", style: "exact" },
           { name: "Emotion", value: null },
@@ -66,6 +67,7 @@ export const scans = {
           { name: "Google Tag Manager", icon: "googletagmanager" },
           { name: "Google Analytics 4", icon: "googleanalytics" },
           { name: "Microsoft Clarity" },
+          { name: "Fathom Analytics", icon: "fathom", value: null },
         ],
       },
       {

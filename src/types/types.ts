@@ -12,6 +12,11 @@ interface CoreStack {
 
 interface SupplementalStack {
   jquery: StackItem;
+  vitepress: StackItem;
+  mediawiki: StackItem;
+  reactrouter: StackItem;
+  gutenberg: StackItem;
+  wpInteractivity: StackItem;
   shopify: StackItem;
   woocommerce: StackItem;
   elementor: StackItem;
@@ -41,6 +46,7 @@ interface AnalyticsStack {
   metrica: StackItem;
   metaPixel: StackItem;
   clarity: StackItem;
+  fathom: StackItem;
 }
 
 type DevStack = CoreStack & SupplementalStack & AnalyticsStack;
