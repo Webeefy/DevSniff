@@ -15,11 +15,17 @@ withDefaults(defineProps<{ scan: PopupScan; theme?: Palette; icons?: boolean }>(
         >DevSniff</span
       >
     </div>
-    <div class="page">
+    <div v-if="scan.url" class="page">
       <p class="domain" :title="scan.domain">{{ scan.domain }}</p>
       <p class="url" :title="scan.url">{{ scan.url }}</p>
     </div>
-    <div :key="scan.url" class="results">
+    <div
+      class="results"
+      aria-live="polite"
+      :role="scan.groups?.length ? 'region' : undefined"
+      :aria-label="scan.groups?.length ? 'Detected technologies' : undefined"
+      :tabindex="scan.groups?.length ? 0 : undefined"
+    >
       <div v-if="scan.status" class="status" :class="{ empty: scan.status.kind === 'empty' }">
         <span class="status-mark" aria-hidden="true">{{ scan.status.mark }}</span>
         <p>{{ scan.status.message }}</p>

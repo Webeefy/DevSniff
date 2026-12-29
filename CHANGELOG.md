@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Extension] Updated the popup to match the website demo with technology icons and automatic light and dark themes.
+
 - [Extension] Added HubSpot CMS and Emotion detection, plus Amazon CloudFront and Envoy in Server & Hosting.
 
 - [Extension] Added Polymer detection and exact versions when exposed by the page.

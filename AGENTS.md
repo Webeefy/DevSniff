@@ -10,7 +10,7 @@
 
 ## Entrypoints & Structure
 
-- **Website:** Nuxt prerenders `site/app/pages/` with the shared layout in `site/app/layouts/default.vue`. The website and design preview share the presentation components in `shared/`. The production popup still has its own view. The Privacy page renders `PRIVACY.md`. Store URLs live in `site/stores.ts`, and browser selection lives in `site/landing.ts`. The site and README use the same `/install/<store>` redirects.
+- **Website:** Nuxt prerenders `site/app/pages/` with the shared layout in `site/app/layouts/default.vue`. The website, design preview and production popup share `shared/popup/DevSniffPopup.vue`. The Privacy page renders `PRIVACY.md`. Store URLs live in `site/stores.ts`, and browser selection lives in `site/landing.ts`. The site and README use the same `/install/<store>` redirects.
 - **Popup UI:** `src/entrypoints/popup/index.html` → `src/popup/main.ts` → `src/popup/App.vue`, with styles in `src/popup/style.scss`. `src/popup/usePageScan.ts` owns the scan lifecycle, and `src/popup/technologyGroups.ts` builds the groups shown in the popup.
 - **Design preview:** Run `npm run dev:design` to open `docs/design-preview.html`. The Vue components and typed sample scans live in `docs/design/` and run independently of the extension. Update it alongside visible popup changes.
 - **Page detectors:** `src/content/detectPage.ts` checks the core frameworks and WordPress. `src/content/detectSupplemental.ts` checks libraries, other site platforms, storefronts, and plugins. `src/content/detectAnalytics.ts` checks analytics. All three execute in the active tab's MAIN world.

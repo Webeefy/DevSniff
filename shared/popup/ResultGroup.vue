@@ -8,7 +8,7 @@ defineProps<{ group: Group; icons: boolean }>();
     <h3>{{ group.name }}</h3>
     <ul>
       <li v-for="row in group.rows" :key="row.name" class="row">
-        <span class="tech-name"
+        <span class="tech-name" :title="row.title"
           ><TechnologyIcon v-if="icons" class="tech-icon" :name="row.icon" />{{ row.name }}</span
         >
         <span v-if="row.value === null" class="value unknown" title="Version unknown"

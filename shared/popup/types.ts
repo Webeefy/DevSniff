@@ -2,6 +2,7 @@ export interface Row {
   name: string;
   value?: string | null;
   icon?: string;
+  title?: string;
   style?: "exact" | "pending";
 }
 export interface Group {

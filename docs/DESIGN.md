@@ -35,7 +35,7 @@ The visual identity is settled. The page composition, section order, responsive 
 
 ## Popup reference
 
-The website and preview share [DevSniffPopup.vue](../shared/popup/DevSniffPopup.vue), [PopupSurface.vue](../shared/popup/PopupSurface.vue) and [ResultGroup.vue](../shared/popup/ResultGroup.vue). The popup inherits the host color scheme and accepts a typed scan, palette and icon preference. [SamplePopup.vue](design/SamplePopup.vue) connects the preview to [samples.ts](design/samples.ts).
+The extension, website and preview share [DevSniffPopup.vue](../shared/popup/DevSniffPopup.vue), [PopupSurface.vue](../shared/popup/PopupSurface.vue) and [ResultGroup.vue](../shared/popup/ResultGroup.vue). The popup inherits the host color scheme and accepts a typed scan, palette and icon preference. [SamplePopup.vue](design/SamplePopup.vue) connects the preview to [samples.ts](design/samples.ts).
 
 - Two palettes, **DevSniff** and **Minimal**, each support Light, Dark and System. Both is a preview comparison. Minimal keeps green version accents on neutral surfaces. The separate Monochrome palette was retired.
 - Use a 328 px window, 8 px corners and 14 px monospace body text. Keep the brand, domain and truncated URL above the scrolling results. Preserve the full URL on hover.
