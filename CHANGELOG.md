@@ -20,7 +20,7 @@
 - [Website] The landing page demo now lets you switch between React, Vue, WordPress and Angular sites.
 - [Website + GitHub] Unified the browser frame across the landing page, settings and store screenshots. The README now shows the Field Notes example.
 - [Website] Redesigned the landing page with an animated browser demo that adapts to desktop and mobile screens. Visitors can open and close the sample popup from the demo toolbar.
-- [Website] Added controls to the demo for comparing the DevSniff and Minimal palettes, switching between light and dark modes or matching the site, and toggling technology icons.
+- [Website] Added controls to the demo for comparing the DevSniff and Minimal palettes, switching between light and dark modes, and toggling technology icons.
 - [Website] Redesigned the catalog of supported technologies with icons and added the newly supported technologies.
 - [Website + GitHub] Linked the Chrome Web Store, Firefox Add-ons, and Microsoft Edge Add-ons listings from the website and README.
 - [Website + GitHub] Created a shared social preview image for the DevSniff website and GitHub repository. The website homepage uses it for link previews.

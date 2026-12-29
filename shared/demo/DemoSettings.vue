@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Monitor, Moon, Sun } from "@lucide/vue";
-import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
+import { computed, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import type { Appearance } from "../appearance";
 
 const props = defineProps<{ landing?: boolean }>();
@@ -11,9 +11,31 @@ const icons = defineModel<boolean>("icons", { required: true });
 const panel = useTemplateRef("panel");
 const pending = ref(false);
 let observer: IntersectionObserver | undefined;
+const siteScheme = ref<"light" | "dark">();
+const selectedScheme = computed(() =>
+  props.landing && scheme.value === "inherit" ? siteScheme.value : scheme.value,
+);
+
+function trackSiteScheme() {
+  const root = document.documentElement;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  function sync() {
+    siteScheme.value = getComputedStyle(root).colorScheme === "dark" ? "dark" : "light";
+  }
+  sync();
+  const theme = new MutationObserver(sync);
+  theme.observe(root, { attributeFilter: ["data-theme"] });
+  system.addEventListener("change", sync);
+  return () => {
+    theme.disconnect();
+    system.removeEventListener("change", sync);
+  };
+}
+let stopTracking: (() => void) | undefined;
 
 onMounted(() => {
   if (!props.landing || !panel.value) return;
+  stopTracking = trackSiteScheme();
   observer = new IntersectionObserver(
     ([entry]) => {
       if (!entry) return;
@@ -24,18 +46,19 @@ onMounted(() => {
   );
   observer.observe(panel.value);
 });
-onUnmounted(() => observer?.disconnect());
+onUnmounted(() => {
+  observer?.disconnect();
+  stopTracking?.();
+});
 
 const palettes = { devsniff: "DevSniff", minimal: "Minimal" };
-const schemes = [
-  {
-    value: "inherit",
-    label: props.landing ? "Match site appearance" : "Match system appearance",
-    icon: Monitor,
-  },
+const modes = [
   { value: "light", label: "Light popup", icon: Sun },
   { value: "dark", label: "Dark popup", icon: Moon },
 ] as const;
+const schemes = props.landing
+  ? modes
+  : ([{ value: "inherit", label: "Match system appearance", icon: Monitor }, ...modes] as const);
 </script>
 
 <template>
@@ -58,7 +81,7 @@ const schemes = [
         type="button"
         :title="mode.label"
         :aria-label="mode.label"
-        :aria-pressed="scheme === mode.value"
+        :aria-pressed="selectedScheme === mode.value"
         @click="scheme = mode.value"
       >
         <component :is="mode.icon" :size="17" aria-hidden="true" />
