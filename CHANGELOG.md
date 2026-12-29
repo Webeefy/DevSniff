@@ -2,15 +2,32 @@
 
 ## Unreleased
 
-- [Extension] Updated the popup to match the website demo with technology icons and automatic light and dark themes.
+### Extension
 
-- [Extension] Added HubSpot CMS and Emotion detection, plus Amazon CloudFront and Envoy in Server & Hosting.
+- Redesigned the popup with technology icons and automatic light and dark themes. The popup now fills the browser window without dark gaps at the corners.
+- Highlighted exact versions in green. A dash now indicates an unknown version, with “Version unknown” available on hover.
+- Added detection for HubSpot CMS, Emotion, LitElement, and Polymer. DevSniff shows exact Polymer versions when the page exposes them.
+- Added Amazon CloudFront and Envoy to Server & Hosting.
+- Improved React version lookup on GitHub and sites built with Turbopack.
 
-- [Extension] Added Polymer detection and exact versions when exposed by the page.
-- [Extension] Added LitElement detection and improved exact React version lookup for Turbopack builds and GitHub.
+### Website
+
+- [Website] Redesigned the landing page with an animated browser demo that adapts to desktop and mobile screens. Visitors can open and close the sample popup from the demo toolbar.
+- [Website] Added controls to the demo for comparing the DevSniff and Minimal palettes, switching between light and dark modes or matching the site, and toggling technology icons.
+- [Website] Redesigned the catalog of supported technologies with icons and added the newly supported technologies.
 - [Website + GitHub] Linked the Chrome Web Store, Firefox Add-ons, and Microsoft Edge Add-ons listings from the website and README.
 - [Website + GitHub] Created a shared social preview image for the DevSniff website and GitHub repository. The website homepage uses it for link previews.
+
+### Development
+
 - [Development] Switched extension builds to WXT. Development commands can launch Brave or Firefox with hot reload. Unpacked production builds are now in `release/chrome-mv3/` and `release/firefox-mv3/`.
+- [Development] Separated the popup’s scan lifecycle from its presentation and split page detection into core, supplemental, and analytics scans.
+- [Development] Unified the extension, website demo, and design preview around the same Vue popup component.
+- [Development] Built an interactive design preview with Vue and Vite to compare popup states, themes, toolbar icons, store screenshots, and promotional artwork. Documented the visual identity in the [design guide](docs/DESIGN.md).
+- [Website] Migrated the website to Nuxt static generation with a shared layout for the landing, privacy, and 404 pages.
+
+### GitHub
+
 - [Development + GitHub] Added formatting and lint checks, a pre-commit hook for staged files, and CI builds for Chromium, Firefox, and the website.
 - [Website + GitHub] Moved Wrangler installation into the Cloudflare Pages deployment step.
 
