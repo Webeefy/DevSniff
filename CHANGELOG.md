@@ -2,22 +2,6 @@
 
 ## Unreleased
 
-### Extension
-
-- Fixed React version lookup on Next.js pages with minified Webpack bundles, including react.dev.
-- Added detection for VitePress, MediaWiki, React Router, Gutenberg, the WordPress Interactivity API and Fathom Analytics.
-- Added popup icons for ASP.NET, Microsoft IIS, LiteSpeed and Caddy.
-- Improved lettering and animated tab selection in the Settings and landing page demos.
-- Switch between four example sites in Settings to preview toolbar icons and scan results with your chosen appearance.
-- Updated the browser preview in Settings with three matching window controls that follow the light or dark theme.
-- Updated the extension logo and toolbar icons. The toolbar frame now follows the DevSniff or Minimal palette while technology marks retain their colors.
-- Added popup settings with a live preview, palette and appearance controls, and a switch for technology icons. Color changes fade smoothly and labels slide as icons appear or disappear. New installations open a welcome page with a toolbar pinning tip.
-- Redesigned the popup with technology icons and automatic light and dark themes. The popup now fills the browser window without dark gaps at the corners.
-- Highlighted exact versions in green. A dash now indicates an unknown version, with “Version unknown” available on hover.
-- Added detection for HubSpot CMS, Emotion, LitElement, and Polymer. DevSniff shows exact Polymer versions when the page exposes them.
-- Added Amazon CloudFront and Envoy to Server & Hosting.
-- Improved React version lookup on GitHub and sites built with Turbopack.
-
 ### Website
 
 - [Website] Added the six new technologies to the detection catalog.
@@ -42,6 +26,23 @@
 
 - [Development + GitHub] Added formatting and lint checks, a pre-commit hook for staged files, and CI builds for Chromium, Firefox, and the website.
 - [Website + GitHub] Moved Wrangler installation into the Cloudflare Pages deployment step.
+
+## 1.1.0
+
+DevSniff 1.1.0 adds a customizable popup, detects ten more technologies and improves React version detection. The update opens Settings once so you can try the new look.
+
+### Customize the popup
+
+- Open Settings from the gear in the popup. Choose the DevSniff or Minimal palette, follow your system theme or pick light or dark mode, and show or hide technology icons. Preview your choices on four example sites. Changes save automatically on this device.
+- Exact versions appear in green. Hover over a dash to see “Version unknown”.
+- The redesigned toolbar icon follows your palette and keeps the Angular, Vue, React and WordPress marks in their original colors. New installations include a tip for pinning the icon.
+
+### See more of the stack
+
+- Identify VitePress, MediaWiki, HubSpot CMS, Gutenberg and the WordPress Interactivity API.
+- Detect React Router, Emotion, LitElement, Polymer and Fathom Analytics. DevSniff shows the exact Polymer version when the page exposes it.
+- DevSniff now finds React versions on GitHub, on Next.js sites built with Turbopack and in minified Webpack bundles like those used by react.dev.
+- See Amazon CloudFront and Envoy in **Server & Hosting**, plus new icons for ASP.NET, Microsoft IIS, LiteSpeed and Caddy.
 
 ## 1.0.0
 
