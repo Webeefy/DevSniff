@@ -9,9 +9,9 @@
 ## Social preview
 
 - [x] Create a [social preview](../../site/public/social-preview.png) with the DevSniff logo, technology icons, and the homepage tagline “See what websites run on.” Check the wordmark and headline at link preview size. Use the same image on the homepage.
-- [ ] Upload the social preview once the repository is public. GitHub only allows a first upload on a public repository.
+- [x] Upload the social preview once the repository is public. GitHub only allows a first upload on a public repository.
 
 ## Backlog
 
-- [ ] Once the repository is public, restore the [GitHub](https://github.com/Webeefy/DevSniff) link in the extension settings footer and the website header. Verify both links while signed out.
+- [x] Once the repository is public, restore the [GitHub](https://github.com/Webeefy/DevSniff) link in the extension settings footer and the website header. Verify both links while signed out.
 - [x] Add GitHub issue templates for detection bugs and new detector requests. For bugs, ask for a page URL, browser and extension versions, and expected and actual results. For detector requests, ask for the technology and a public example page.

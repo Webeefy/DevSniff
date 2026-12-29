@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+### Extension
+
+- Added a GitHub link to the Settings footer.
+
 ### Website
 
+- Added a GitHub link next to the theme switcher in the website header.
 - [Website] Added the six new technologies to the detection catalog.
 - [Website] Added ASP.NET, Microsoft IIS, LiteSpeed and Caddy to the Server & Hosting catalog.
 - [Website] The landing page demo now lets you switch between React, Vue, WordPress and Angular sites.

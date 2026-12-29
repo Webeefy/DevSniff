@@ -38,6 +38,9 @@ const firefox = location.protocol === "moz-extension:";
     <p v-if="error" role="alert">{{ error }}</p>
     <footer>
       DevSniff v{{ version }}
+      <a href="https://github.com/Webeefy/DevSniff" target="_blank" rel="noopener noreferrer"
+        >GitHub</a
+      >
       <a href="https://devsniff.webeefy.com/privacy/" target="_blank" rel="noopener noreferrer"
         >Privacy</a
       >
@@ -113,7 +116,8 @@ figure {
   margin: 0;
 }
 footer {
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   margin-top: 32px;
   font: 13px var(--mono);
 }

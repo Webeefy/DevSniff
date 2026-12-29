@@ -1,6 +1,8 @@
 # DevSniff
 
-DevSniff is a browser extension that identifies frameworks, CMSs, libraries, analytics tags, and server or hosting technologies on the page you’re viewing. Open the popup to see detected technologies, available versions, and the headers used for server and hosting results.
+DevSniff is a browser extension for Chrome, Brave, Edge, and Firefox. Pin it to spot Angular, Vue, React, or WordPress as you browse. Click the toolbar icon to see the page’s frameworks, libraries, CMS, analytics tags, and hosting details.
+
+[Try the interactive demo](https://devsniff.webeefy.com/) · [Browse issues](https://github.com/Webeefy/DevSniff/issues) · [Privacy policy](PRIVACY.md)
 
 <p><a href="https://devsniff.webeefy.com/install/chrome"><img src="docs/store-badges/chrome.png" alt="Chrome Web Store" width="158" height="52"></a> <a href="https://devsniff.webeefy.com/install/firefox"><img src="docs/store-badges/firefox.png" alt="Firefox Add-ons" width="158" height="52"></a> <a href="https://devsniff.webeefy.com/install/edge"><img src="docs/store-badges/edge.png" alt="Microsoft Edge Add-ons" width="158" height="52"></a></p>
 
@@ -18,27 +20,33 @@ DevSniff is a browser extension that identifies frameworks, CMSs, libraries, ana
 | Analytics        | Google Tag Manager, Google Analytics 4, Yandex.Metrica, Meta Pixel, Microsoft Clarity, Fathom Analytics                      |
 | Server & Hosting | Express, PHP, ASP.NET, nginx, Apache, Microsoft IIS, LiteSpeed, Caddy, Envoy, Cloudflare, Vercel, Netlify, Amazon CloudFront |
 
-The toolbar icon can identify Angular, Vue, React, or WordPress at a glance. When more than one of them is present, the icon follows that priority order. The popup can show multiple technologies on the same page.
+## Reading the results
+
+- **Toolbar.** If the page uses several supported technologies, the icon prioritizes Angular, then Vue, React, and WordPress. Open the popup to see all matches.
+- **Versions.** Exact versions appear in green. A dash (—) means DevSniff detected the technology but couldn’t determine its version. Hover over the dash to see “Version unknown”.
+- **Server & Hosting.** Each match lists the response headers behind it, such as `X-Powered-By` for Express or `CF-Ray` for Cloudflare. If you installed DevSniff with the page already open, reload it to capture the response.
+- **Connection IP.** When available, this is the remote address reported by the browser. It may belong to a CDN or reverse proxy. A local VPN proxy can appear as `127.0.0.1` or `::1`.
+
+Use the gear in the popup to preview the [DevSniff and Minimal palettes](docs/chrome-web-store/screenshots/05-themes.png), choose system, light, or dark mode, and show or hide technology icons. Settings save automatically on this device. The toolbar frame follows the palette, and its technology marks stay in color.
 
 ## How detection works
 
-DevSniff inspects the top-level HTTP or HTTPS page for runtime objects, HTML metadata, and asset references. The popup rescans for up to 1.2 seconds to catch technologies that initialize after the first scan. Changes to the URL fragment keep the popup results and version lookups active. The toolbar rescans after the fragment stops changing. Browsers restrict extension access to internal pages and some protected sites.
+Detection runs in your browser. DevSniff has no telemetry, ads, or external lookup service.
 
-The popup shows **Version unknown** when it can identify a technology but can’t determine its exact version. To check for a React version, DevSniff can read referenced Next.js or React scripts from the same origin. On GitHub it can also read the standalone React script referenced on GitHub’s asset CDN. To check for a WordPress version, it can read the generator metadata in a same-origin RSS feed. Analytics results depend on the resources and tag configuration the page exposes, which can vary with consent and browser settings.
+- **As you browse**, DevSniff checks the top-level HTTP or HTTPS page to update the toolbar icon. It reads the main document’s response headers and connection IP when available and keeps the results in browser session storage.
+- **When you open the popup**, DevSniff inspects runtime objects, HTML metadata, and asset references. It rescans for up to 1.2 seconds to catch late initialization. Analytics results depend on which tags load with your consent and browser settings.
+- **If a version is missing**, DevSniff may request a referenced React or Next.js script or a WordPress RSS feed from the current site. On GitHub it may also request a public React script from GitHub’s asset CDN without credentials. It reads these responses as text and never executes the downloaded code.
 
-Use the gear in the popup to preview and save your preferred palette (DevSniff or Minimal), appearance (system, light or dark), and technology icon visibility. The toolbar frame follows the palette. Technology marks stay in color even when popup icons are hidden.
+Changes to the URL fragment keep popup results and version lookups active. The toolbar rescans after the fragment stops changing. Browsers restrict extension access to internal pages and some protected sites.
 
-**Server & Hosting** shows recognized main-document response headers and the remote IP reported by the browser when available. Each technology lists its source headers, such as `X-Powered-By` for Express or `CF-Ray` for Cloudflare. DevSniff uses the browser’s existing response and keeps these results for the current document in session storage. A tab already open when the extension starts may need a reload.
-
-The **Connection IP** is the address the browser reports for the connection. A local VPN proxy can appear as `127.0.0.1` or `::1`. A CDN or reverse proxy can also be the reported endpoint.
-
-See the [privacy policy](PRIVACY.md) for how DevSniff handles page data.
+See the [privacy policy](PRIVACY.md) for details about requests and storage.
 
 ### Browser permissions
 
 | Permission                                  | Purpose                                                                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `activeTab`, `scripting`                    | Inspect the active page when you open the popup.                                                                         |
+| `activeTab`                                 | Grant temporary access to the active page when you click the extension icon.                                             |
+| `scripting`                                 | Run the bundled toolbar and popup detectors and check React and WordPress versions.                                      |
 | HTTP and HTTPS site access, `webNavigation` | Inspect pages after navigation, update the toolbar icon, and associate response headers with the loaded document.        |
 | `webRequest`                                | Read the main-document response headers and remote IP for Server & Hosting.                                              |
 | `storage`                                   | Save preferences locally and cache toolbar marks, React version lookups and Server & Hosting results in session storage. |
@@ -84,7 +92,7 @@ See [Releasing DevSniff](docs/RELEASING.md) for the GitHub release process and [
 | Angular Material app or an Angular app with a PrimeNG button                             | Angular                                                                                           |
 | Static page without Angular                                                              | No Angular result                                                                                 |
 | Astro page with generator metadata                                                       | Astro with an exact version                                                                       |
-| Astro page with interactive islands, no generator metadata, and a preloaded React module | Astro with **Version unknown** and React with the version from the module                         |
+| Astro page with interactive islands, no generator metadata, and a preloaded React module | Astro with a dash for the unknown version and React with the version from the module              |
 | Next.js app                                                                              | React and Next.js, with their versions when available. No Astro result.                           |
 | WordPress page exposing core assets and platform signals                                 | WordPress, with a version if the page exposes it                                                  |
 | WordPress page exposing theme files, core CSS, and an RSS feed                           | WordPress with a version from the feed if the generator includes it                               |

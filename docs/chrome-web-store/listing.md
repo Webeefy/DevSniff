@@ -11,10 +11,10 @@
 | Category           | Developer Tools                                                                          |
 | Language           | English                                                                                  |
 | Homepage           | https://devsniff.webeefy.com/                                                            |
-| Support URL        | Leave blank while the repository is private.                                             |
+| Support URL        | https://github.com/Webeefy/DevSniff/issues                                               |
 | Privacy policy URL | https://devsniff.webeefy.com/privacy/                                                    |
 
-Enable the built-in [Support hub](https://developer.chrome.com/docs/webstore/support-users/) under **Account → Item support → Visibility**. Use [GitHub Issues](https://github.com/Webeefy/DevSniff/issues) as the Support URL once the repository and issue tracker are public.
+Enable the built-in [Support hub](https://developer.chrome.com/docs/webstore/support-users/) under **Account → Item support → Visibility**.
 
 ### Screenshot order
 
