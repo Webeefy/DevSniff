@@ -160,6 +160,19 @@ p {
   background: var(--accent);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .popup-brand,
+  .open-settings,
+  .url,
+  .status,
+  .status-mark,
+  .status-detail,
+  .status-meter,
+  .status-meter::before {
+    transition:
+      background-color var(--palette-transition),
+      border-color var(--palette-transition),
+      color var(--palette-transition);
+  }
   .status-meter::before {
     animation: scan 1.5s ease-in-out infinite alternate;
   }

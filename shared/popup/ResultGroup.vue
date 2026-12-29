@@ -4,13 +4,14 @@ import TechnologyIcon from "../TechnologyIcon.vue";
 defineProps<{ group: Group; icons: boolean }>();
 </script>
 <template>
-  <div class="group">
+  <div class="group" :class="{ 'hide-icons': !icons }">
     <h3>{{ group.name }}</h3>
     <ul>
       <li v-for="row in group.rows" :key="row.name" class="row">
-        <span class="tech-name" :title="row.title"
-          ><TechnologyIcon v-if="icons" class="tech-icon" :name="row.icon" />{{ row.name }}</span
-        >
+        <span class="tech-name" :title="row.title">
+          <span class="icon-slot"><TechnologyIcon class="tech-icon" :name="row.icon" /></span>
+          {{ row.name }}
+        </span>
         <span v-if="row.value === null" class="value unknown" title="Version unknown"
           ><span aria-hidden="true">—</span
           ><span class="visually-hidden">Version unknown</span></span
@@ -59,13 +60,24 @@ defineProps<{ group: Group; icons: boolean }>();
 .tech-name {
   display: flex;
   align-items: baseline;
-  gap: 7px;
 }
-.tech-icon {
-  width: 14px;
-  height: 14px;
+.icon-slot {
+  width: 21px;
   flex: none;
   align-self: center;
+  pointer-events: none;
+}
+.hide-icons .icon-slot {
+  width: 0;
+}
+.hide-icons .tech-icon {
+  opacity: 0;
+  transform: translateX(-3px) scale(0.55);
+}
+.tech-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
   color: var(--popup-group);
 }
@@ -89,5 +101,27 @@ defineProps<{ group: Group; icons: boolean }>();
 }
 .exact {
   color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .group h3,
+  .value {
+    transition: color var(--palette-transition);
+  }
+  .group h3::after {
+    transition: border-color var(--palette-transition);
+  }
+  .icon-slot {
+    transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .tech-icon {
+    transition:
+      color var(--palette-transition),
+      opacity 130ms ease-out 60ms,
+      transform 160ms ease-out 40ms;
+  }
+  .hide-icons .tech-icon {
+    transition-delay: 0s;
+    transition-duration: 200ms, 90ms, 120ms;
+  }
 }
 </style>

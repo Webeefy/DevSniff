@@ -107,9 +107,11 @@ button {
   padding: 0 10px;
   height: 34px;
   cursor: pointer;
-  transition:
-    background-color 150ms,
-    color 150ms;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
   &:focus-visible {
     outline-color: var(--ink);
     outline-offset: 2px;
@@ -133,6 +135,9 @@ button {
     border-radius: 20px;
     padding: 3px;
     width: 34px;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color 160ms ease;
+    }
     &::before {
       content: "";
       background: var(--ink);
@@ -140,7 +145,9 @@ button {
       height: 14px;
       border-radius: 50%;
       @media (prefers-reduced-motion: no-preference) {
-        transition: transform 160ms ease;
+        transition:
+          transform 160ms ease,
+          background-color 160ms ease;
       }
     }
   }

@@ -31,6 +31,15 @@ defineProps<{ theme?: Palette }>();
   font: 14px/1.4 var(--mono);
   text-align: left;
   box-shadow: 0 12px 28px var(--popup-shadow);
+
+  @media (prefers-reduced-motion: no-preference) {
+    --palette-transition: 200ms ease;
+    transition:
+      background-color var(--palette-transition),
+      border-color var(--palette-transition),
+      color var(--palette-transition),
+      box-shadow var(--palette-transition);
+  }
 }
 
 .popup[data-palette="minimal"] {

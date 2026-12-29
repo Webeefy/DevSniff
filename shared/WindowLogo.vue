@@ -56,4 +56,12 @@ const inside = useId();
   --bar: #233529;
   --indicator: #c9ef9c;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .window-logo [fill] {
+    transition: fill 200ms ease;
+  }
+  .window-logo [stroke] {
+    transition: stroke 200ms ease;
+  }
+}
 </style>
