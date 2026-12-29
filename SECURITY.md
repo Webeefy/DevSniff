@@ -4,4 +4,4 @@ Email [DevSniff@webeefy.com](mailto:DevSniff@webeefy.com) privately if you find 
 
 Include the affected version, browser, steps to reproduce with a safe example, and what information or functionality could be affected. Remove credentials, cookies, private URLs, IP addresses, and personal data from any examples or screenshots.
 
-For incorrect detection results without a security impact, use the [issue forms](https://github.com/Webeefy/devSniff/issues/new/choose).
+For incorrect detection results without a security impact, use the [issue forms](https://github.com/Webeefy/DevSniff/issues/new/choose).

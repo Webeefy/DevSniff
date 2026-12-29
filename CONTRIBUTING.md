@@ -1,6 +1,6 @@
 # Contributing to DevSniff
 
-Search [existing issues](https://github.com/Webeefy/devSniff/issues) before reporting a detection bug or requesting a technology. A public example page and a short explanation of the expected result help us verify a report. [Report security issues privately](SECURITY.md).
+Search [existing issues](https://github.com/Webeefy/DevSniff/issues) before reporting a detection bug or requesting a technology. A public example page and a short explanation of the expected result help us verify a report. [Report security issues privately](SECURITY.md).
 
 ## Run locally
 

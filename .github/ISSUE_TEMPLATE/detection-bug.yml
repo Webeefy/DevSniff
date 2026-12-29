@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Use public examples only. Remove private URLs, tokens, cookies, and IP addresses.
-        [Report security issues privately](https://github.com/Webeefy/devSniff/security/policy).
+        [Report security issues privately](https://github.com/Webeefy/DevSniff/security/policy).
   - type: input
     id: page
     attributes:

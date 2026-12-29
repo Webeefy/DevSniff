@@ -104,8 +104,8 @@ Check the toolbar on Angular, Vue, React, and WordPress pages and on a page wher
 The default build targets Chromium-based browsers with extension APIs equivalent to Chromium 106 or later. Use Node.js 24 to install dependencies and build DevSniff.
 
 ```bash
-git clone https://github.com/Webeefy/devSniff.git
-cd devSniff
+git clone https://github.com/Webeefy/DevSniff.git
+cd DevSniff
 npm ci
 npm run build
 ```
@@ -127,7 +127,7 @@ The temporary add-on is removed when Firefox restarts.
 
 ## Contributing
 
-[Report a detection bug or request a new detector](https://github.com/Webeefy/devSniff/issues/new/choose). See the [contribution guide](CONTRIBUTING.md) for development and testing instructions.
+[Report a detection bug or request a new detector](https://github.com/Webeefy/DevSniff/issues/new/choose). See the [contribution guide](CONTRIBUTING.md) for development and testing instructions.
 
 Please [report security issues privately](SECURITY.md).
 
