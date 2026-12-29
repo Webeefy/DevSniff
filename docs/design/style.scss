@@ -19,14 +19,6 @@
   --art-marks-light: #5e7758a6;
   --art-light-ink: #202c22;
   --art-light-muted: #405540;
-  --browser-edge: #96a88f;
-  --browser-page: #eff1e7;
-  --browser-bar: #e0e7d8;
-  --browser-divider: #bdcab5;
-  --browser-ink: #303d31;
-  --browser-controls: #72836d;
-  --browser-address: #f7f8f2;
-  --browser-toolbar: #c6d6bd;
   --accent: #c9ef9c;
   --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   font:
@@ -544,49 +536,23 @@ img {
 .screenshot {
   --inset: 34px;
 }
-.browser {
-  width: 1100px;
+.field-notes {
+  width: 1120px;
   height: 630px;
-  border: 1px solid var(--browser-edge);
-  border-radius: 17px;
-  overflow: hidden;
-  background: var(--browser-page);
-  box-shadow: 0 20px 58px #0e1e1440;
+  text-align: left;
 }
-.browser-bar {
-  height: 66px;
-  display: grid;
-  grid-template-columns: 100px 1fr 72px;
-  align-items: center;
-  gap: 22px;
-  padding-inline: 26px;
-  background: var(--browser-bar);
-  border-bottom: 1px solid var(--browser-divider);
-  color: var(--browser-ink);
-}
-.browser-dots {
-  color: var(--browser-controls);
-  letter-spacing: 5px;
-  font: 700 20px var(--mono);
-}
-.address {
-  background: var(--browser-address);
-  border-radius: 5px;
-  padding: 7px 14px;
-  font: 16px/1.5 var(--mono);
+.field-notes .address {
+  font-size: 15px;
 }
 .toolbar-logo {
-  justify-self: end;
-  padding: 5px;
-  border-radius: 4px;
-  background: var(--browser-toolbar);
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--frame-active);
 }
-
 .browser-page {
-  height: calc(100% - 66px);
-  padding: 36px 56px;
+  height: 100%;
+  padding: 36px 40px;
   position: relative;
-  color: var(--browser-ink);
 }
 .demo-mark {
   display: flex;
@@ -605,7 +571,7 @@ img {
 }
 .browser-page strong {
   font:
-    normal 58px/0.98 Georgia,
+    normal 54px/0.98 Georgia,
     serif;
   letter-spacing: -0.045em;
 }
@@ -618,11 +584,11 @@ img {
     radial-gradient(ellipse 54% 92% at 62% 119%, #91ad8c 99%, transparent 100%),
     radial-gradient(circle 39px at 33% 24%, #ebae62 98%, transparent 100%);
 }
-.screenshot > .popup {
+.field-notes .popup {
   position: absolute;
-  top: 104px;
-  right: 84px;
-  zoom: 1.6;
+  top: 9px;
+  right: 8px;
+  zoom: 1.55;
 }
 .themes,
 .toolbar {
@@ -677,16 +643,9 @@ img {
   justify-items: center;
   font: 26px var(--mono);
 }
-.toolbar-example .browser-bar {
+.toolbar-example .browser {
   width: 100%;
   height: 118px;
-  grid-template-columns: auto 1fr auto;
-  border: 1px solid var(--browser-edge);
-  border-radius: 20px;
-  box-shadow: 0 12px 26px #0e1e1426;
-}
-.toolbar-example .address {
-  font-size: 22px;
 }
 .versions,
 .server {
@@ -796,7 +755,7 @@ dialog::backdrop {
 .inspection {
   display: grid;
   place-items: safe center safe center;
-  height: min(800px, calc(100dvh - 112px));
+  height: min(816px, calc(100dvh - 112px));
   overflow: auto;
   background: var(--stage);
   padding: 8px;

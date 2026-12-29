@@ -1,9 +1,9 @@
+<script setup lang="ts">
+defineProps<{ tabs: [string, string][]; responsive?: boolean }>();
+</script>
 <template>
-  <div class="tabs" aria-hidden="true">
-    <span><b>F</b>Forma</span>
-    <span><b>O</b>Objects</span>
-    <span><b>J</b>Journal</span>
-    <span><b>▟</b>Metric</span>
+  <div class="tabs" :class="{ responsive }" aria-hidden="true">
+    <span v-for="[mark, tab] in tabs" :key="tab"><b>{{ mark }}</b>{{ tab }}</span>
   </div>
 </template>
 <style scoped lang="scss">
@@ -22,7 +22,7 @@
   border-radius: 10px;
 }
 .tabs span:first-child {
-  background: light-dark(#fffffff0, #47504e);
+  background: var(--frame-active);
   box-shadow: 0 1px 3px #0001;
 }
 .tabs b {
@@ -52,36 +52,36 @@
   background: #465dd1;
 }
 @media (max-width: 980px) {
-  .tabs {
+  .tabs.responsive {
     display: flex;
     order: -1;
     gap: 4px;
     padding: 0;
   }
-  .tabs span {
+  .tabs.responsive span {
     flex: 1;
     justify-content: center;
     padding-block: 9px;
   }
 }
 @media (max-width: 700px) {
-  .tabs {
+  .tabs.responsive {
     font-size: 12px;
   }
-  .tabs span {
+  .tabs.responsive span {
     padding: 7px 2px;
     gap: 4px;
   }
-  .tabs b,
-  .tabs span:nth-child(3) b {
+  .tabs.responsive b,
+  .tabs.responsive span:nth-child(3) b {
     width: 15px;
     height: 15px;
     font-size: 11px;
   }
 }
 @media (max-width: 359px) {
-  .tabs b,
-  .tabs span:nth-child(3) b {
+  .tabs.responsive b,
+  .tabs.responsive span:nth-child(3) b {
     display: none;
   }
 }

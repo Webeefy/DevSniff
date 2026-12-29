@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BrowserFrame from "../../shared/demo/BrowserFrame.vue";
 import WindowLogo from "../../shared/WindowLogo.vue";
 import { computed } from "vue";
 import { artworks, type Artwork } from "./artworks";
@@ -52,20 +53,28 @@ const scene = computed(() => artworks[props.art]);
         <SamplePopup />
       </template>
       <template v-else-if="art === 'screenshot'">
-        <div class="browser">
-          <div class="browser-bar">
-            <span class="browser-dots" aria-hidden="true">●●●</span>
-            <span class="address">{{ scans.results.url }}</span
-            ><span class="toolbar-logo"><WindowLogo src="/logo-angular.svg" :size="24" /></span>
-          </div>
+        <BrowserFrame
+          class="field-notes"
+          theme="sage"
+          :address="scans.results.url"
+          :tabs="[
+            ['◒', 'Field Notes'],
+            ['O', 'Objects'],
+            ['J', 'Journal'],
+            ['▟', 'Metric'],
+          ]"
+        >
+          <template #extension>
+            <span class="toolbar-logo"><WindowLogo src="/logo-angular.svg" :size="26" /></span>
+          </template>
           <div class="browser-page">
             <div class="demo-mark"><span aria-hidden="true">◒</span> Field Notes</div>
             <p>Issue 04 &nbsp; / &nbsp; Web development</p>
             <strong>Building for<br />the web.</strong>
             <div class="demo-landscape" aria-hidden="true"></div>
           </div>
-        </div>
-        <SamplePopup />
+          <template #popup><SamplePopup /></template>
+        </BrowserFrame>
       </template>
       <template v-else-if="art === 'toolbar'">
         <div class="detail-copy">
@@ -75,11 +84,9 @@ const scene = computed(() => artworks[props.art]);
         </div>
         <div class="toolbar-examples">
           <div v-for="(src, name) in technologies" :key="name" class="toolbar-example">
-            <div class="browser-bar">
-              <span class="browser-dots" aria-hidden="true">●●●</span>
-              <span class="address">{{ name.toLowerCase() }}.example</span>
-              <WindowLogo :src="src" :size="60" />
-            </div>
+            <BrowserFrame theme="sage" :address="name.toLowerCase() + '.example'">
+              <template #extension><WindowLogo :src="src" :size="60" /></template>
+            </BrowserFrame>
             <strong>{{ name }}</strong>
           </div>
         </div>

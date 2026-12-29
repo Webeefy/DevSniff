@@ -45,6 +45,8 @@ The extension, website and preview share [DevSniffPopup.vue](../shared/popup/Dev
 
 ## Artwork
 
+[BrowserFrame.vue](../shared/demo/BrowserFrame.vue) supplies the browser window for the website, settings and store screenshots. The three window controls share a single muted color. The interactive Forma demo follows the host’s light or dark appearance. Use Sage only for promotional artwork. Keep Field Notes and its popup inside the full frame. For toolbar close-ups, supply just the address and extension slot.
+
 [ArtworkScene.vue](design/ArtworkScene.vue) defines the compositions. [artworks.ts](design/artworks.ts) records sizes and [DesignBoard.vue](design/DesignBoard.vue) sets the order.
 
 The 1280 × 640 site and GitHub link image centers the Green logo, wordmark, headline and “Website technology detector” between two columns of marks. Angular, React and Vue appear on the left. WordPress, Next.js and nginx appear on the right. Check the 320 px card in both chat backgrounds and the centered square crop.

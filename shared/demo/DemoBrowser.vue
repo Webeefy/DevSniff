@@ -2,9 +2,10 @@
 import DevSniffPopup from "../popup/DevSniffPopup.vue";
 import { ref, watch } from "vue";
 import type { Appearance } from "../appearance";
-import DemoToolbar from "./DemoToolbar.vue";
+import BrowserFrame from "./BrowserFrame.vue";
+import WindowLogo from "../WindowLogo.vue";
+import TechnologyIcon from "../TechnologyIcon.vue";
 import DemoForma from "./DemoForma.vue";
-import DemoSidebar from "./DemoSidebar.vue";
 import DemoSettings from "./DemoSettings.vue";
 import { forma } from "./forma";
 
@@ -20,12 +21,30 @@ watch([palette, scheme, icons], () => {
 </script>
 <template>
   <figure class="frame" :class="{ landing }" aria-label="Example DevSniff scan for Forma">
-    <div class="browser">
-      <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
-      <DemoToolbar v-model:open="popupOpen" :palette="palette" :domain="forma.domain" />
-      <DemoSidebar />
-      <div class="canvas">
-        <DemoForma />
+    <BrowserFrame
+      responsive
+      :address="forma.domain"
+      :tabs="[
+        ['F', 'Forma'],
+        ['O', 'Objects'],
+        ['J', 'Journal'],
+        ['▟', 'Metric'],
+      ]"
+    >
+      <template #extension>
+        <button
+          type="button"
+          class="extension"
+          aria-label="DevSniff demo results"
+          :aria-expanded="popupOpen"
+          @click="popupOpen = !popupOpen"
+        >
+          <WindowLogo :size="22" :color="palette === 'minimal' ? 'Neutral' : 'Green'" />
+          <TechnologyIcon class="mark" name="react" />
+        </button>
+      </template>
+      <DemoForma />
+      <template #popup>
         <Transition name="scan">
           <DevSniffPopup
             v-if="popupOpen"
@@ -36,8 +55,8 @@ watch([palette, scheme, icons], () => {
             class="scan"
           />
         </Transition>
-      </div>
-    </div>
+      </template>
+    </BrowserFrame>
     <DemoSettings
       v-model:palette="palette"
       v-model:scheme="scheme"
@@ -84,46 +103,47 @@ watch([palette, scheme, icons], () => {
   right: -16px;
   border-right: 1px solid var(--secondary);
 }
-.browser {
+.extension {
   position: relative;
   display: grid;
-  grid-template-columns: 18% 1fr;
-  grid-template-rows: 64px auto;
-  background: light-dark(#e2e5df, #303734);
-  color: light-dark(#343935, #ebefec);
-  border-radius: 22px;
-  border: 1px solid light-dark(#aeb8ab, #59655f);
-  box-shadow:
-    inset 0 1px 1px light-dark(#fff, #ffffff15),
-    0 30px 60px -22px #192a1d47,
-    0 5px 14px #25341d12;
-  padding: 0 11px 11px 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+  @media (hover: hover) {
+    &:hover {
+      background: light-dark(#ffffff80, #ffffff10);
+    }
+    &[aria-expanded="true"]:hover {
+      background: light-dark(#fff, #54615e);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: background-color, box-shadow, transform;
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+  &[aria-expanded="true"] {
+    background: var(--frame-active);
+    box-shadow: 0 1px 3px #0001;
+  }
 }
-.traffic {
-  display: flex;
-  align-items: center;
-  padding-left: 24px;
-  gap: 8px;
-}
-.traffic i {
-  width: 12px;
-  height: 12px;
-  background: #ff675f;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #0001;
-}
-.traffic i:nth-child(2) {
-  background: #ffc04a;
-}
-.traffic i:last-child {
-  background: #53c35d;
-}
-.canvas {
-  background: #f7f5ef;
-  position: relative;
-  border-radius: 13px;
-  overflow: hidden;
-  min-width: 0;
+.extension .mark {
+  position: absolute;
+  width: 18px;
+  height: 14px;
+  background: #f5f1e4;
+  top: 13px;
+  fill: #087ea4;
 }
 .scan {
   position: absolute;
@@ -188,17 +208,6 @@ watch([palette, scheme, icons], () => {
     pointer-events: none;
   }
 }
-@media (max-width: 980px) {
-  .traffic {
-    display: none;
-  }
-  .browser {
-    display: flex;
-    flex-direction: column;
-    padding: 9px;
-    border-radius: 18px;
-  }
-}
 @media (max-width: 700px) {
   .frame {
     width: 92%;
@@ -211,17 +220,13 @@ watch([palette, scheme, icons], () => {
   }
   .browser {
     --scan-top: clamp(125px, 72svh - 432px, 200px);
-    padding: 7px;
-    border-radius: 16px;
+    --canvas-height: calc(var(--scan-top) + 344px);
   }
   .scan {
     top: var(--scan-top);
     inset-inline: 0;
     margin-inline: auto;
     transform-origin: top center;
-  }
-  .canvas {
-    height: calc(var(--scan-top) + 344px);
   }
 }
 </style>

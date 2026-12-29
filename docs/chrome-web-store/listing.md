@@ -2,17 +2,17 @@
 
 ## Uploads
 
-| Field              | File or value                                                        |
-| ------------------ | -------------------------------------------------------------------- |
-| Extension package  | Run `npm run build` and upload `release/crx-devsniff-<version>.zip`. |
-| Store icon         | [logo-128.png](../../public/logo-128.png)                            |
-| Screenshot         | [DevSniff in use](screenshot.png)                                    |
-| Small promo tile   | [DevSniff promo tile](small-promo-tile.png)                          |
-| Category           | Developer Tools                                                      |
-| Language           | English                                                              |
-| Homepage           | https://devsniff.webeefy.com/                                        |
-| Support URL        | Leave blank while the repository is private.                         |
-| Privacy policy URL | https://devsniff.webeefy.com/privacy/                                |
+| Field              | File or value                                                           |
+| ------------------ | ----------------------------------------------------------------------- |
+| Extension package  | Run `npm run build` and upload `release/crx-devsniff-<version>.zip`.    |
+| Store icon         | [logo-128.png](../../public/logo-128.png)                               |
+| Screenshots        | [DevSniff in use](screenshot.png), [Know before you click](toolbar.png) |
+| Small promo tile   | [DevSniff promo tile](small-promo-tile.png)                             |
+| Category           | Developer Tools                                                         |
+| Language           | English                                                                 |
+| Homepage           | https://devsniff.webeefy.com/                                           |
+| Support URL        | Leave blank while the repository is private.                            |
+| Privacy policy URL | https://devsniff.webeefy.com/privacy/                                   |
 
 Enable the built-in Support hub under **Account → Item support → Visibility** in the Chrome Web Store Developer Dashboard. Once the repository is public, you can use [GitHub Issues](https://github.com/Webeefy/devSniff/issues) as the Support URL. [Chrome Web Store support settings](https://developer.chrome.com/docs/webstore/support-users/)
 
