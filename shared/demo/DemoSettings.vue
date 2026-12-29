@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { Monitor, Moon, Sun } from "@lucide/vue";
-import type { Palette } from "@ui/popup/types";
+import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
+import type { Appearance } from "../appearance";
 
-const palette = defineModel<Palette>("palette", { required: true });
-const scheme = defineModel<string>("scheme", { required: true });
+const props = defineProps<{ landing?: boolean }>();
+
+const palette = defineModel<Appearance["palette"]>("palette", { required: true });
+const scheme = defineModel<Appearance["scheme"]>("scheme", { required: true });
 const icons = defineModel<boolean>("icons", { required: true });
 const panel = useTemplateRef("panel");
 const pending = ref(false);
 let observer: IntersectionObserver | undefined;
 
 onMounted(() => {
-  if (!panel.value) return;
+  if (!props.landing || !panel.value) return;
   observer = new IntersectionObserver(
     ([entry]) => {
       if (!entry) return;
@@ -25,15 +28,19 @@ onUnmounted(() => observer?.disconnect());
 
 const palettes = { devsniff: "DevSniff", minimal: "Minimal" };
 const schemes = [
-  { value: "inherit", label: "Match site appearance", icon: Monitor },
+  {
+    value: "inherit",
+    label: props.landing ? "Match site appearance" : "Match system appearance",
+    icon: Monitor,
+  },
   { value: "light", label: "Light popup", icon: Sun },
   { value: "dark", label: "Dark popup", icon: Moon },
-];
+] as const;
 </script>
 
 <template>
   <figcaption ref="panel" class="settings" :class="{ pending }">
-    <div role="group" aria-label="Demo popup palette">
+    <div role="group" aria-label="Popup palette">
       <button
         v-for="(label, value) in palettes"
         :key="value"
@@ -44,7 +51,7 @@ const schemes = [
         {{ label }}
       </button>
     </div>
-    <div role="group" aria-label="Demo popup appearance">
+    <div role="group" aria-label="Popup appearance">
       <button
         v-for="mode in schemes"
         :key="mode.value"

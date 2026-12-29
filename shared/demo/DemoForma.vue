@@ -1,7 +1,7 @@
 <template>
   <div class="forma" aria-hidden="true">
     <div><strong>Forma®</strong><span>Work &nbsp; Studio &nbsp; Contact</span></div>
-    <img draggable="false" src="/forma.webp" width="960" height="960" alt="" />
+    <img draggable="false" src="./forma.webp" width="960" height="960" alt="" />
     <div><span>01 / 04</span><span>Alba — Table lamp</span></div>
   </div>
 </template>

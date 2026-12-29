@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import { useAppearance } from "../appearance";
 import DevSniffPopup from "../../shared/popup/DevSniffPopup.vue";
 import type { PopupScan } from "../../shared/popup/types";
 import { computed } from "vue";
 import { groupTechnologies } from "./technologyGroups";
 import { usePageScan, type ScanError } from "./usePageScan";
+
+const { appearance } = useAppearance();
+function openSettings() {
+  void chrome.runtime.openOptionsPage();
+}
 
 const scanStatuses = {
   scanning: { kind: "scanning", message: "Scanning page…", mark: ">" },
@@ -45,6 +51,13 @@ const scan = computed<PopupScan>(() => {
 
 <template>
   <main>
-    <DevSniffPopup :scan="scan" />
+    <DevSniffPopup
+      v-if="appearance"
+      :scan="scan"
+      :theme="appearance.palette"
+      :icons="appearance.icons"
+      :scheme="appearance.scheme"
+      :open-settings="openSettings"
+    />
   </main>
 </template>

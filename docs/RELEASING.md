@@ -1,5 +1,7 @@
 # Releasing DevSniff
 
+To show an optional update notice, add the exact new version and a short user-facing message to `src/announcements.ts`. Leave the version out for silent updates.
+
 ## Maintain the changelog
 
 Add user-facing changes to `Unreleased` in [CHANGELOG.md](../CHANGELOG.md) as they land. Mention new detectors, detection fixes, and changes people will notice in the extension.

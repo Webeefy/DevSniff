@@ -1,3 +1,4 @@
+import { announcement } from "./announcements";
 import { detectPage } from "@/content/detectPage";
 import { readReactVersion } from "@/content/readReactVersion";
 import {
@@ -17,6 +18,15 @@ import {
 } from "@/serverHosting";
 
 export function startBackground() {
+  chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
+    const version = chrome.runtime.getManifest().version;
+    if (reason === "install") {
+      void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#welcome") });
+    } else if (reason === "update" && previousVersion !== version && announcement) {
+      void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#updated") });
+    }
+  });
+
   const toolbarIcons = {
     default: { 16: "logo-16.png", 32: "logo-32.png" },
     vue: { 16: "logo-vue-16.png", 32: "logo-vue-32.png" },

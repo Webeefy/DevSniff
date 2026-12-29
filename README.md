@@ -26,6 +26,8 @@ DevSniff inspects the top-level HTTP or HTTPS page for runtime objects, HTML met
 
 The popup shows **Version unknown** when it can identify a technology but can’t determine its exact version. To check for a React version, DevSniff can read referenced Next.js or React scripts from the same origin. On GitHub it can also read the standalone React script referenced on GitHub’s asset CDN. To check for a WordPress version, it can read the generator metadata in a same-origin RSS feed. Analytics results depend on the resources and tag configuration the page exposes, which can vary with consent and browser settings.
 
+Use the gear in the popup to preview and save your preferred palette (DevSniff or Minimal), appearance (system, light or dark), and technology icon visibility. These options only affect the popup.
+
 **Server & Hosting** shows recognized main-document response headers and the remote IP reported by the browser when available. Each technology lists its source headers, such as `X-Powered-By` for Express or `CF-Ray` for Cloudflare. DevSniff uses the browser’s existing response and keeps these results for the current document in session storage. A tab already open when the extension starts may need a reload.
 
 The **Connection IP** is the address the browser reports for the connection. A local VPN proxy can appear as `127.0.0.1` or `::1`. A CDN or reverse proxy can also be the reported endpoint.
@@ -39,7 +41,7 @@ See the [privacy policy](PRIVACY.md) for how DevSniff handles page data.
 | `activeTab`, `scripting`                    | Inspect the active page when you open the popup.                                                                  |
 | HTTP and HTTPS site access, `webNavigation` | Inspect pages after navigation, update the toolbar icon, and associate response headers with the loaded document. |
 | `webRequest`                                | Read the main-document response headers and remote IP for Server & Hosting.                                       |
-| `storage`                                   | Cache React version lookups and Server & Hosting results in browser session storage.                              |
+| `storage`                                   | Save popup preferences locally and cache React version lookups and Server & Hosting results in session storage.   |
 
 ## Development
 

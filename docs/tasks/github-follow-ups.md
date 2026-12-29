@@ -13,4 +13,5 @@
 
 ## Backlog
 
+- [ ] Once the repository is public, restore the [GitHub](https://github.com/Webeefy/devSniff) link in the extension settings footer and the website header. Verify both links while signed out.
 - [ ] Add GitHub issue templates for detection bugs and new detector requests. For bugs, ask for a page URL, browser and extension versions, and expected and actual results. For detector requests, ask for the technology and a public example page.

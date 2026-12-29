@@ -1,19 +1,42 @@
 <script setup lang="ts">
+import type { Appearance } from "../appearance";
+import { Settings } from "@lucide/vue";
 import WindowLogo from "../WindowLogo.vue";
 import PopupSurface from "./PopupSurface.vue";
 import ResultGroup from "./ResultGroup.vue";
 import type { Palette, PopupScan } from "./types";
-withDefaults(defineProps<{ scan: PopupScan; theme?: Palette; icons?: boolean }>(), {
-  icons: true,
-  theme: "devsniff",
-});
+withDefaults(
+  defineProps<{
+    scan: PopupScan;
+    scheme?: Appearance["scheme"];
+    theme?: Palette;
+    icons?: boolean;
+    openSettings?: () => void;
+  }>(),
+  {
+    icons: true,
+    scheme: "inherit",
+    openSettings: undefined,
+    theme: "devsniff",
+  },
+);
 </script>
 <template>
-  <PopupSurface :theme="theme">
+  <PopupSurface :theme="theme" :data-scheme="scheme">
     <div class="popup-brand">
       <WindowLogo :size="16" :color="theme === 'minimal' ? 'Neutral' : undefined" /><span
         >DevSniff</span
       >
+      <button
+        v-if="openSettings"
+        class="open-settings"
+        type="button"
+        aria-label="Settings"
+        title="Settings"
+        @click="openSettings"
+      >
+        <Settings :size="16" aria-hidden="true" />
+      </button>
     </div>
     <div v-if="scan.url" class="page">
       <p class="domain" :title="scan.domain">{{ scan.domain }}</p>
@@ -41,6 +64,14 @@ withDefaults(defineProps<{ scan: PopupScan; theme?: Palette; icons?: boolean }>(
 p {
   margin: 0;
 }
+
+// Keep these in CSS so the build can transform light-dark() for older browsers.
+[data-scheme="light"] {
+  color-scheme: light;
+}
+[data-scheme="dark"] {
+  color-scheme: dark;
+}
 .popup-brand {
   display: flex;
   align-items: center;
@@ -51,6 +82,23 @@ p {
   border-bottom: 1px solid var(--popup-divider);
   font-size: 13px;
   font-weight: 700;
+}
+.open-settings {
+  display: grid;
+  place-items: center;
+  margin: -6px -6px -6px auto;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--popup-muted);
+  cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    color: var(--popup-ink);
+    background: var(--popup-divider);
+  }
 }
 .page {
   padding: 12px 13px 10px;

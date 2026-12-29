@@ -1,4 +1,4 @@
-import type { PopupScan } from "@ui/popup/types";
+import type { PopupScan } from "../popup/types";
 export const forma: PopupScan = {
   domain: "forma.example",
   url: "https://forma.example/",

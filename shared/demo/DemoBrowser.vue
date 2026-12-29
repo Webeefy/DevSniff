@@ -1,19 +1,25 @@
 <script setup lang="ts">
-import DevSniffPopup from "@ui/popup/DevSniffPopup.vue";
-import type { Palette } from "@ui/popup/types";
-import { forma } from "~/data/forma";
+import DevSniffPopup from "../popup/DevSniffPopup.vue";
+import { ref, watch } from "vue";
+import type { Appearance } from "../appearance";
+import DemoToolbar from "./DemoToolbar.vue";
+import DemoForma from "./DemoForma.vue";
+import DemoSidebar from "./DemoSidebar.vue";
+import DemoSettings from "./DemoSettings.vue";
+import { forma } from "./forma";
 
 const popupOpen = ref(true);
-const palette = ref<Palette>("devsniff");
-const scheme = ref("inherit");
-const icons = ref(true);
+defineProps<{ landing?: boolean }>();
+const palette = defineModel<Appearance["palette"]>("palette", { default: "devsniff" });
+const scheme = defineModel<Appearance["scheme"]>("scheme", { default: "inherit" });
+const icons = defineModel<boolean>("icons", { default: true });
 
 watch([palette, scheme, icons], () => {
   popupOpen.value = true;
 });
 </script>
 <template>
-  <figure class="frame" aria-label="Example DevSniff scan for Forma">
+  <figure class="frame" :class="{ landing }" aria-label="Example DevSniff scan for Forma">
     <div class="browser">
       <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
       <DemoToolbar v-model:open="popupOpen" :domain="forma.domain" />
@@ -26,13 +32,18 @@ watch([palette, scheme, icons], () => {
             :scan="forma"
             :theme="palette"
             :icons="icons"
-            :style="{ colorScheme: scheme }"
+            :scheme="scheme"
             class="scan"
           />
         </Transition>
       </div>
     </div>
-    <DemoSettings v-model:palette="palette" v-model:scheme="scheme" v-model:icons="icons" />
+    <DemoSettings
+      v-model:palette="palette"
+      v-model:scheme="scheme"
+      v-model:icons="icons"
+      :landing="landing"
+    />
   </figure>
 </template>
 <style scoped lang="scss">
@@ -143,7 +154,7 @@ watch([palette, scheme, icons], () => {
 }
 @supports (animation-timeline: scroll(root)) {
   @media (prefers-reduced-motion: no-preference) {
-    .frame:not(:has(.settings :focus-visible)) {
+    .frame.landing:not(:has(.settings :focus-visible)) {
       &::before,
       &::after,
       .browser::before,

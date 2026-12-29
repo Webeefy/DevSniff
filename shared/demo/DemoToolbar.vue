@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, RotateCw, LockKeyhole } from "@lucide/vue";
-import TechnologyIcon from "@ui/TechnologyIcon.vue";
-import WindowLogo from "@ui/WindowLogo.vue";
+import TechnologyIcon from "../TechnologyIcon.vue";
+import WindowLogo from "../WindowLogo.vue";
 defineProps<{ domain: string }>();
 const open = defineModel<boolean>("open", { required: true });
 </script>

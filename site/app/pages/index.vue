@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DemoBrowser from "@ui/demo/DemoBrowser.vue";
 import { detectStore } from "../../landing";
 import type { Store } from "../../stores";
 const title = "DevSniff — See what websites run on";
@@ -29,7 +30,7 @@ onMounted(() => {
     <LandingHero class="intro" :preferred="preferred" />
     <section class="preview">
       <h2>Make it yours.</h2>
-      <DemoBrowser class="demo" />
+      <DemoBrowser landing class="demo" />
     </section>
   </div>
   <TechnologyCatalog />

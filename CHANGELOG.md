@@ -4,6 +4,7 @@
 
 ### Extension
 
+- Added popup settings with a live preview, palette and appearance controls, and a switch for technology icons. New installations open a welcome page with a toolbar pinning tip.
 - Redesigned the popup with technology icons and automatic light and dark themes. The popup now fills the browser window without dark gaps at the corners.
 - Highlighted exact versions in green. A dash now indicates an unknown version, with “Version unknown” available on hover.
 - Added detection for HubSpot CMS, Emotion, LitElement, and Polymer. DevSniff shows exact Polymer versions when the page exposes them.
