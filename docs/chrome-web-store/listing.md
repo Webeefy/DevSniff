@@ -46,6 +46,10 @@ On HTTP and HTTPS pages, DevSniff uses the page URL and technology signals to up
 
 DevSniff saves appearance settings on this device and keeps per-tab results in browser session storage. To check a version, it may request a React script or WordPress RSS feed from the current site. On GitHub it may also request a public React script from GitHub’s asset CDN without credentials. DevSniff has no telemetry, ads or external lookup service.
 
+DevSniff is free and open source. You can inspect the code, report issues, and contribute new detectors on GitHub.
+
+https://github.com/Webeefy/DevSniff
+
 ## Single purpose
 
 Identify and display the technologies used by the current web page, including its client-side stack and server or hosting signals.
