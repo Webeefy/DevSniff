@@ -1,0 +1,48 @@
+name: Detection bug
+description: Report a missing technology, false positive, or incorrect version.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use public examples only. Remove private URLs, tokens, cookies, and IP addresses.
+        [Report security issues privately](https://github.com/Webeefy/devSniff/security/policy).
+  - type: input
+    id: page
+    attributes:
+      label: Public page URL
+      description: Leave blank if you can only reproduce this on a private page.
+      placeholder: https://example.com/
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DevSniff version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include any navigation, consent choices, or interactions needed before opening DevSniff.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: Which technology or version did you expect, and how did you verify it?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: What did the popup or toolbar show?
+    validations:
+      required: true

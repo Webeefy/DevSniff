@@ -63,7 +63,8 @@ npm run build:site  # Build the static website into site/.output/public/
 npm run format      # Format files with Oxfmt
 npm run lint        # Check scripts, Vue templates, and styles
 npm run lint:fix    # Apply available ESLint and Stylelint fixes
-npm run check      # Run formatting and lint checks and all three CI builds
+npm test            # Run automated tests with Node.js
+npm run check       # Run formatting, lint, tests, and all three CI builds
 ```
 
 The pre-commit hook runs check-only commands on staged files. If it reports a problem, fix it and stage the corrected files before committing.
@@ -124,6 +125,14 @@ Use Firefox 153 or later. From the repository root run `npm run build:firefox` t
 
 The temporary add-on is removed when Firefox restarts.
 
+## Contributing
+
+[Report a detection bug or request a new detector](https://github.com/Webeefy/devSniff/issues/new/choose). See the [contribution guide](CONTRIBUTING.md) for development and testing instructions.
+
+Please [report security issues privately](SECURITY.md).
+
 ## License
 
-[GNU General Public License v3](LICENSE).
+Copyright © 2026 Alexey Romanov.
+
+DevSniff is licensed under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only).

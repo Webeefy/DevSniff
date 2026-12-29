@@ -30,6 +30,8 @@ jobs:
         run: npm run lint:scripts
       - name: Lint styles
         run: npm run lint:styles
+      - name: Run tests
+        run: npm test
       - name: Build Chromium extension
         run: npm run build
       - name: Build Firefox extension

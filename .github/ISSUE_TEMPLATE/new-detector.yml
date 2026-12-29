@@ -1,0 +1,27 @@
+name: New detector
+description: Suggest a technology DevSniff could detect.
+labels: ["enhancement"]
+body:
+  - type: input
+    id: technology
+    attributes:
+      label: Technology name
+    validations:
+      required: true
+  - type: input
+    id: example
+    attributes:
+      label: Public example page
+      description: Link to a page that uses this technology. Remove tokens and private data.
+      placeholder: https://example.com/
+    validations:
+      required: true
+  - type: input
+    id: documentation
+    attributes:
+      label: Official website or documentation
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How can we recognize it?
+      description: Mention any public script, HTML attribute, or header you have observed.

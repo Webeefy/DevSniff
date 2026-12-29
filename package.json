@@ -3,6 +3,7 @@
   "type": "module",
   "version": "1.1.0",
   "private": true,
+  "license": "GPL-3.0-only",
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
@@ -18,7 +19,8 @@
     "lint:styles": "stylelint \"**/*.{css,html,scss,vue}\" --max-warnings 0",
     "lint:fix": "npm run lint:scripts -- --fix && npm run lint:styles -- --fix",
     "lint:staged": "lint-staged",
-    "check": "npm run format:check && npm run lint && npm run build && npm run build:firefox && npm run build:site",
+    "test": "node --test \"scripts/*.test.ts\"",
+    "check": "npm run format:check && npm run lint && npm test && npm run build && npm run build:firefox && npm run build:site",
     "dev:design": "vite --config vite.design.config.ts --open /design-preview.html"
   },
   "dependencies": {
