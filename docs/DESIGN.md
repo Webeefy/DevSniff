@@ -45,7 +45,7 @@ The extension, website and preview share [DevSniffPopup.vue](../shared/popup/Dev
 
 ## Artwork
 
-[BrowserFrame.vue](../shared/demo/BrowserFrame.vue) supplies the browser window for the website, settings and store screenshots. The three window controls share a single muted color. The interactive Forma demo follows the host’s light or dark appearance. Use Sage only for promotional artwork. Keep Field Notes and its popup inside the full frame. For toolbar close-ups, supply just the address and extension slot.
+[BrowserFrame.vue](../shared/demo/BrowserFrame.vue) supplies the browser window for the website, settings and store screenshots. The three window controls share a single muted color. The interactive demo switches between Forma (React), Objects (Vue), Journal (WordPress) and Metric (Angular). The browser frame follows the host’s light or dark appearance. Each example uses a local illustration or photo, a fictional domain and sample results. Use Sage only for promotional artwork. Keep Field Notes and its popup inside the full frame. For toolbar close-ups, supply just the address and extension slot.
 
 [ArtworkScene.vue](design/ArtworkScene.vue) defines the compositions. [artworks.ts](design/artworks.ts) records sizes and [DesignBoard.vue](design/DesignBoard.vue) sets the order.
 

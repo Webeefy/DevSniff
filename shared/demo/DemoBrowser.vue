@@ -4,10 +4,12 @@ import { ref, watch } from "vue";
 import type { Appearance } from "../appearance";
 import BrowserFrame from "./BrowserFrame.vue";
 import WindowLogo from "../WindowLogo.vue";
-import TechnologyIcon from "../TechnologyIcon.vue";
-import DemoForma from "./DemoForma.vue";
+import { defaultSite, sites } from "./sites";
+import DemoPage from "./DemoPage.vue";
 import DemoSettings from "./DemoSettings.vue";
-import { forma } from "./forma";
+
+const tabs = sites.map(({ mark, title }): [string, string] => [mark, title]);
+const site = ref(defaultSite);
 
 const popupOpen = ref(true);
 defineProps<{ landing?: boolean }>();
@@ -20,16 +22,18 @@ watch([palette, scheme, icons], () => {
 });
 </script>
 <template>
-  <figure class="frame" :class="{ landing }" aria-label="Example DevSniff scan for Forma">
+  <figure
+    class="frame"
+    :class="{ landing }"
+    :aria-label="`Example DevSniff scan for ${site.title}`"
+  >
     <BrowserFrame
       responsive
-      :address="forma.domain"
-      :tabs="[
-        ['F', 'Forma'],
-        ['O', 'Objects'],
-        ['J', 'Journal'],
-        ['▟', 'Metric'],
-      ]"
+      :address="site.scan.domain"
+      :tabs="tabs"
+      :active-tab="site.title"
+      :class="site.title.toLowerCase()"
+      @select="site = sites[$event] ?? defaultSite"
     >
       <template #extension>
         <button
@@ -39,16 +43,19 @@ watch([palette, scheme, icons], () => {
           :aria-expanded="popupOpen"
           @click="popupOpen = !popupOpen"
         >
-          <WindowLogo :size="22" :color="palette === 'minimal' ? 'Neutral' : 'Green'" />
-          <TechnologyIcon class="mark" name="react" />
+          <WindowLogo
+            :src="site.logo"
+            :size="22"
+            :color="palette === 'minimal' ? 'Neutral' : 'Green'"
+          />
         </button>
       </template>
-      <DemoForma />
+      <DemoPage :key="site.title" :title="site.title" />
       <template #popup>
         <Transition name="scan">
           <DevSniffPopup
             v-if="popupOpen"
-            :scan="forma"
+            :scan="site.scan"
             :theme="palette"
             :icons="icons"
             :scheme="scheme"
@@ -103,6 +110,15 @@ watch([palette, scheme, icons], () => {
   right: -16px;
   border-right: 1px solid var(--secondary);
 }
+.objects {
+  --frame-page: light-dark(#f8eadd, #37251e);
+}
+.journal {
+  --frame-page: light-dark(#efefdb, #1b322e);
+}
+.metric {
+  --frame-page: light-dark(#eef1fc, #141a2e);
+}
 .extension {
   position: relative;
   display: grid;
@@ -136,14 +152,6 @@ watch([palette, scheme, icons], () => {
     background: var(--frame-active);
     box-shadow: 0 1px 3px #0001;
   }
-}
-.extension .mark {
-  position: absolute;
-  width: 18px;
-  height: 14px;
-  background: #f5f1e4;
-  top: 13px;
-  fill: #087ea4;
 }
 .scan {
   position: absolute;
@@ -221,6 +229,9 @@ watch([palette, scheme, icons], () => {
   .browser {
     --scan-top: clamp(125px, 72svh - 432px, 200px);
     --canvas-height: calc(var(--scan-top) + 344px);
+  }
+  .browser:has(.scan) {
+    --preview-height: var(--scan-top);
   }
   .scan {
     top: var(--scan-top);

@@ -4,6 +4,8 @@
 
 ### Extension
 
+- Improved lettering and animated tab selection in the Settings and landing page demos.
+- Switch between four example sites in Settings to preview toolbar icons and scan results with your chosen appearance.
 - Updated the browser preview in Settings with three matching window controls that follow the light or dark theme.
 - Updated the extension logo and toolbar icons. The toolbar frame now follows the DevSniff or Minimal palette while technology marks retain their colors.
 - Added popup settings with a live preview, palette and appearance controls, and a switch for technology icons. Color changes fade smoothly and labels slide as icons appear or disappear. New installations open a welcome page with a toolbar pinning tip.
@@ -15,6 +17,7 @@
 
 ### Website
 
+- [Website] The landing page demo now lets you switch between React, Vue, WordPress and Angular sites.
 - [Website + GitHub] Unified the browser frame across the landing page, settings and store screenshots. The README now shows the Field Notes example.
 - [Website] Redesigned the landing page with an animated browser demo that adapts to desktop and mobile screens. Visitors can open and close the sample popup from the demo toolbar.
 - [Website] Added controls to the demo for comparing the DevSniff and Minimal palettes, switching between light and dark modes or matching the site, and toggling technology icons.

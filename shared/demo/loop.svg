@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-220 0 960 520">
+  <defs>
+    <linearGradient id="wall" x2="1" y2=".6">
+      <stop stop-color="#ffe4c5"/><stop offset="1" stop-color="#be876c"/>
+    </linearGradient>
+    <linearGradient id="clay">
+      <stop stop-color="#a73b19"/><stop offset=".18" stop-color="#f5864f"/><stop offset=".45" stop-color="#d65d31"/><stop offset=".86" stop-color="#8f2f13"/><stop offset="1" stop-color="#662610"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".8" y2=".7">
+      <stop stop-color="#6f200b"/><stop offset=".52" stop-color="#9d3716"/><stop offset="1" stop-color="#ffad70"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="grain"><feTurbulence baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+  </defs>
+  <path fill="url(#wall)" d="M-220 0h960v520h-960z"/>
+  <path fill="#ffe4c5" d="M-220 416 740 299v221h-960z"/>
+  <path fill="#74321b" opacity=".34" filter="url(#soft)" d="M160 411 485 330l60 36-213 55z"/>
+  <ellipse cx="273" cy="413" rx="110" ry="9" fill="#60230f" filter="url(#soft)"/>
+  <path fill="url(#clay)" fill-rule="evenodd" d="M209 91Q256 82 303 91V148C303 172 395 179 395 283Q395 356 341 389V409Q260 425 175 409V390C67 314 130 188 195 163Q209 157 209 145ZM262 218a51 66 0 1 0 1 0Z"/>
+  <path fill="url(#rim)" fill-rule="evenodd" d="M262 218a51 66 0 1 0 1 0ZM276 227a36 55 0 1 0 1 0Z"/>
+  <ellipse cx="256" cy="91" rx="47" ry="5" fill="#ff9962"/>
+  <ellipse cx="256" cy="91" rx="39" ry="3" fill="#632410"/>
+  <path filter="url(#grain)" opacity=".21" d="M-220 0h960v520h-960z"/>
+</svg>

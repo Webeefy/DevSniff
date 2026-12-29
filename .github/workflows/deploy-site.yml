@@ -8,6 +8,7 @@ on:
       - PRIVACY.md
       - "site/**"
       - "shared/**"
+      - "public/logo-*.svg"
       - tsconfig.json
       - package.json
       - package-lock.json

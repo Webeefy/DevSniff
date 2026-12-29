@@ -5,9 +5,11 @@ import DemoSidebar from "./DemoSidebar.vue";
 defineProps<{
   address: string;
   theme?: "light" | "dark" | "sage";
+  activeTab?: string;
   tabs?: [string, string][];
   responsive?: boolean;
 }>();
+const emit = defineEmits<{ select: [index: number] }>();
 </script>
 <template>
   <div class="browser" :class="{ responsive, 'toolbar-only': !$slots.default }" :data-theme="theme">
@@ -23,7 +25,13 @@ defineProps<{
       </div>
       <slot name="extension" />
     </div>
-    <DemoSidebar v-if="tabs" :tabs="tabs" :responsive="responsive" />
+    <DemoSidebar
+      v-if="tabs"
+      :tabs="tabs"
+      :active-tab="activeTab"
+      :responsive="responsive"
+      @select="emit('select', $event)"
+    />
     <div v-if="$slots.default" class="canvas" :class="{ wide: !tabs }">
       <slot />
       <slot name="popup" />

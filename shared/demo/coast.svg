@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#86b2b4"/><stop offset=".5" stop-color="#ffe5b5"/>
+    </linearGradient>
+    <filter id="paper"><feTurbulence baseFrequency=".46" numOctaves="4"/></filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h520v520H0z"/>
+  <circle cx="318" cy="182" r="52" fill="#e96b44"/>
+  <path fill="#7e9f91" d="M0 174Q93 161 154 215L245 232 290 262H0z"/>
+  <path fill="#438184" d="M0 253h520v267H0z"/>
+  <path fill="#ffdda5" d="m275 258 92 1-59 4 38 4-76 1 48 4-17 4 60 3-78 3 48 6-29 2 59 4-96 2 50-7-47-10 33-5-53-4z"/>
+  <path fill="#345e55" d="M0 185q94 17 130 59l55 17 24 30H0z"/>
+  <path fill="#203f39" d="M520 179 453 212 436 248 393 270 355 321 520 325z"/>
+  <path fill="#f3deb2" d="M0 317q258-20 354 2Q124 309 30 358Z"/>
+  <path fill="#152f2b" d="M0 242 76 274 113 330 189 358 201 398 317 441 404 520H0zM520 315 428 356 390 400 296 417 242 520H520z"/>
+  <path fill="#aec1a0" d="m520 315-70 49-64 45-90 8 94-17 38-44zM0 242l86 27 32 54 71 35-96-25z"/>
+  <path d="M133 143q14-3 20 6 3-12 17-13m14-18q8-2 14 4 4-9 13-9" fill="none" stroke="#203f39" stroke-width="3"/>
+  <path filter="url(#paper)" opacity=".29" d="M0 0h520v520H0z"/>
+</svg>
