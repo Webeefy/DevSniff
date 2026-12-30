@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronDown,
-  Database,
-  Expand,
-  ImageOff,
-  Search,
-  X,
-} from "@lucide/vue";
+import { ArrowLeft, ArrowRight, ChevronDown, History, ImageOff, Search, X } from "@lucide/vue";
 import TechnologyIcon from "@ui/TechnologyIcon.vue";
 import type { ScanReview } from "@ui/scanReview";
 
@@ -19,21 +10,21 @@ const { data, error, status, refresh } = await useFetch<ScanReview[]>("/scan-dat
 });
 const query = ref("");
 const filter = ref("");
-const history = ref(false);
 const dialog = ref<HTMLDialogElement>();
 const selected = ref<ScanReview>();
-const latest = computed(() => {
-  const seen = new Set<string>();
-  return data.value.filter((scan) => {
-    if (seen.has(scan.origin)) return false;
-    seen.add(scan.origin);
-    return true;
-  });
-});
-const list = computed(() => (history.value ? data.value : latest.value));
+const byOrigin = computed(() => Map.groupBy(data.value, (scan) => scan.origin));
+const latest = computed(() => [...byOrigin.value.values()].map((scans) => scans[0]!));
+const history = computed(() =>
+  selected.value ? (byOrigin.value.get(selected.value.origin) ?? []) : [],
+);
+function selectAttempt(event: Event) {
+  const id = Number((event.target as HTMLSelectElement).value);
+  const scan = history.value.find((item) => item.id === id);
+  if (scan) selected.value = scan;
+}
 const results = computed(() => {
   const term = query.value.trim().toLowerCase();
-  return list.value.filter(
+  return latest.value.filter(
     (s) =>
       (!filter.value || s.status === filter.value) &&
       [s.origin, ...s.technologies.flatMap((t) => [t.name, t.slug, t.version ?? ""])].some((v) =>
@@ -41,7 +32,7 @@ const results = computed(() => {
       ),
   );
 });
-const statuses = computed(() => [...new Set(list.value.map((s) => s.status))].sort());
+const statuses = computed(() => [...new Set(latest.value.map((s) => s.status))].sort());
 const date = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -53,9 +44,25 @@ const date = new Intl.DateTimeFormat("en-GB", {
 const stamp = (time: string) => date.format(new Date(time));
 const label = (s: string) =>
   s === "success" ? "Complete" : s[0]!.toUpperCase() + s.slice(1).replaceAll("_", " ");
-const position = computed(() => results.value.findIndex((s) => s.id === selected.value?.id));
+const position = computed(() =>
+  results.value.findIndex((s) => s.origin === selected.value?.origin),
+);
 onMounted(() => {
-  dialog.value?.addEventListener("keydown", (event) => {
+  const modal = dialog.value;
+  if (!modal) return;
+  modal.addEventListener("click", (event) => {
+    if (event.target !== modal) return;
+    const rect = modal.getBoundingClientRect();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    )
+      modal.close();
+  });
+  modal.addEventListener("keydown", (event) => {
+    if (event.target instanceof HTMLSelectElement) return;
     if (event.key === "ArrowLeft") move(-1);
     if (event.key === "ArrowRight") move(1);
   });
@@ -81,23 +88,10 @@ function clear() {
 <template>
   <section class="library wrap">
     <div class="intro">
-      <div>
-        <div class="eyebrow"><Database :size="14" aria-hidden="true" /> Local snapshot</div>
-        <h1>Scan library</h1>
-      </div>
-      <div class="switch" aria-label="View" role="group">
-        <button
-          v-for="mode in [false, true]"
-          :key="String(mode)"
-          :aria-pressed="history === mode"
-          @click="
-            history = mode;
-            filter = '';
-          "
-        >
-          {{ mode ? "History" : "Latest" }} <span>{{ mode ? data.length : latest.length }}</span>
-        </button>
-      </div>
+      <h1>Scan library</h1>
+      <p v-if="data[0]" class="updated">
+        Last scan <time :datetime="data[0].scannedAt">{{ stamp(data[0].scannedAt) }}</time>
+      </p>
     </div>
     <div class="tools">
       <label class="search"
@@ -115,17 +109,16 @@ function clear() {
       /></label>
     </div>
     <p v-if="error" class="empty">
-      Could not load the snapshot. <button @click="refresh()">Retry</button>
+      Could not load scans. <button @click="refresh()">Retry</button>
     </p>
     <p v-else-if="status !== 'success'" class="empty">Loading scans…</p>
     <template v-else>
       <div class="meta">
-        <span aria-live="polite">{{ results.length }} {{ history ? "scans" : "sites" }}</span
+        <span aria-live="polite"
+          >{{ results.length }} {{ results.length === 1 ? "site" : "sites" }}</span
         ><span>Newest first</span>
       </div>
-      <p v-if="!data.length" class="empty">
-        No scans yet. Run the crawler and refresh the snapshot.
-      </p>
+      <p v-if="!data.length" class="empty">No scans yet.</p>
       <p v-else-if="!results.length" class="empty">
         No matching scans. <button @click="clear">Clear filters</button>
       </p>
@@ -136,7 +129,6 @@ function clear() {
             <span v-else class="missing"
               ><ImageOff :size="25" aria-hidden="true" />No screenshot</span
             >
-            <span class="expand"><Expand :size="16" aria-hidden="true" /></span>
           </span>
           <span class="body">
             <span class="heading"
@@ -162,11 +154,11 @@ function clear() {
       <template v-if="selected">
         <div class="bar">
           <h2 id="scan-title">{{ selected.domain }}</h2>
-          <button aria-label="Previous scan" :disabled="position <= 0" @click="move(-1)">
+          <button aria-label="Previous site" :disabled="position <= 0" @click="move(-1)">
             <ArrowLeft :size="19" />
           </button>
           <button
-            aria-label="Next scan"
+            aria-label="Next site"
             :disabled="position >= results.length - 1"
             @click="move(1)"
           >
@@ -176,6 +168,16 @@ function clear() {
         </div>
         <div class="detail">
           <div>
+            <label class="history filter">
+              <History :size="16" aria-hidden="true" />
+              <span>History ({{ history.length }})</span>
+              <select aria-label="Scan history" :value="selected.id" @change="selectAttempt">
+                <option v-for="(scan, index) in history" :key="scan.id" :value="scan.id">
+                  {{ stamp(scan.scannedAt) }} · {{ index === 0 ? "Latest" : label(scan.status) }}
+                </option>
+              </select>
+              <ChevronDown :size="16" aria-hidden="true" />
+            </label>
             <a
               v-if="selected.image"
               :href="selected.image"
@@ -183,10 +185,8 @@ function clear() {
               rel="noopener"
               class="shot"
               aria-label="Open full screenshot"
-              ><img :src="selected.image" :alt="selected.domain + ' screenshot'" /><span
-                class="expand"
-                ><Expand :size="16" /></span
-            ></a>
+              ><img :src="selected.image" :alt="selected.domain + ' screenshot'"
+            /></a>
             <div v-else class="shot"><span class="missing">No screenshot available</span></div>
             <p class="url">{{ selected.page || selected.origin }}</p>
             <div class="facts">
@@ -194,7 +194,6 @@ function clear() {
               ><span v-if="selected.http">HTTP {{ selected.http }}</span
               ><span>{{ selected.elapsed }} ms</span>
             </div>
-            <p class="url">{{ stamp(selected.scannedAt) }} · Scan #{{ selected.id }}</p>
           </div>
           <div>
             <h3>Technologies · {{ selected.technologies.length }}</h3>

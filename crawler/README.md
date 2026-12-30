@@ -85,6 +85,6 @@ Keep captures local. They can contain page content or location-specific details.
 
 From the repository root, run `npm run dev:scans` with PostgreSQL running. Open [the scan library](http://127.0.0.1:3031/scans/). This command exports a local snapshot and starts the Nuxt development server on loopback. Keep the server private. Refresh the snapshot after new runs with `npm --prefix crawler run export:scans` and reload the page.
 
-Latest shows the last attempt per requested origin, including errors. History includes retries. Both exclude synthetic `.test` hosts. Search by hostname, technology or version and filter by status. Open a card for the screenshot, sources and skipped requests. Use the arrow keys to browse results and Escape to close.
+The grid shows the latest attempt per origin, including errors, and excludes synthetic `.test` hosts. Search by hostname, technology or version and filter by status. Open a card and choose a date in History to inspect an earlier attempt, including retries. Click the screenshot to open it at full size. Use the arrow keys to browse sites and press Escape or click the backdrop to close.
 
 The export stores JSON and copies of available screenshots in `crawler/data.local/gallery/`. It requires no database credentials in the browser. The review route and asset directory are enabled only in the dedicated development mode. Static production builds exclude both. Removing original captures does not remove previously exported copies.
