@@ -36,9 +36,9 @@ const inside = useId();
         v-else
         fill="none"
         stroke="var(--bar)"
-        stroke-width="1.4"
+        stroke-width="1.333333"
         stroke-linecap="round"
-        d="M3.3 7.6H12M3.3 11.4H8.5"
+        d="M3.333333 7.666667H12M3.333333 11.333333H8.666667"
       />
     </g>
   </svg>

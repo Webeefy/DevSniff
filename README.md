@@ -81,6 +81,8 @@ To launch Brave or another browser executable, copy [`.env.example`](.env.exampl
 
 After a production build, reload the unpacked extension on the browser’s extensions page before testing. Run `npm run dev:design` to open the [Vue design preview](docs/design/) in a regular browser tab without installing the extension. Use `npm run build:design` to build it into `dist-design/`. See [AGENTS.md](AGENTS.md) for the project layout and verification checklist.
 
+Run `npm run render:artwork` to regenerate the store screenshots, promotional tiles, social preview and README badges. See the [artwork export instructions](docs/DESIGN.md#exporting-artwork) for prerequisites and icon generation.
+
 See [Releasing DevSniff](docs/RELEASING.md) for the GitHub release process and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 <details>

@@ -64,6 +64,19 @@ The six 1280 × 800 screenshots alternate backgrounds in Mixed mode. Keep the tw
 
 The 440 × 280 tile includes the description. The 1400 × 560 banner pairs the headline with a full dark popup. Chrome and Edge store icons use the Green logo on transparency at 128 × 128 and 300 × 300 respectively. Check each store's current upload requirements when preparing exports.
 
+## Exporting artwork
+
+Use Node.js 24 and run `npm ci` from the repository root. Install FFmpeg on your PATH and set up the Chromium headless shell once per Playwright version.
+
+```sh
+npx playwright-core install chromium --only-shell
+npm run render:artwork
+```
+
+The command starts and closes its own local preview. It captures the five screenshots in the [store listing](chrome-web-store/listing.md), both promo tiles and the social preview at 3×, downsamples with Lanczos and sharpens edges at the final size. The README uses the first screenshot. The three README badges are sharpened from [original PNGs](design/store-badges/) so repeated runs never sharpen an earlier export.
+
+Review the PNG diff before committing. The current exports use macOS system fonts and Courier. Other platforms, fonts or FFmpeg versions may change the result. To regenerate extension icons separately, install librsvg and run `node scripts/render-icons.ts`.
+
 ## Verification
 
 Run `npm run build:design` after preview changes. For website work run `npm run build:site` and inspect desktop and narrow mobile layouts in both themes. Check heading wraps, keyboard focus, readable product examples, store selection and all install links. Follow the [project verification checklist](../AGENTS.md#verification) for the surfaces you change.

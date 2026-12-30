@@ -342,6 +342,10 @@ img {
   isolation: isolate;
   overflow: hidden;
 }
+.art,
+.art .popup {
+  --mono: courier, monospace;
+}
 .art {
   --surface: var(--art-dark);
   --description: var(--art-dark-muted);
@@ -580,8 +584,8 @@ img {
   inset: auto 0 0;
   height: 240px;
   background:
-    radial-gradient(ellipse 52% 105% at 2% 126%, #50735f 99%, transparent 100%),
-    radial-gradient(ellipse 54% 92% at 62% 119%, #91ad8c 99%, transparent 100%),
+    radial-gradient(ellipse 52% 105% at 2% 126%, #50735f 99.5%, transparent 99.8%),
+    radial-gradient(ellipse 54% 92% at 62% 119%, #91ad8c 99.5%, transparent 99.8%),
     radial-gradient(circle 39px at 33% 24%, #ebae62 98%, transparent 100%);
 }
 .field-notes .popup {

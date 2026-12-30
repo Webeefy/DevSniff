@@ -4,6 +4,7 @@
 
 ### Extension
 
+- Sharpened the two lines in the DevSniff icon.
 - Added a GitHub link to the Settings footer.
 
 ### Website
