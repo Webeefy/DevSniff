@@ -73,7 +73,7 @@ npx playwright-core install chromium --only-shell
 npm run render:artwork
 ```
 
-The command starts and closes its own local preview. It captures the five screenshots in the [store listing](chrome-web-store/listing.md), both promo tiles and the social preview at 3×, downsamples with Lanczos and sharpens edges at the final size. The README uses the first screenshot. The three README badges are sharpened from [original PNGs](design/store-badges/) so repeated runs never sharpen an earlier export.
+The command starts and closes its own local preview. It captures the five screenshots in the [store listing](chrome-web-store/listing.md), both promo tiles and the social preview at 3×, downsamples with Lanczos and sharpens edges at the final size. Run `npm run render:artwork -- --readme` to export only the [README illustrations](readme/). The exporter captures these scenes at 4× and downsamples them to 1920 × 1200 for the Field Notes overview, 1600 × 600 for the toolbar and 1240 × 1240 for the Forma palette comparison. The three README badges are sharpened from [original PNGs](design/store-badges/) so repeated runs never sharpen an earlier export.
 
 The same command renders the five [Firefox Add-ons screenshots](firefox-addons/screenshots/) in listing order. In the preview, open a screenshot and select **Firefox 4:3** to review the taller layout. The exporter captures that layout at 5120 × 3840 and downsamples it to 2400 × 1800.
 

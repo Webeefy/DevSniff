@@ -3,14 +3,16 @@ import BrowserFrame from "../../shared/demo/BrowserFrame.vue";
 import WindowLogo from "../../shared/WindowLogo.vue";
 import { computed } from "vue";
 import { artworks, type Artwork } from "./artworks";
-import { icons, palette } from "./themes";
+import { icons, palette, palettes } from "./themes";
 import { technologies } from "./logos";
 import ResultGroup from "../../shared/popup/ResultGroup.vue";
 import PopupSurface from "../../shared/popup/PopupSurface.vue";
 import TechnologyIcon from "../../shared/TechnologyIcon.vue";
 import SamplePopup from "./SamplePopup.vue";
-import { scans, versionGroups, serverGroups } from "./samples";
+import { forma } from "../../shared/demo/forma";
+import { fieldNotes, scans, versionGroups, serverGroups } from "./samples";
 const props = defineProps<{ art: Artwork }>();
+const overview = computed(() => (props.art === "readmeOverview" ? fieldNotes : scans.results));
 const scene = computed(() => artworks[props.art]);
 </script>
 <template>
@@ -52,11 +54,11 @@ const scene = computed(() => artworks[props.art]);
         </div>
         <SamplePopup />
       </template>
-      <template v-else-if="art === 'screenshot'">
+      <template v-else-if="art === 'screenshot' || art === 'readmeOverview'">
         <BrowserFrame
           class="field-notes"
           theme="sage"
-          :address="scans.results.url"
+          :address="art === 'readmeOverview' ? overview.domain : overview.url"
           :tabs="[
             ['◒', 'Field Notes'],
             ['O', 'Objects'],
@@ -73,11 +75,11 @@ const scene = computed(() => artworks[props.art]);
             <strong>Building for<br />the web.</strong>
             <div class="demo-landscape" aria-hidden="true"></div>
           </div>
-          <template #popup><SamplePopup /></template>
+          <template #popup><SamplePopup :scan="overview" /></template>
         </BrowserFrame>
       </template>
-      <template v-else-if="art === 'toolbar'">
-        <div class="detail-copy">
+      <template v-else-if="art === 'toolbar' || art === 'readmeToolbar'">
+        <div v-if="art === 'toolbar'" class="detail-copy">
           <div class="wordmark"><WindowLogo :size="48" />DevSniff</div>
           <p class="art-headline">{{ scene.title }}</p>
           <p class="art-description">Spot the technology right in your browser toolbar.</p>
@@ -138,6 +140,14 @@ const scene = computed(() => artworks[props.art]);
             />
           </div>
         </div>
+      </template>
+      <template v-else-if="art === 'readmeAppearance'">
+        <template v-for="(label, theme) in palettes" :key="theme">
+          <div v-for="mode in ['light', 'dark']" :key="mode" :data-scheme="mode">
+            <strong>{{ label }} · {{ mode }}</strong>
+            <SamplePopup :scan="forma" :theme="theme" :hide-icons="theme === 'minimal'" />
+          </div>
+        </template>
       </template>
       <div v-else-if="art === 'tagline'" class="wordmark">
         <WindowLogo :size="80" /><span>DevSniff</span>

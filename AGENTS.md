@@ -41,7 +41,7 @@ Path alias: `@/` = `src/` (configured in tsconfig.json)
 
 ## Build Artifacts
 
-- Dev: `npm run dev` for Chromium and `npm run dev:firefox` for Firefox. See [the README](README.md#development) for choosing Brave or another executable in `.env.local`.
+- Dev: `npm run dev` for Chromium and `npm run dev:firefox` for Firefox. See [Browser configuration](CONTRIBUTING.md#browser-configuration) for choosing Brave or another executable in `.env.local`.
 - Website: `npm run dev:site` → site preview, `npm run build:site` → `site/.output/public/`
 - Chromium production: `npm run build` → `release/chrome-mv3/` and `release/crx-{name}-{version}.zip`
 - Firefox production: `npm run build:firefox` → `release/firefox-mv3/` and `release/firefox-{name}-{version}.zip`

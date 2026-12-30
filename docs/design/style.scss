@@ -636,6 +636,21 @@ img {
 .minimal .theme-pair > :last-child {
   margin-top: 114px;
 }
+.readme-appearance {
+  grid-template-columns: repeat(2, auto);
+  place-content: center;
+  gap: 40px;
+}
+.readme-appearance [data-scheme] > strong {
+  display: block;
+  margin-bottom: 14px;
+  text-align: center;
+  font: bold 22px var(--mono);
+  text-transform: capitalize;
+}
+.readme-appearance .popup {
+  zoom: 1.15;
+}
 .toolbar-examples {
   display: grid;
   grid-template-columns: repeat(2, 500px);
@@ -808,6 +823,7 @@ dialog::backdrop {
   flex-direction: column-reverse;
 }
 
+.inspection:has(.readme-appearance),
 .inspection.firefox {
   height: min(976px, calc(100dvh - 112px));
 }

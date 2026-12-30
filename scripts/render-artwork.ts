@@ -13,6 +13,12 @@ const screenshots = {
   themes: "docs/chrome-web-store/screenshots/05-themes.png",
 } as const;
 
+const readme = {
+  readmeOverview: "docs/readme/overview.png",
+  readmeToolbar: "docs/readme/toolbar.png",
+  readmeAppearance: "docs/readme/appearance.png",
+} as const;
+
 const outputs = {
   ...screenshots,
   tagline: "docs/chrome-web-store/small-promo-tile.png",
@@ -98,7 +104,7 @@ function finish(png: Buffer, width: number, height: number, kind: "overview" | "
   );
 }
 
-async function render() {
+async function render(readmeOnly: boolean) {
   const images = new Map<string, Buffer>();
   const server = await createServer({
     configFile: "vite.design.config.ts",
@@ -110,8 +116,14 @@ async function render() {
     try {
       const url = server.resolvedUrls?.local[0];
       if (!url) throw new Error("Design preview is unavailable");
-      for (const firefox of [false, true]) {
-        const scale = firefox ? 4 : 3;
+      const readmeBatch = { files: readme, scale: 4, firefox: false };
+      const storeBatches = [
+        { files: outputs, scale: 3, firefox: false },
+        { files: screenshots, scale: 4, firefox: true },
+      ];
+      for (const { files, scale, firefox } of readmeOnly
+        ? [readmeBatch]
+        : [readmeBatch, ...storeBatches]) {
         const page = await browser.newPage({
           viewport: { width: 1600, height: 1100 },
           deviceScaleFactor: scale,
@@ -119,14 +131,11 @@ async function render() {
         await page.goto(new URL("design-preview.html", url).href);
         const dialog = page.getByRole("dialog");
         const scene = dialog.locator(".scene");
-        const keys = Object.keys(firefox ? screenshots : outputs) as (keyof typeof outputs)[];
-        for (const key of keys) {
-          const art = artworks[key];
-          const width = firefox ? 2400 : art.width;
-          const height = firefox ? 1800 : art.height;
-          const path = firefox
-            ? "docs/firefox-addons/screenshots/" + basename(outputs[key])
-            : outputs[key];
+        for (const [key, file] of Object.entries(files)) {
+          const art = artworks[key as keyof typeof outputs | keyof typeof readme];
+          const width = firefox ? 2400 : "exportWidth" in art ? art.exportWidth : art.width;
+          const height = firefox ? 1800 : Math.round((art.height * width) / art.width);
+          const path = firefox ? "docs/firefox-addons/screenshots/" + basename(file) : file;
           await page.getByLabel("Inspect " + art.title, { exact: true }).click();
           if (firefox) await dialog.getByText("Firefox 4:3").click();
           await dialog.getByText("100%", { exact: true }).click();
@@ -137,7 +146,15 @@ async function render() {
             png.readUInt32BE(20) !== (firefox ? 960 : art.height) * scale
           )
             throw new Error(`Unexpected preview size for ${art.title}`);
-          images.set(path, finish(png, width, height, key === "screenshot" ? "overview" : "art"));
+          images.set(
+            path,
+            finish(
+              png,
+              width,
+              height,
+              key === "screenshot" || key === "readmeOverview" ? "overview" : "art",
+            ),
+          );
           await dialog.getByText("Close", { exact: true }).click();
         }
         await page.close();
@@ -148,6 +165,7 @@ async function render() {
   } finally {
     await server.close();
   }
+  if (readmeOnly) return images;
   for (const name of ["chrome", "firefox", "edge"]) {
     const source = readFileSync(`docs/design/store-badges/${name}.png`);
     images.set(`docs/store-badges/${name}.png`, finish(source, 316, 104, "badge"));
@@ -155,7 +173,7 @@ async function render() {
   return images;
 }
 
-for (const [path, png] of await render()) {
+for (const [path, png] of await render(process.argv.includes("--readme"))) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, png);
   console.log(path);

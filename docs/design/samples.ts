@@ -26,16 +26,24 @@ export const versionGroups: Group[] = [
     rows: [{ name: "jQuery", value: "v3.7.1", style: "exact", icon: "jquery" }],
   },
 ];
-export const serverGroups: Group[] = [
-  {
-    name: "Server & Hosting",
-    rows: [
-      express,
-      { name: "nginx", value: "Server", icon: "nginx" },
-      { name: "Connection IP", icon: "network", value: "127.0.0.1" },
-    ],
-  },
-];
+function hostingGroups(ip: string): Group[] {
+  return [
+    {
+      name: "Server & Hosting",
+      rows: [
+        express,
+        { name: "nginx", value: "Server", icon: "nginx" },
+        { name: "Connection IP", icon: "network", value: ip },
+      ],
+    },
+  ];
+}
+export const serverGroups = hostingGroups("127.0.0.1");
+export const fieldNotes: PopupScan = {
+  domain: "fieldnotes.example",
+  url: "https://fieldnotes.example/",
+  groups: [...versionGroups, ...hostingGroups("192.0.2.10")],
+};
 export const scans = {
   results: {
     label: "Results",

@@ -149,6 +149,9 @@ function inspect(art: Artwork) {
         <ArtworkPreview art="server" @inspect="inspect" />
         <ArtworkPreview art="themes" @inspect="inspect" />
         <ArtworkPreview art="minimal" @inspect="inspect" />
+        <ArtworkPreview art="readmeOverview" @inspect="inspect" />
+        <ArtworkPreview art="readmeToolbar" @inspect="inspect" />
+        <ArtworkPreview art="readmeAppearance" @inspect="inspect" />
       </div>
     </section>
 
