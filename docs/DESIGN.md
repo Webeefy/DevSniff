@@ -75,6 +75,8 @@ npm run render:artwork
 
 The command starts and closes its own local preview. It captures the five screenshots in the [store listing](chrome-web-store/listing.md), both promo tiles and the social preview at 3×, downsamples with Lanczos and sharpens edges at the final size. The README uses the first screenshot. The three README badges are sharpened from [original PNGs](design/store-badges/) so repeated runs never sharpen an earlier export.
 
+The same command renders the five [Firefox Add-ons screenshots](firefox-addons/screenshots/) in listing order. In the preview, open a screenshot and select **Firefox 4:3** to review the taller layout. The exporter captures that layout at 5120 × 3840 and downsamples it to 2400 × 1800.
+
 Review the PNG diff before committing. The current exports use macOS system fonts and Courier. Other platforms, fonts or FFmpeg versions may change the result. To regenerate extension icons separately, install librsvg and run `node scripts/render-icons.ts`.
 
 ## Verification

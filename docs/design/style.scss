@@ -807,3 +807,21 @@ dialog::backdrop {
   display: flex;
   flex-direction: column-reverse;
 }
+
+.inspection.firefox {
+  height: min(976px, calc(100dvh - 112px));
+}
+.firefox .toolbar,
+.firefox .themes,
+.firefox .server {
+  gap: 80px;
+}
+.firefox .toolbar-examples {
+  row-gap: 64px;
+}
+.firefox .theme-pair {
+  zoom: 1.48;
+}
+.firefox .server .detail {
+  zoom: 2.85;
+}

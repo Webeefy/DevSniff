@@ -20,6 +20,7 @@ const zooms = { fit: "Fit", actual: "100%" };
 const darkChat = ref(true);
 const state = ref<ScanState>("results");
 const zoom = ref<keyof typeof zooms>("fit");
+const firefox = ref(false);
 const selected = ref<Artwork>("link");
 const dialog = useTemplateRef("dialog");
 
@@ -28,6 +29,7 @@ watchEffect(() => {
   document.documentElement.dataset.chat = darkChat.value ? "dark" : "light";
 });
 function inspect(art: Artwork) {
+  firefox.value = false;
   selected.value = art;
   zoom.value = "fit";
   dialog.value?.showModal();
@@ -171,6 +173,14 @@ function inspect(art: Artwork) {
       <h2 id="inspection-title">{{ artworks[selected].title }}</h2>
       <div class="dialog-controls" role="group" aria-label="Artwork display">
         <button
+          v-if="artworks[selected].classes.includes('screenshot')"
+          type="button"
+          :aria-pressed="firefox"
+          @click="firefox = !firefox"
+        >
+          Firefox 4:3
+        </button>
+        <button
           v-for="(option, key) in zooms"
           :key="key"
           type="button"
@@ -185,11 +195,12 @@ function inspect(art: Artwork) {
     <div
       v-fit="zoom === 'fit'"
       class="inspection"
+      :class="{ firefox }"
       tabindex="0"
       role="region"
       aria-label="Artwork detail"
     >
-      <ArtworkScene :art="selected" />
+      <ArtworkScene :art="selected" :style="firefox ? { height: '960px' } : {}" />
     </div>
   </dialog>
 </template>

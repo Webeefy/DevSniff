@@ -1,15 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, basename } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 import { artworks, type Artwork } from "../docs/design/artworks.ts";
 
-const outputs = {
+const screenshots = {
   screenshot: "docs/chrome-web-store/screenshots/01-overview.png",
   toolbar: "docs/chrome-web-store/screenshots/02-toolbar.png",
   versions: "docs/chrome-web-store/screenshots/03-versions.png",
   server: "docs/chrome-web-store/screenshots/04-server-hosting.png",
   themes: "docs/chrome-web-store/screenshots/05-themes.png",
+} as const;
+
+const outputs = {
+  ...screenshots,
   tagline: "docs/chrome-web-store/small-promo-tile.png",
   large: "docs/chrome-web-store/marquee.png",
   link: "site/public/social-preview.png",
@@ -37,10 +42,24 @@ function finish(png: Buffer, width: number, height: number, kind: "overview" | "
     "rawvideo",
   );
   if (pixels.length !== stride * height) throw new Error("Unexpected image size");
+  // A clipped preview can still have the correct dimensions. Check both grid margins.
+  if (!badge) {
+    const top = pixels.subarray(10 * stride, 11 * stride);
+    const bottom = (height - 11) * stride;
+    if (top.some((value, i) => Math.abs(value - pixels[bottom + i]) > 24)) {
+      throw new Error("Artwork edges do not match. Check for a clipped preview.");
+    }
+  }
   const result = Buffer.from(pixels);
   // Limit sharpening to the browser frame or badge contents. Leave the grid and alpha alone.
+  const scale = width / artworks.screenshot.width;
+  const extra = (height - artworks.screenshot.height * scale) / 2;
   const [left, top, right, bottom] =
-    kind === "overview" ? [90, 90, 90, 95] : badge ? [16, 10, 16, 10] : [2, 2, 2, 2];
+    kind === "overview"
+      ? [90 * scale, 90 * scale + extra, 90 * scale, 95 * scale + extra].map(Math.round)
+      : badge
+        ? [16, 10, 16, 10]
+        : [2, 2, 2, 2];
   const amount = badge ? 0.34 : 0.48;
   for (let y = top; y < height - bottom; y++) {
     for (let x = left; x < width - right; x++) {
@@ -89,28 +108,39 @@ async function render() {
     await server.listen();
     const browser = await chromium.launch();
     try {
-      const page = await browser.newPage({
-        viewport: { width: 1600, height: 1100 },
-        deviceScaleFactor: 3,
-      });
       const url = server.resolvedUrls?.local[0];
       if (!url) throw new Error("Design preview is unavailable");
-      await page.goto(new URL("design-preview.html", url).href);
-      const dialog = page.getByRole("dialog");
-      const scene = dialog.locator(".scene");
-      for (const key of Object.keys(outputs) as (keyof typeof outputs)[]) {
-        const { title, width, height } = artworks[key];
-        await page.getByLabel("Inspect " + title, { exact: true }).click();
-        await dialog.getByText("100%", { exact: true }).click();
-        await page.evaluate(() => document.fonts.ready);
-        const png = await scene.screenshot({ animations: "disabled" });
-        if (png.readUInt32BE(16) !== width * 3 || png.readUInt32BE(20) !== height * 3)
-          throw new Error(`Unexpected preview size for ${title}`);
-        images.set(
-          outputs[key],
-          finish(png, width, height, key === "screenshot" ? "overview" : "art"),
-        );
-        await dialog.getByText("Close", { exact: true }).click();
+      for (const firefox of [false, true]) {
+        const scale = firefox ? 4 : 3;
+        const page = await browser.newPage({
+          viewport: { width: 1600, height: 1100 },
+          deviceScaleFactor: scale,
+        });
+        await page.goto(new URL("design-preview.html", url).href);
+        const dialog = page.getByRole("dialog");
+        const scene = dialog.locator(".scene");
+        const keys = Object.keys(firefox ? screenshots : outputs) as (keyof typeof outputs)[];
+        for (const key of keys) {
+          const art = artworks[key];
+          const width = firefox ? 2400 : art.width;
+          const height = firefox ? 1800 : art.height;
+          const path = firefox
+            ? "docs/firefox-addons/screenshots/" + basename(outputs[key])
+            : outputs[key];
+          await page.getByLabel("Inspect " + art.title, { exact: true }).click();
+          if (firefox) await dialog.getByText("Firefox 4:3").click();
+          await dialog.getByText("100%", { exact: true }).click();
+          await page.evaluate(() => document.fonts.ready);
+          const png = await scene.screenshot({ animations: "disabled" });
+          if (
+            png.readUInt32BE(16) !== art.width * scale ||
+            png.readUInt32BE(20) !== (firefox ? 960 : art.height) * scale
+          )
+            throw new Error(`Unexpected preview size for ${art.title}`);
+          images.set(path, finish(png, width, height, key === "screenshot" ? "overview" : "art"));
+          await dialog.getByText("Close", { exact: true }).click();
+        }
+        await page.close();
       }
     } finally {
       await browser.close();
@@ -126,6 +156,7 @@ async function render() {
 }
 
 for (const [path, png] of await render()) {
+  mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, png);
   console.log(path);
 }
