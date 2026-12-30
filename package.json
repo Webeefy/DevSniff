@@ -26,13 +26,13 @@
   },
   "dependencies": {
     "@lucide/vue": "^1.96.0",
-    "vue": "^3.5.46"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/chrome": "^0.3.8",
-    "@types/node": "^26.6.11",
-    "@vitejs/plugin-vue": "^6.0.11",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@wxt-dev/module-vue": "^1.0.3",
     "eslint": "^10.17.0",
@@ -44,7 +44,7 @@
     "marked": "18.4.4",
     "nuxt": "^4.7.1",
     "oxfmt": "^0.84.0",
-    "playwright-core": "1.63.0",
+    "playwright-core": "1.66.1",
     "postcss-html": "^2.0.1",
     "sass-embedded": "^1.108.2",
     "stylelint": "^18.3.0",
@@ -52,8 +52,8 @@
     "stylelint-config-standard-scss": "^18.0.0",
     "stylelint-config-standard-vue": "^2.0.0",
     "typescript": "~6.0.3",
-    "vite": "^8.4.0",
-    "vue-tsc": "^3.3.14",
+    "vite": "^8.4.6",
+    "vue-tsc": "^3.4.5",
     "web-ext": "^10.10.0",
     "wxt": "^0.21.5"
   }
