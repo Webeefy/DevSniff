@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "export:scans": "node --env-file=.env src/export.ts",
     "db": "docker compose up -d --wait",
     "generate": "drizzle-kit generate",
     "migrate": "node --env-file=.env src/migrate.ts",

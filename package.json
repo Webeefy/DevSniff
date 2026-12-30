@@ -12,6 +12,7 @@
     "build:site": "nuxt typecheck site && nuxt generate site",
     "build:design": "vite build --config vite.design.config.ts",
     "dev:site": "nuxt dev site",
+    "dev:scans": "npm --prefix crawler run export:scans && DEV_SNIFF_REVIEW=1 nuxt dev site --host 127.0.0.1 --port 3031",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "npm run lint:scripts && npm run lint:styles",

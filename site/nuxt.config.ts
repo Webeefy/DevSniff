@@ -12,6 +12,24 @@ const stores = (Object.keys(storeUrls) as Store[]).flatMap((store) => {
 const policy = readFileSync(new URL("../PRIVACY.md", import.meta.url), "utf8");
 
 export default defineNuxtConfig({
+  modules: [
+    (_, nuxt) => {
+      if (!nuxt.options.dev || process.env.DEV_SNIFF_REVIEW !== "1") return;
+      nuxt.hook("pages:extend", (pages) => {
+        pages.push({
+          name: "scans",
+          path: "/scans",
+          file: join(import.meta.dirname, "app/review/ScanLibrary.vue"),
+        });
+      });
+      nuxt.options.nitro.publicAssets ??= [];
+      nuxt.options.nitro.publicAssets.push({
+        baseURL: "/scan-data",
+        dir: join(import.meta.dirname, "../crawler/data.local/gallery"),
+        maxAge: 0,
+      });
+    },
+  ],
   compatibilityDate: "2026-01-01",
   devtools: { enabled: false },
   telemetry: false,
