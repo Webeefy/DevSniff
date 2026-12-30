@@ -3,7 +3,7 @@ import type { Group, Row } from "../../shared/popup/types";
 import type { ServerHosting } from "@/serverHosting";
 import type { DevStack } from "@/types/types";
 
-const technologyGroups = [
+export const technologyGroups = [
   {
     label: "Frameworks",
     items: [

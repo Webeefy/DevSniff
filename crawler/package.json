@@ -7,7 +7,7 @@
     "generate": "drizzle-kit generate",
     "migrate": "node --env-file=.env src/migrate.ts",
     "crawl": "node --env-file=.env src/cli.ts",
-    "test": "node --env-file=.env --test src/*.test.ts"
+    "test": "node --env-file=.env --test tests/*.test.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

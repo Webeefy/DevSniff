@@ -16,7 +16,7 @@ export async function processRun(
   db: Database,
   run: string,
   revision: string,
-  visit: (origin: string) => Promise<Observation>,
+  visit: (origin: string, targetId: number, attempt: number) => Promise<Observation>,
 ) {
   const [record] = await db.select().from(runs).where(eq(runs.id, run));
   if (!record || record.revision !== revision)
@@ -33,7 +33,7 @@ export async function processRun(
       .where(eq(attempts.target, target.id));
     for (let number = previous.count + 1; number <= 2; number++) {
       const start = Date.now();
-      const result = await visit(target.origin);
+      const result = await visit(target.origin, target.id, number);
       const retry = number === 1 && ["network_error", "timeout"].includes(result.outcome);
       await db.transaction(async (tx) => {
         await tx

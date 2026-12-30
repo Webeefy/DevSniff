@@ -17,7 +17,7 @@ npm test
 npm run crawl -- start sample.txt
 ```
 
-The sample uses a synthetic `https://fixture.test` page served in memory. It redirects to a page with a Caddy header, a WordPress generator and a late Vue instance. No external website is contacted. The report should contain Caddy, WordPress 6.9 and Vue 3.5.13. Exclude fixture runs from research samples.
+Only the tests use the in-memory pages in `tests/fixtures/`. The CLI sample visits 12 public project homepages. Review the list before starting. A crawl uses a new signed-out Chromium context for each attempt.
 
 PostgreSQL 18 listens on `127.0.0.1:55432` by default. The database and role are both `devsniff`. Set `POSTGRES_PORT` in `.env` to change the host port. Use `docker compose stop` to stop the service while retaining the named volume. Keep the password and exports out of Git.
 
@@ -32,13 +32,51 @@ npm run crawl -- resume <run-id>
 npm run crawl -- report <run-id>
 ```
 
-Use the printed UUID in place of `<run-id>`. Resume with the same browser mode, detector revision and dependency lock. Use only one worker per run. A new start creates a new snapshot. Each network failure or timeout gets one retry. Reports in `data.local/reports/` show the latest attempt per target. PostgreSQL retains all recorded attempts. The report command regenerates a summary without launching Chromium.
+Use the printed UUID in place of `<run-id>`. Resume with the same browser mode, DNS mode, detector revision and dependency lock. Use only one worker per run. A new start creates a new snapshot. Each network failure or timeout gets one retry. Reports in `data.local/reports/` show the latest attempt per target. PostgreSQL retains all recorded attempts. The report command regenerates a summary without launching Chromium.
 
 Use `npm run generate` after editing the schema. Review and commit the generated SQL and metadata. Run `../node_modules/.bin/tsc -p .` for crawler type checks.
 
+## Explore results in PostgreSQL
+
+Run `npm run migrate` to apply schema changes and refresh the technology catalog from the extension. Existing attempts are indexed without another crawl. In a database client, refresh the `public` schema and open **Views → site_stack**. Filter by `domain` or `technology`.
+
+```sql
+SELECT technology, version, category, status, scanned_at
+FROM site_stack WHERE domain = 'vuejs.org' ORDER BY technology;
+
+SELECT domain, version, status
+FROM site_stack WHERE technology = 'Vue' ORDER BY domain;
+
+SELECT * FROM technology_usage ORDER BY sites_count DESC, technology;
+SELECT * FROM technology_versions WHERE slug = 'vue' ORDER BY sites_count DESC;
+SELECT * FROM scan_history WHERE domain = 'vuejs.org' ORDER BY scanned_at DESC;
+SELECT * FROM technology_changes ORDER BY scanned_at DESC LIMIT 50;
+
+SELECT s.domain, s.technology, e.source
+FROM site_stack s JOIN evidence e ON e.detection_id = s.detection_id
+WHERE s.domain = 'vuejs.org';
+```
+
+- A site is one requested origin. The domain column contains the exact hostname, including subdomains. HTTP and HTTPS count separately. Check `scan_history.final_page` for redirects.
+- `site_stack` uses the latest successful or partial observation per origin. A failed refresh preserves earlier results. An empty successful scan clears previous matches. Partial observations can omit technologies. Check `scan_history` for every attempt, including failures and empty results.
+- Usage and version counts include partial observations and expose their number in `partial_count`. A null version means unknown. The stack, aggregates and changes exclude synthetic `.test` hosts.
+- `technology_changes` compares consecutive complete scans only. Check both detector revisions before attributing a difference to a site migration. An unknown version becoming known can also appear as a version change.
+- Treat `attempts` as an append-only raw log. Its insert trigger populates `sites`, `scans`, `detections` and `evidence` in the same transaction. The original JSON stays available for diagnostics. Sources preserve the detector identifiers and header names actually recorded. Detailed rule IDs remain null until supplied by the detectors.
+
+## Visual review
+
+Each rendered page gets a local JPEG of the first 1440 × 900 viewport at quality 75, including rendered errors, login walls and challenges. Find images under `data.local/screenshots/<run-id>/`. Filenames include the hostname, target ID and attempt number. The PostgreSQL attempt result and JSON report store the path relative to the crawler directory, capture time, dimensions and byte count. A failed capture sets `screenshotFailed` without discarding findings. Requests stopped before rendering have no image.
+
+Keep captures local. They can contain page content or location-specific details. Removing an old screenshot directory leaves its historical metadata in PostgreSQL. There is no automatic expiration or upload.
+
+## Network behavior
+
+- Keep the default DNS mode for normal networks. If a trusted VPN synthesizes DNS records in `198.18.0.0/15`, use `npm run crawl -- start sample.txt --tunnel-dns`. This explicitly trusts that tunnel for named HTTPS destinations only. Direct reserved IPs, loopback, private destinations and custom ports remain blocked. TLS verification stays enabled.
+- A per-context loopback proxy connects Chromium to approved addresses. Chromium handles HTTPS rendering, redirects, cookies, compression and TLS. Node fetches robots.txt and plain HTTP responses with a 5 MiB limit. The worker identifies as DevSniffBot. It checks each origin's robots policy, treats 404/410 as absent, and skips unavailable policies and positive crawl delays.
+- The worker visits one homepage at a time. It limits each page to 250 intercepted requests, six top-level document requests and a 25-second scan deadline. Screenshots have a separate three-second deadline. Non-GET requests, service workers and WebSockets remain disabled. Results can differ from a regular browser.
+- A `partial` result retains the findings. Check `skipped` for counts by resource type and reason, including robots policy failures and excluded methods. These counts describe the interception layer and do not cover every browser error.
+
 ## Pilot limitations
 
-- The worker serializes requests per origin, checks robots.txt and skips sites with a positive crawl delay. It checks up to five main-document redirects and rejects nonpublic addresses, credentials and custom ports. A DNS proxy returning reserved addresses can cause a `restricted` result.
-- Chromium renders responses supplied by a GET-only Node transport. It drops cookies, blocks service workers and WebSockets, and limits response size to 5 MiB and routed requests to 150 per page. Redirected subresources and unsupported content encodings can produce partial results. The browser context closes after at most 25 seconds. These conditions can change what loads compared with a normal browser.
 - Login and challenge detection uses heuristics. The report records detector categories and technology IDs for page matches, header names for server matches, and the reader name for fallback versions. Detailed evidence for individual page rules and comparison with live extension results are pending.
 - The [research task](../docs/tasks/site-technology-database.md) tracks the larger sample, manual review and later analytics work.

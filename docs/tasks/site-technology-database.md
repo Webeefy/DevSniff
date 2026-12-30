@@ -137,3 +137,12 @@ Start with assigned public targets, a versioned evidence format, deduplication, 
 ### Job postings
 
 Explore a parser for public job postings as a separate source of company-level technology claims. Preserve the posting date, source and context. A hiring requirement may describe an internal system, a future migration or a preferred skill. Keep it separate from direct observations of the company's website.
+
+## Local pilot on 2026-12-30
+
+The [crawler sample](../../crawler/sample.txt) contains 12 public project homepages. This is a deliberately selected QA set. Keep it separate from prevalence statistics. The [crawler README](../../crawler/README.md) describes the local screenshot layout and DNS modes.
+
+- The first sequential run took 31.38 seconds. All 12 final documents returned HTTP 200. Three results were complete and nine were partial. Visual review of all 12 captures showed the intended pages without visible challenge screens. The JPEGs totaled 1,008,675 bytes.
+- A repeat with process sampling took 42 seconds including a retry. Peak summed RSS across the worker process tree was about 840 MiB, sampled every 250 ms. Shared memory may be counted more than once.
+- Skipped resources included scripts, images, fonts and a non-GET ping. A later run exposed connection resets fetching robots.txt for Vue and React. The worker now distinguishes transport failures from policy restrictions. Both pages rendered on a focused rerun with partial results.
+- Investigate getbootstrap.com separately. The crawler identified Astro, Cloudflare and Fathom. Check actual component or stylesheet evidence before drawing conclusions about Bootstrap. Compare with the extension in a clean browser before scaling.

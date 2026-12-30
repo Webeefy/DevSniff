@@ -6,7 +6,9 @@ import { detectAnalytics } from "../../src/content/detectAnalytics.ts";
 import { readReactVersion } from "../../src/content/readReactVersion.ts";
 import { readWordPressVersion } from "../../src/content/readWordPressVersion.ts";
 import { detectServerHosting } from "../../src/serverHosting.ts";
-import { readPublic, restrictNetwork, userAgent, type Reader } from "./network.ts";
+import { startTunnel } from "./tunnel.ts";
+import { saveScreenshot, viewport } from "./screenshot.ts";
+import { publicReader, restrictNetwork, userAgent, type Reader } from "./network.ts";
 
 type Finding = { id: string; version?: string; sources: string[] };
 export type Observation = {
@@ -23,6 +25,9 @@ export type Observation = {
     | "changed"
     | "detector_error"
     | "unsupported";
+  screenshot?: Awaited<ReturnType<typeof saveScreenshot>>;
+  screenshotFailed?: boolean;
+  skipped?: Record<string, number>;
   finalPage?: string;
   status?: number;
   findings: Finding[];
@@ -98,53 +103,59 @@ async function inspect(page: Page, headers: Record<string, string>) {
 export async function scan(
   browser: Browser,
   origin: string,
-  read: Reader = readPublic,
+  options: { read?: Reader; tunnelDns?: boolean; screenshotPath?: string } = {},
 ): Promise<Observation> {
-  const context = await browser.newContext({
-    serviceWorkers: "block",
-    acceptDownloads: false,
-    userAgent,
-    // Fail closed if Chromium issues a request outside the intercepted routes.
-    proxy: { server: "http://127.0.0.1:1" },
-  });
   const controller = new AbortController();
+  const allowed = new Map<string, string>();
+  const read = options.read ?? publicReader(allowed, !!options.tunnelDns);
+  const proxy = await startTunnel(allowed, controller.signal);
+  const context = await browser
+    .newContext({
+      viewport,
+      serviceWorkers: "block",
+      acceptDownloads: false,
+      userAgent,
+      proxy: { server: proxy, bypass: "<-loopback>" },
+    })
+    .catch((error) => {
+      controller.abort();
+      throw error;
+    });
   const timer = setTimeout(() => {
     controller.abort();
     void context.close().catch(() => {});
   }, 25000);
   const result: Observation = { outcome: "network_error", findings: [] };
+  let rendered: Page | undefined;
   try {
-    const state = await restrictNetwork(context, read, controller.signal);
+    await context.routeWebSocket("**/*", (socket) => socket.close());
     const page = await context.newPage();
+    const state = await restrictNetwork(page, read, controller.signal);
+    result.skipped = state.skipped;
     context.on("page", (popup) => {
       if (popup !== page) void popup.close().catch(() => {});
     });
-    let destination = origin;
-    let response;
-    for (let redirects = 0; redirects <= 5; redirects++) {
-      state.redirect = "";
-      response = await page
-        .goto(destination, { waitUntil: "domcontentloaded", timeout: 15000 })
-        .catch((error) => {
-          if (state.restricted) result.outcome = "restricted";
-          else if (state.denied) result.outcome = "policy";
-          else if (error.name === "TimeoutError") result.outcome = "timeout";
-          return null;
-        });
-      if (!state.redirect) break;
-      response = null;
-      destination = state.redirect;
+    const response = await page
+      .goto(origin, { waitUntil: "domcontentloaded", timeout: 18000 })
+      .catch((error) => {
+        if (state.restricted) result.outcome = "restricted";
+        else if (state.denied) result.outcome = "policy";
+        else if (error.name === "TimeoutError") result.outcome = "timeout";
+        return null;
+      });
+    if (!response) {
+      if (result.outcome === "timeout" && /^https?:/.test(page.url())) rendered = page;
+      return result;
     }
-    if (!response) return result;
     const url = new URL(response.url());
     result.finalPage = url.origin + url.pathname;
     result.status = response.status();
     const headers = response.headers();
-    const stop = (outcome: Observation["outcome"]): Observation => ({
-      ...result,
-      outcome,
-      findings: [],
-    });
+    rendered = page;
+    const stop = (outcome: Observation["outcome"]) => {
+      result.outcome = outcome;
+      return result;
+    };
     if (result.status === 401) return stop("login");
     if ([403, 429].includes(result.status) || headers["cf-mitigated"] === "challenge")
       return stop("blocked");
@@ -169,12 +180,25 @@ export async function scan(
       (await page.locator('input[type="password"]:visible').count())
     )
       return stop("login");
-    return { ...result, outcome: state.partial ? "partial" : "success", findings };
+    result.findings = findings;
+    return stop("success");
   } catch {
     if (controller.signal.aborted) result.outcome = "timeout";
     return result;
   } finally {
     clearTimeout(timer);
+    if (rendered && options.screenshotPath) {
+      try {
+        result.screenshot = await saveScreenshot(rendered, options.screenshotPath);
+      } catch {
+        result.screenshotFailed = true;
+      }
+    }
+    if (result.skipped) {
+      result.skipped = { ...result.skipped };
+      if (result.outcome === "success" && Object.keys(result.skipped).length)
+        result.outcome = "partial";
+    }
     controller.abort();
     await context.close().catch(() => {});
   }

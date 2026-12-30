@@ -5,16 +5,17 @@ import { chromium } from "playwright";
 import { connect } from "./db.ts";
 import { createRun, processRun, report } from "./jobs.ts";
 import { parseOrigins } from "./network.ts";
-import { fixtureOrigin, readFixture } from "./fixture.ts";
 import { scan } from "./scan.ts";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { headed: { type: "boolean" } },
+  options: { "tunnel-dns": { type: "boolean" }, headed: { type: "boolean" } },
 });
 const [command, input] = positionals;
 if (!input || positionals.length !== 2 || !["start", "resume", "report"].includes(command))
-  throw new Error("Usage: npm run crawl -- start <file> | resume <id> | report <id> [--headed]");
+  throw new Error(
+    "Usage: npm run crawl -- start <file> | resume <id> | report <id> [--headed] [--tunnel-dns]",
+  );
 const db = connect();
 try {
   const hash = createHash("sha256");
@@ -30,12 +31,15 @@ try {
   for (const file of [
     "../src/serverHosting.ts",
     "src/network.ts",
-    "src/fixture.ts",
+    "src/tunnel.ts",
+    "src/screenshot.ts",
     "src/scan.ts",
     "package-lock.json",
   ])
     hash.update(await readFile(file));
-  const revision = hash.update(String(!!values.headed)).digest("hex");
+  const revision = hash
+    .update(JSON.stringify([!!values.headed, !!values["tunnel-dns"]]))
+    .digest("hex");
   const id =
     command === "start"
       ? await createRun(db, revision, parseOrigins(await readFile(input, "utf8")))
@@ -44,12 +48,13 @@ try {
     console.log("Run", id);
     const browser = await chromium.launch({ headless: !values.headed, chromiumSandbox: true });
     try {
-      await processRun(db, id, revision, async (origin) => {
-        const result = await scan(
-          browser,
-          origin,
-          origin === fixtureOrigin ? readFixture : undefined,
-        );
+      await processRun(db, id, revision, async (origin, targetId, attempt) => {
+        const name = new URL(origin).hostname.replace(/[^a-z0-9.-]/gi, "_").slice(0, 120);
+        const result = await scan(browser, origin, {
+          tunnelDns: values["tunnel-dns"],
+          screenshotPath:
+            "data.local/screenshots/" + id + "/" + name + "-" + targetId + "-" + attempt + ".jpg",
+        });
         console.log(origin, result.outcome);
         return result;
       });

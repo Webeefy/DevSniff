@@ -1,2 +1,12 @@
-# Offline browser fixture
-https://fixture.test
+https://vuejs.org
+https://react.dev
+https://wordpress.org
+https://astro.build
+https://vite.dev
+https://svelte.dev
+https://nuxt.com
+https://angular.dev
+https://nextjs.org
+https://getbootstrap.com
+https://jquery.com
+https://www.typescriptlang.org
